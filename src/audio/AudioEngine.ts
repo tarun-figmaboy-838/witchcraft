@@ -44,7 +44,10 @@ export type SfxName =
   | 'twinkle'
   | 'tick'
   | 'magicBurst'
-  | 'puff';
+  | 'puff'
+  | 'pourStream'
+  | 'splash'
+  | 'slurp';
 
 type Ctx = AudioContext;
 
@@ -466,13 +469,16 @@ const SFX: Record<SfxName, (a: AudioEngine, ctx: Ctx, out: AudioNode, t: number)
   footstep: (a, ctx, out, t) => a.noiseBurst(ctx, out, { start: t, dur: 0.09, gain: 0.08, filter: 'lowpass', freq: 380 }),
   // The joke: a big brass shop bell that makes only a tiny "ting-a-ling". A real bell timbre:
   // inharmonic partials (1, 2.76, 5.40, 8.93 × f) with fast attack and a short ring.
+  // A clear little brass shop bell: three quick strikes that ring out (inharmonic partials
+  // 1 · 2.76 · 5.40 · 8.93 with a gentle shimmer), loud enough to hear over the music.
   bellSqueak: (a, ctx, out, t) => {
-    [0, 0.13, 0.24].forEach((delay, strike) => {
-      const f = 2650 * (1 - strike * 0.015);
-      const level = 0.05 * (1 - strike * 0.3);
-      [[1, 1, 0.55], [2.76, 0.45, 0.32], [5.4, 0.25, 0.2], [8.93, 0.12, 0.12]].forEach(([ratio, gain, dur]) =>
+    [0, 0.16, 0.3].forEach((delay, strike) => {
+      const f = 1760 * (1 - strike * 0.012);
+      const level = 0.16 * (1 - strike * 0.22);
+      [[1, 1, 1.1], [2.76, 0.5, 0.7], [5.4, 0.28, 0.4], [8.93, 0.12, 0.22]].forEach(([ratio, gain, dur]) =>
         a.tone(ctx, out, { type: 'sine', from: f * ratio!, start: t + delay, dur: dur!, gain: level * gain!, attack: 0.002 }),
       );
+      a.noiseBurst(ctx, out, { start: t + delay, dur: 0.03, gain: 0.05, filter: 'highpass', freq: 5000, freqTo: 6000, q: 0.7 });
     });
   },
   doorCreak: (a, ctx, out, t) => {
@@ -512,6 +518,24 @@ const SFX: Record<SfxName, (a: AudioEngine, ctx: Ctx, out: AudioNode, t: number)
   },
   sparkle: (a, ctx, out, t) => {
     [1568, 2093, 2637, 3136].forEach((f, i) => a.tone(ctx, out, { type: 'sine', from: f, start: t + i * 0.06, dur: 0.25, gain: 0.04 }));
+  },
+  // Pouring (synced to PourFx): a 1.2 s liquid stream with glugs, a splash as it lands, a slurp
+  // when a portion is drawn back out.
+  pourStream: (a, ctx, out, t) => {
+    a.noiseBurst(ctx, out, { start: t, dur: 1.2, gain: 0.07, filter: 'bandpass', freq: 1300, freqTo: 900, q: 1.2 });
+    for (let i = 0; i < 8; i += 1) {
+      const s = t + 0.05 + i * 0.145 + (i % 2) * 0.02;
+      a.noiseBurst(ctx, out, { start: s, dur: 0.11, gain: 0.11, filter: 'bandpass', freq: 520 + (i % 3) * 90, freqTo: 380, q: 3 });
+      a.tone(ctx, out, { type: 'sine', from: 260 + (i % 3) * 30, to: 170, start: s, dur: 0.09, gain: 0.07 });
+    }
+  },
+  splash: (a, ctx, out, t) => {
+    a.noiseBurst(ctx, out, { start: t, dur: 0.28, gain: 0.12, filter: 'highpass', freq: 1800, freqTo: 900, q: 0.8 });
+    [880, 1320, 1760].forEach((f, i) => a.tone(ctx, out, { type: 'sine', from: f, to: f * 0.6, start: t + 0.03 + i * 0.05, dur: 0.12, gain: 0.04 }));
+  },
+  slurp: (a, ctx, out, t) => {
+    a.noiseBurst(ctx, out, { start: t, dur: 0.9, gain: 0.1, filter: 'bandpass', freq: 400, freqTo: 1800, q: 2.5 });
+    a.tone(ctx, out, { type: 'sine', from: 220, to: 660, start: t + 0.1, dur: 0.6, gain: 0.06 });
   },
   // Magic UI feedback: a soft two-note twinkle on taps, a tiny hover tick, a rising shimmer for a
   // correct potion, and a comic smoke puff for a mishap.

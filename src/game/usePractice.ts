@@ -70,7 +70,7 @@ export function usePractice(guided: boolean) {
     }
     setMessage(null);
     setHistory(res.history);
-    audio.play(mode === 'remove' ? 'scoop' : 'pour');
+    if (!guided) audio.play(mode === 'remove' ? 'scoop' : 'pour'); // the tutorial's PourFx plays its own
     advanceIfDone(res.history, mode, served, undoCount);
   };
 

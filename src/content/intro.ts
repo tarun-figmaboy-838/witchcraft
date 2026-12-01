@@ -55,13 +55,20 @@ export const CAMERA_KEYS: readonly CameraKey[] = [
 ];
 
 /**
- * The three monsters on the path. They first face the camera (front view, their idle drawing),
- * then turn and walk to the café (back view); `ringer` rings the door bell.
+ * All eight customers on the path, in two rows. They first face the camera (front view) and say
+ * hello, then turn and walk to the café (back views); `ringer` rings the door bell.
  */
 export const WALKERS = [
-  { id: 'nibbles', lateral: -1.25, lead: 0.012, door: [-0.75, 1.1], ringer: false },
-  { id: 'bolt', lateral: 0.05, lead: 0.0, door: [0.85, -0.6], ringer: true },
-  { id: 'howlie', lateral: 1.3, lead: -0.01, door: [0.05, 2.2], ringer: false },
+  // Front row
+  { id: 'nibbles', lateral: -1.8, lead: 0.02, door: [-0.9, 1.0], ringer: false },
+  { id: 'bolt', lateral: -0.6, lead: 0.02, door: [0.85, -0.6], ringer: true },
+  { id: 'howlie', lateral: 0.6, lead: 0.02, door: [0.15, 2.0], ringer: false },
+  { id: 'bonnie', lateral: 1.8, lead: 0.02, door: [-1.9, 1.9], ringer: false },
+  // Back row (a step behind, staggered)
+  { id: 'tutu', lateral: -2.1, lead: -0.025, door: [1.6, 1.2], ringer: false },
+  { id: 'zuzu', lateral: -0.7, lead: -0.025, door: [-1.0, 3.0], ringer: false },
+  { id: 'snaggle', lateral: 0.7, lead: -0.025, door: [1.2, 2.9], ringer: false },
+  { id: 'hissa', lateral: 2.1, lead: -0.025, door: [2.4, 2.2], ringer: false },
 ] as const;
 /** Front-facing hello, then the turn-around, then the walk. */
 export const MEET_FROM = 12.2;
@@ -86,7 +93,7 @@ export const PART_A_EVENTS: readonly IntroEvent[] = [
   { t: 1.0, caption: 'Midnight in the Mistwood…', captionFor: 4.2 },
   { t: 6.6, sfx: 'whoosh' },
   { t: 12.8, sfx: 'whoosh', caption: 'It is opening time at Willa’s Potion Shop. Look at that line!', captionFor: 5.4 },
-  { t: BELL_RING_AT, sfx: 'bellSqueak', caption: '[a tiny squeak: “meep”]', captionFor: 1.6 },
+  { t: BELL_RING_AT, sfx: 'bellSqueak', caption: '[ting-a-ling!]', captionFor: 1.6 },
   { t: DOOR_OPEN_FROM, sfx: 'doorCreak', caption: '[a loooong, dramatic creeeak]', captionFor: 2.2 },
   { t: 35.4, sfx: 'whoosh' },
 ];
@@ -132,15 +139,17 @@ export interface TourCamera {
   readonly roll: number;
 }
 
-/** A full 360° turn: counter → shelves → windows → fireplace → tables → door → back to the counter. */
+/**
+ * One calm look around (image columns of the interior painting, which spans about half the room):
+ * the moonlit windows, the potion counter, the fireplace. Kept within u 0.3–0.7 so the painting's
+ * edges never come into view; eased, with holds.
+ */
 const TOUR_KEYS: readonly { readonly s: number; readonly u: number; readonly pitch: number; readonly fov: number }[] = [
-  { s: 0, u: 0.5, pitch: 0, fov: 64 }, // just inside: the front door behind us… turning
-  { s: 1.2, u: 0.62, pitch: 0.02, fov: 70 }, // the potion counter and glowing shelves
-  { s: 3.0, u: 0.95, pitch: 0.05, fov: 74 }, // moonlit windows
-  { s: 4.4, u: 1.12, pitch: -0.02, fov: 74 }, // the fireplace and bubbling cauldron
-  { s: 5.6, u: 1.3, pitch: 0.32, fov: 76 }, // look up: the big brass lantern and herbs
-  { s: 7.0, u: 1.52, pitch: 0.02, fov: 72 }, // tables and the front door
-  { s: HOUSE_TOUR, u: 1.71, pitch: -0.02, fov: 62 }, // back to the counter
+  { s: 0, u: 0.32, pitch: 0.02, fov: 58 }, // just inside: the moonlit windows and a candle-lit table
+  { s: 2.2, u: 0.34, pitch: 0.02, fov: 56 }, // a beat to take it in
+  { s: 4.8, u: 0.47, pitch: 0.05, fov: 54 }, // turn to the potion counter and its glowing shelves
+  { s: 7.2, u: 0.66, pitch: 0.08, fov: 54 }, // on to the fireplace and the bubbling cauldron
+  { s: HOUSE_TOUR, u: 0.6, pitch: 0.04, fov: 56 },
 ];
 const ease = (k: number) => k * k * (3 - 2 * k);
 
@@ -151,13 +160,14 @@ export function tourCamera(s: number): TourCamera {
   const a = TOUR_KEYS[i]!;
   const b = TOUR_KEYS[i + 1]!;
   const k = ease((t - a.s) / (b.s - a.s));
-  const walking = t < 0.6 ? t / 0.6 : t > HOUSE_TOUR - 1 ? Math.max(0, HOUSE_TOUR - t) : 1;
+  // A gentle step bob only while walking in at the start; no roll (it read as swaying).
+  const walking = t < 2.4 ? Math.min(1, t / 0.5) * (1 - t / 2.4) : 0;
   return {
     u: a.u + (b.u - a.u) * k,
     pitch: a.pitch + (b.pitch - a.pitch) * k,
     fov: a.fov + (b.fov - a.fov) * k,
-    bob: Math.sin(Math.PI * 2 * 1.5 * t) * walking,
-    roll: Math.sin(Math.PI * 2 * 0.75 * t) * 0.6 * walking,
+    bob: Math.sin(Math.PI * 2 * 1.4 * t) * walking,
+    roll: 0,
   };
 }
 

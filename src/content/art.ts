@@ -36,6 +36,8 @@ export interface CharacterFrames {
     readonly rot: number;
     readonly scale: number;
   };
+  /** Mouth patch of the second view angle (side-idle / side-talk), when the character has one. */
+  readonly mouthSide?: CharacterFrames['mouth'];
 }
 
 export interface LayerArt {
@@ -51,7 +53,7 @@ export interface ArtManifest {
 
 /** World heights in metres: keeps the cast at a believable relative scale. */
 export const WORLD_HEIGHT_M: Readonly<Record<CharacterId, number>> = {
-  willa: 1.8,
+  willa: 1.3, // waist-up painting (waist to hat tip) — she always stands behind the counter
   nibbles: 1.2,
   bolt: 1.45,
   tutu: 1.1,

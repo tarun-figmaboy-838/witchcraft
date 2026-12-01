@@ -10,8 +10,8 @@
 import type { CharacterFrames } from '../content/art';
 import type { RigOffsets } from './rig';
 
-export type PoseName = 'idle' | 'talk' | 'happy' | 'oops' | 'walk-a' | 'walk-b' | 'drink' | 'pay' | 'cast' | 'back-a' | 'back-b' | 'back-ring';
-export const ALL_POSES: readonly PoseName[] = ['idle', 'talk', 'happy', 'oops', 'walk-a', 'walk-b', 'drink', 'pay', 'cast', 'back-a', 'back-b', 'back-ring'];
+export type PoseName = 'idle' | 'talk' | 'happy' | 'oops' | 'walk-a' | 'walk-b' | 'drink' | 'pay' | 'cast' | 'back-a' | 'back-b' | 'back-ring' | 'side-idle' | 'side-talk' | 'side-happy' | 'side-oops';
+export const ALL_POSES: readonly PoseName[] = ['idle', 'talk', 'happy', 'oops', 'walk-a', 'walk-b', 'drink', 'pay', 'cast', 'back-a', 'back-b', 'back-ring', 'side-idle', 'side-talk', 'side-happy', 'side-oops'];
 export type Mouth = NonNullable<CharacterFrames['mouth']>;
 type Img = CanvasImageSource & { width: number; height: number };
 

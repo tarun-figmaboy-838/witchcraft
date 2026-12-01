@@ -32,11 +32,7 @@ const KEEP = ['idle', 'talk', 'happy', 'oops'];
  * automatically (the region where the two frames differ most); add an entry here only to
  * override a bad detection. `patch` [cx, cy, rx, ry] moves the blended ellipse.
  */
-const MOUTH = {
-  // Willa turns her head three-quarters and her hair moves between frames, so her mouth is placed
-  // by hand (measured on a zoomed grid of the pose sheet).
-  willa: { idle: [144, 126], talk: [146, 126], rx: 14, ry: 10 },
-};
+const MOUTH = {};
 
 /** Characters with a painted key-colour rim (teal/cyan) around a non-green body. */
 const SPILL = new Set(['zizi', 'borka']);
@@ -284,6 +280,16 @@ async function run() {
       }
     }
     const mouth = findMouth(imgs.idle, imgs.talk, MOUTH[id] ?? autoAnchor(imgs.idle, imgs.talk));
+    // A second view angle (Willa facing the customer): its own mouth patch.
+    if (ch.frames['side-idle'] && ch.frames['side-talk']) {
+      const si = await load(file('side-idle'));
+      const st = await load(file('side-talk'));
+      const side = findMouth(si, st, autoAnchor(si, st));
+      const { err: sideErr, ...sideStored } = side;
+      ch.mouthSide = sideStored;
+      console.log(`${id.padEnd(8)} side mouth`, side);
+      if (sideErr > 40) console.warn(`! ${id}: side talk mouth lines up poorly (ring error ${sideErr})`);
+    }
     console.log(`${id.padEnd(8)} mouth`, mouth);
     const { err, ...stored } = mouth;
     if (err > 40) console.warn(`! ${id}: the talk mouth lines up poorly (ring error ${err})`);

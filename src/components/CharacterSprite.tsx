@@ -43,6 +43,11 @@ interface Props {
   readonly flip?: boolean;
   /** Potion colour of the bottle this character drinks from (the order's potion). */
   readonly drinkColor?: string;
+  /**
+   * Which way to face, for characters painted from two angles (Willa): toward the player, or
+   * turned toward the customer. Changing it cross-fades like turning.
+   */
+  readonly facing?: 'viewer' | 'customer';
 }
 
 const POSE_NAMES = ALL_POSES;
@@ -64,13 +69,13 @@ function loadImage(url: string): Promise<HTMLImageElement | null> {
   return p;
 }
 
-export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metre, label, className, style, flip = false, drinkColor = '#b48cf0' }: Props) {
+export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metre, label, className, style, flip = false, drinkColor = '#b48cf0', facing = 'viewer' }: Props) {
   const art = useArt();
   const data = art?.characters[id];
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const live = useRef({ expression, motion });
-  live.current = { expression, motion };
+  const live = useRef({ expression, motion, facing });
+  live.current = { expression, motion, facing };
   const bottleUrl = layerUrl(art, 'ui/potion-bottle');
   const liquidUrl = layerUrl(art, 'ui/potion-bottle-liquid');
 
@@ -84,6 +89,9 @@ export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metr
     let raf = 0;
     const imgs: Partial<Record<PoseName, HTMLImageElement>> = {};
     let patch: HTMLCanvasElement | null = null;
+    let patchSide: HTMLCanvasElement | null = null;
+    let side = false;
+    let prevSide = false;
     let flask: HTMLCanvasElement | null = null;
 
     // Source-resolution composite of the current pose (+ mouth); warped onto the canvas.
@@ -124,6 +132,7 @@ export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metr
         if (img) imgs[POSE_NAMES[i]!] = img;
       });
       if (imgs.talk && data.mouth) patch = buildMouthPatch(imgs.talk, data.mouth);
+      if (imgs['side-talk'] && data.mouthSide) patchSide = buildMouthPatch(imgs['side-talk'], data.mouthSide);
       root.dataset.ready = 'true';
     });
     // The drink: the painted bottle tinted to the order's potion (same potion as the jug).
@@ -135,17 +144,46 @@ export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metr
 
     const compose = (now: number) => {
       const fade = Math.min(1, (now - poseChangedAt) / FADE_MS);
-      const key = `${pose}|${prevPose}|${fade.toFixed(2)}|${open.toFixed(2)}`;
+      const key = `${pose}|${prevPose}|${side}|${prevSide}|${fade.toFixed(2)}|${open.toFixed(2)}`;
       if (key === lastKey) return;
       lastKey = key;
-      composePose(sctx, { frames: imgs, patch, mouth: data.mouth }, pose, prevPose, fade, open);
+      // Facing the customer: the side-angle paintings (and their own mouth patch) stand in for the
+      // front ones; a turn cross-fades from the previous angle.
+      const view = (useSide: boolean) =>
+        useSide && imgs['side-idle']
+          ? {
+              frames: { ...imgs, idle: imgs['side-idle'], talk: imgs['side-talk'] ?? imgs['side-idle'], happy: imgs['side-happy'] ?? imgs['side-idle'], oops: imgs['side-oops'] ?? imgs['side-idle'] },
+              patch: patchSide,
+              mouth: data.mouthSide,
+            }
+          : { frames: imgs, patch, mouth: data.mouth };
+      if (fade < 1 && side !== prevSide) {
+        composePose(sctx, view(prevSide), prevPose, prevPose, 1, 0);
+        sctx.globalAlpha = 1;
+        const tmp = document.createElement('canvas');
+        tmp.width = src.width;
+        tmp.height = src.height;
+        composePose(tmp.getContext('2d')!, view(side), pose, pose, 1, open);
+        sctx.globalAlpha = fade;
+        sctx.drawImage(tmp, 0, 0);
+        sctx.globalAlpha = 1;
+        return;
+      }
+      composePose(sctx, view(side), pose, prevPose, fade, open);
     };
 
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       if (!imgs.idle || width < 2) return;
       const reduced = document.documentElement.classList.contains('reduced-motion') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const { expression: expr, motion: mo } = live.current;
+      const { expression: expr, motion: mo, facing: face } = live.current;
+      const wantSide = face === 'customer' && Boolean(imgs['side-idle']);
+      if (wantSide !== side) {
+        prevSide = side;
+        side = wantSide;
+        prevPose = pose;
+        poseChangedAt = now;
+      }
       const voiced = audio.speaker === id;
       // Talking while their voice plays OR while their bubble's words are appearing.
       const speaking = voiced || isTalking(id);

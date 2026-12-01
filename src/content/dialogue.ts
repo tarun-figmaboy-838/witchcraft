@@ -36,6 +36,11 @@ export const SECOND_MISS_HINTS: Readonly<Record<CustomerId, string>> = {
   hissa: 'You need 3/7 more. There is no 3/7. Add one portion, then take one away.',
 };
 
+/** The game's name (title sign, page title). Change it here. */
+export const GAME_TITLE = 'Willa’s Potion Café';
+/** How it is split over the two lines of the café's signboard. */
+export const GAME_TITLE_LINES = ['Willa’s', 'Potion Café'] as const;
+
 export const INSTRUCTIONS = {
   firstOrder: 'First choose + Add or − Remove. Then tap a portion. Each portion works once.',
   default: 'Match the order, then Serve.',

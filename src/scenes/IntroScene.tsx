@@ -209,7 +209,7 @@ export default function IntroScene() {
               customerArriving={settled}
               willaExpression={willaPose === 'talk' ? 'idle' : willaPose}
               willaSpot={settled ? 'side' : 'center'}
-              queue={WALKERS.map((w) => w.id).filter((id) => id !== firstOrder.customerId)}
+              queue={WALKERS.map((w) => w.id).filter((id) => id !== firstOrder.customerId).slice(0, 2)}
               doorOpen={settled && b < PART_B_BEATS.settle + 2.2}
               doorSign="OPEN"
             >
@@ -225,6 +225,7 @@ export default function IntroScene() {
                   key={lineIndex}
                   speaker={WILLA.name}
                   speakerId="willa"
+                  anchor={settled ? 0.79 : 0.5}
                   tone={line.pose === 'oops' ? 'oops' : 'normal'}
                   className="bubble--willa-intro"
                   revealSeconds={lineSeconds(`intro-${lineIndex}`, line.text, state.settings.voice)}

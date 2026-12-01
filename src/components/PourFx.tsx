@@ -26,10 +26,10 @@ export interface PourTrigger {
 }
 
 /** Whole pour: lift off the card, arc over the rim, tip, pour, tip back, fly off. */
-export const POUR_MS = 1800;
+export const POUR_MS = 2800;
 /** When the stream reaches the potion, and how long it runs (the jug level animates in this window). */
-export const STREAM_AT = 0.42;
-export const STREAM_FOR = 0.4;
+export const STREAM_AT = 0.4;
+export const STREAM_FOR = 0.43;
 
 /* Measured calibration of the glass sprite (see PotionJug): "1 cup" line and empty line. */
 const CUP_TOP = 0.13;
@@ -43,7 +43,10 @@ export function PourFx({ trigger, color }: { readonly trigger: PourTrigger | nul
     const root = rootRef.current;
     if (!trigger || !root) return undefined;
     const reduced = document.documentElement.classList.contains('reduced-motion') || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return undefined;
+    if (reduced) {
+      audio.play(trigger.op === 'add' ? 'pour' : 'scoop');
+      return undefined;
+    }
     const { fromUnits, toUnits, denominator: den } = trigger;
     const add = trigger.op === 'add';
     // The vessel whose surface moves (past one cup, the second vessel).
@@ -56,7 +59,7 @@ export function PourFx({ trigger, color }: { readonly trigger: PourTrigger | nul
     const bottle = root.querySelector<HTMLElement>('.pourfx__carrier')!;
     const stream = root.querySelector<HTMLElement>('.pourfx__stream')!;
     const splash = root.querySelector<HTMLElement>('.pourfx__splash')!;
-    const size = Math.max(60, Math.min(104, j.width * 0.66));
+    const size = Math.max(72, Math.min(140, j.width * 0.85));
     bottle.style.width = `${size}px`;
 
     const levelY = (units: number) => {
@@ -69,9 +72,11 @@ export function PourFx({ trigger, color }: { readonly trigger: PourTrigger | nul
     // Positions are of the bottle's MOUTH (the rotation pivot, like a real pour): the body swings
     // up and back while the mouth stays just over the rim.
     const from = { x: c.left + c.width / 2, y: c.top - size * 0.2 };
-    const over = add ? { x: j.left + j.width * 0.4, y: j.top - size * 0.1 } : { x: j.left + j.width * 0.5, y: fromY + size * 0.05 };
+    // Pour from the left part of the rim so the tipped bottle's body sits beside the jug (not over
+    // the equation board); scoop by dipping straight in.
+    const over = add ? { x: j.left + j.width * 0.3, y: j.top - size * 0.04 } : { x: j.left + j.width * 0.5, y: fromY + size * 0.05 };
     const peak = { y: Math.min(from.y, j.top) - size * 1.25 };
-    const tilt = add ? 118 : 176;
+    const tilt = add ? 108 : 176;
     const t = (x: number, y: number, r: number, s = 1) => `translate(${x - size / 2}px, ${y - size * 0.06}px) rotate(${r}deg) scale(${s})`;
     const s0 = STREAM_AT;
     const s1 = STREAM_AT + STREAM_FOR;
@@ -152,9 +157,13 @@ export function PourFx({ trigger, color }: { readonly trigger: PourTrigger | nul
           { duration: POUR_MS, fill: 'forwards' },
         ),
       );
-      const popAt = window.setTimeout(() => audio.play('pop'), POUR_MS * 0.11);
+      const timers = [
+        window.setTimeout(() => audio.play('pop'), POUR_MS * 0.11),
+        window.setTimeout(() => audio.play(add ? 'pourStream' : 'slurp'), POUR_MS * STREAM_AT),
+        window.setTimeout(() => audio.play('splash'), POUR_MS * (STREAM_AT + 0.05)),
+      ];
       return () => {
-        window.clearTimeout(popAt);
+        timers.forEach((id) => window.clearTimeout(id));
         anims.forEach((a) => a.cancel());
       };
     }

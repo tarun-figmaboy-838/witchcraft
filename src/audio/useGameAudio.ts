@@ -65,9 +65,8 @@ export function useGameAudio(state: GameState) {
     switch (state.phase) {
       case 'pouring': {
         const grew = state.history.length > before.history.length;
-        const last = state.history[state.history.length - 1];
+        // Pour/scoop sounds are played by PourFx in time with the animation.
         if (!grew) audio.play('undo');
-        else audio.play(last?.op === 'remove' ? 'scoop' : 'pour');
         // The sheet's narration when a pour spills over into the second jug.
         if (grew && currentUnits(order, before.history) <= order.denominator && currentUnits(order, state.history) > order.denominator) {
           window.setTimeout(() => sayLine('ins-secondJug'), 1300);

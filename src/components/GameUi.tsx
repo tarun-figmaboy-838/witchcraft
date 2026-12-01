@@ -4,7 +4,7 @@
  * reads as one designed object over the painted scene. Painted sprites (coin, flask) come from
  * the Figma-AI art set.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { layerUrl, useArt } from '../content/art';
 import type { Equation } from '../game/rules';
@@ -119,8 +119,13 @@ interface BubbleProps {
   readonly speaker: string;
   /** The character saying it: their mouth moves while the words appear. */
   readonly speakerId?: string;
-  /** Reveal a text line word by word over this many seconds (synced with its voice clip). */
+  /** Reveal the line over this many seconds (synced with its voice clip), one sentence at a time. */
   readonly revealSeconds?: number;
+  /**
+   * Where the speaker stands (share of the world width). The bubble then fits itself into the free
+   * space beside the jug — tail pointing at the speaker, never over the jug, the board or the edge.
+   */
+  readonly anchor?: number;
   readonly amount?: string | null;
   readonly children: ReactNode;
   readonly tone?: 'normal' | 'happy' | 'oops';
@@ -128,18 +133,105 @@ interface BubbleProps {
   readonly style?: CSSProperties;
 }
 
-export function SpeechBubble({ speaker, speakerId, amount, children, tone = 'normal', className, style, revealSeconds }: BubbleProps) {
+/** "Achoo! Quick practice before the monsters get hangry!" → ["Achoo!", "Quick practice …"]. */
+export function splitLine(text: string): string[] {
+  const parts = text.match(/[^.!?…]+(?:[.!?…]+|$)/g)?.map((p) => p.trim()).filter(Boolean) ?? [text];
+  // Keep a tiny leftover with its neighbour ("Hee hee!" stays alone; "Oh." joins the next line).
+  const out: string[] = [];
+  for (const p of parts) {
+    if (out.length && p.split(/\s+/).length < 2 && !/[!?]$/.test(p)) out[out.length - 1] += ` ${p}`;
+    else out.push(p);
+  }
+  return out.length ? out : [text];
+}
+
+const TAIL = 0.84; // the painted bubble's tail sits at 84 % of its width (16 % when mirrored)
+
+/** Fit a bubble into the free space beside the jug and board, tail at the speaker. */
+function fitBubble(el: HTMLElement, anchor: number) {
+  const world = el.closest('.world');
+  const frame = el.closest('.world-frame');
+  if (!world || !frame) return;
+  const wr = world.getBoundingClientRect();
+  const fr = frame.getBoundingClientRect();
+  const x = wr.left + anchor * wr.width;
+  const pad = 14;
+  let lo = Math.max(fr.left, wr.left) + pad;
+  let hi = Math.min(fr.right, wr.right) - pad;
+  for (const sel of ['[data-testid="jugs"]', '.work__recipe .recipe']) {
+    const o = world.querySelector(sel)?.getBoundingClientRect();
+    if (!o || o.width < 2) continue;
+    if (o.right <= x + 4) lo = Math.max(lo, o.right + pad);
+    else if (o.left >= x - 4) hi = Math.min(hi, o.left - pad);
+  }
+  const roomLeftTail = Math.min((hi - x) / TAIL, (x - lo) / (1 - TAIL));
+  const roomRightTail = Math.min((x - lo) / TAIL, (hi - x) / (1 - TAIL));
+  const tailLeft = roomLeftTail > roomRightTail;
+  const max = Math.max(160, Math.floor(Math.max(roomLeftTail, roomRightTail)));
+  el.classList.toggle('bubble--tail-left', tailLeft);
+  el.style.left = `${anchor * 100}%`;
+  el.style.right = 'auto';
+  el.style.maxWidth = `${max}px`;
+  el.style.translate = `${tailLeft ? -(1 - TAIL) * 100 : -TAIL * 100}% 0`;
+  el.style.transformOrigin = `${tailLeft ? (1 - TAIL) * 100 : TAIL * 100}% 100%`;
+}
+
+export function SpeechBubble({ speaker, speakerId, amount, children, tone = 'normal', className, style, revealSeconds, anchor }: BubbleProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const text = typeof children === 'string' ? children : null;
+  // Long lines are shown one sentence at a time, each for its share of the voice line.
+  const chunks = useMemo(() => (text && revealSeconds ? splitLine(text) : null), [text, revealSeconds]);
+  const [chunk, setChunk] = useState(0);
+  useEffect(() => {
+    setChunk(0);
+    if (!chunks || chunks.length < 2 || !revealSeconds) return undefined;
+    const words = chunks.map((c) => c.split(/\s+/).length);
+    const total = words.reduce((s, n) => s + n, 0);
+    const timers: number[] = [];
+    let at = 0;
+    for (let i = 0; i < chunks.length - 1; i += 1) {
+      at += Math.max(1.3, (revealSeconds * words[i]!) / total) + 0.25;
+      timers.push(window.setTimeout(() => setChunk(i + 1), at * 1000));
+    }
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, [chunks, revealSeconds]);
   useEffect(() => {
     if (!speakerId || !revealSeconds) return undefined;
-    markTalking(speakerId, revealSeconds);
+    markTalking(speakerId, revealSeconds + (chunks ? (chunks.length - 1) * 0.25 : 0));
     return () => stopTalking(speakerId);
-  }, [speakerId, revealSeconds]);
+  }, [speakerId, revealSeconds, chunks]);
+  // Fit beside the jug on every layout change (resize, chunk change, jug appearing).
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || anchor === undefined) return undefined;
+    const run = () => fitBubble(el, anchor);
+    run();
+    const ro = new ResizeObserver(run);
+    const world = el.closest('.world');
+    if (world) ro.observe(world);
+    window.addEventListener('resize', run);
+    const late = window.setTimeout(run, 400);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', run);
+      window.clearTimeout(late);
+    };
+  }, [anchor, chunk, text, amount]);
+
+  const shown = chunks ? chunks[Math.min(chunk, chunks.length - 1)]! : null;
+  const words = shown ? shown.split(/\s+/).length : 0;
+  const total = chunks ? chunks.reduce((s, c) => s + c.split(/\s+/).length, 0) : 0;
+  const seconds = revealSeconds && total ? Math.max(0.8, (revealSeconds * words) / total) : 0;
   return (
-    <div className={`bubble bubble--${tone}${className ? ` ${className}` : ''}`} style={style} data-testid="speech-bubble">
-      <span className="visually-hidden">{speaker} says:</span>
+    <div ref={ref} className={`bubble bubble--${tone}${className ? ` ${className}` : ''}`} style={style} data-testid="speech-bubble">
+      <span className="visually-hidden">
+        {speaker} says: {text}
+      </span>
       {amount && <span className="bubble__amount fraction">{amount}</span>}
       {children !== null && children !== undefined && (
-        <span className="bubble__text">{typeof children === 'string' && revealSeconds ? <WordReveal text={children} seconds={revealSeconds} /> : children}</span>
+        <span className="bubble__text" aria-hidden={shown ? true : undefined}>
+          {shown ? <WordReveal key={chunk} text={shown} seconds={seconds} /> : children}
+        </span>
       )}
     </div>
   );

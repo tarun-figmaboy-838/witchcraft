@@ -1014,3 +1014,31 @@
 /* The rig canvas is larger than the painting (headroom, see CANVAS_PAD in rigRender.ts): 22 % above,
    12 % each side — hops, raised arms and effects are never clipped. */
 .sprite__canvas { top: -22%; left: -12%; right: -12%; bottom: 0; width: 124%; height: 122%; }
+
+/* Pour: a fuller stream; the equation board steps back while the bottle pours, then the new term
+   pops in as the potion lands. */
+.pourfx__stream { width: 15px; margin-left: -7.5px; }
+.work:has(.jugs.is-pouring) .work__recipe { opacity: 0.12; transition: opacity 250ms ease; }
+.work .work__recipe { transition: opacity 400ms ease 120ms; }
+/* Willa is painted waist-up: her waist sits just below the counter top, hidden by the counter. */
+.willa { left: 82%; bottom: 22%; }
+
+/* ================================================================ layout: use the left space
+ * Customer stands in front of the door they came in through, the jug sits in the middle of the
+ * counter, Willa has room on the right. Bubbles follow the speaker (--speaker-x).
+ */
+@container stage (min-aspect-ratio: 0.9) {
+  .world { --speaker-x: 27%; }
+  .customer { left: 27%; }
+  .work { left: 50%; }
+  .work--two { left: 52%; }
+  .willa { left: 79%; }
+}
+
+/* The mirrored customer bubble's tail sits ≈ 16 % from its left edge, right above the speaker. */
+.world .bubble.bubble--tail-left { translate: -16% 0; transform-origin: 16% 100%; max-width: 34%; }
+@container stage (max-aspect-ratio: 0.9) {
+  .world .bubble.bubble--tail-left { translate: -50% 0; transform-origin: 50% 100%; max-width: min(88vw, 40%); }
+}
+/* Lantern glow (a sibling of the swinging lantern, positioned over it in world %). */
+.lantern-halo { left: 42.5%; top: 9.5%; width: 10.4%; height: 16.8%; translate: -50% -50%; }

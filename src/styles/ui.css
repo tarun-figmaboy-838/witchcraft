@@ -447,46 +447,6 @@
 }
 
 /* ---------------------------------------------------------------- title screen */
-.title-screen { position: absolute; inset: 0; overflow: hidden; display: grid; place-items: center; container-type: size; }
-.title-card {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: clamp(20px, 4vw, 40px) clamp(24px, 5vw, 56px);
-  margin-left: clamp(0px, 18vw, 340px);
-  text-align: center;
-  animation: rise-in 700ms var(--ease-out) both;
-}
-.title-card__title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--fs-xxl);
-  line-height: 1.02;
-  color: #fff3d6;
-  text-shadow: 0 4px 0 #5a3f8a, 0 7px 0 #2a1d47, 0 12px 26px rgba(10, 6, 22, 0.7);
-  rotate: -2deg;
-}
-.title-card__amp { color: var(--c-brass); }
-.title-card__tag {
-  margin: 4px 0 0;
-  padding: 6px 22px;
-  border: 3px solid var(--ink);
-  border-radius: 999px;
-  background: linear-gradient(180deg, var(--plum-top), var(--plum-bottom));
-  box-shadow: 0 4px 0 var(--plum-lip);
-  color: #fffaf0;
-  font-weight: var(--fw-black);
-  font-size: var(--fs-l);
-  text-shadow: var(--text-outline);
-  rotate: -2deg;
-}
-.title-card__subtitle { margin: 6px 0 10px; color: #e8dcff; font-weight: var(--fw-bold); text-shadow: 0 2px 6px rgba(10, 6, 22, 0.8); }
-.title-card__actions { display: flex; flex-direction: column; align-items: stretch; gap: 14px; min-width: 260px; }
-.title-card__actions .btn--primary { animation: breathe-btn 2s ease-in-out infinite; }
 
 .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--c-lavender); font-weight: var(--fw-black); font-size: var(--fs-l); }
 
@@ -1131,3 +1091,26 @@
 .mode-switch__btn { --btn-h: clamp(52px, 5.1vw, 74px); font-size: clamp(1.05rem, 1.6vw, 1.45rem); }
 .undo { --btn-h: clamp(52px, 5.1vw, 74px); font-size: clamp(1.05rem, 1.5vw, 1.35rem); }
 .serve { --btn-h: clamp(60px, 6vw, 88px); font-size: clamp(1.3rem, 2.2vw, 2rem); }
+
+/* Customer bubbles: the painted bubble mirrored (tail bottom-left) so it opens to the right of the
+   speaker, into the space between the customer and the jug. The art is drawn by ::before (flipped);
+   the text is not mirrored. */
+.bubble.bubble--tail-left {
+  border: 0;
+  border-image: none;
+  isolation: isolate;
+  padding: calc(2.2cqh + 0.4cqh) calc(2.2cqh + 0.4cqh) calc(2.75cqh + 1.6cqh) calc(5.2cqh + 0.8cqh);
+}
+.bubble.bubble--tail-left.bubble--compact { padding: calc(2.2cqh + 0.2cqh) calc(2.2cqh + 0.4cqh) calc(2.75cqh + 1.1cqh) calc(5.2cqh + 0.6cqh); }
+.bubble.bubble--tail-left::before {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 2.2cqh 5.2cqh 2.75cqh 2.2cqh;
+  border-image: var(--img-bubble) 80 190 100 80 fill / 2.2cqh 5.2cqh 2.75cqh 2.2cqh stretch;
+  transform: scaleX(-1);
+}

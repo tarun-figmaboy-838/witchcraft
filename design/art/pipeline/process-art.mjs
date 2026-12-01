@@ -45,12 +45,53 @@ const POSE_SHEET_FRAMES = (id) => [
 const JOBS = [
   // One sheet per character with ALL poses painted together (sheet2-<id>.png): idle, talk, two walk
   // steps, drink, pay (Willa: cast), happy, oops, two back-view walk steps (Bolt: back + ring).
-  ...['nibbles', 'bolt', 'tutu', 'howlie', 'bonnie', 'zuzu', 'snaggle', 'hissa', 'willa'].map((id) => ({
+  ...['nibbles', 'bolt', 'tutu', 'howlie', 'bonnie', 'zuzu', 'snaggle', 'hissa'].map((id) => ({
     kind: 'pose-sheet',
     id,
     src: `sheet2-${id}.png`,
-    keys: ['bolt', 'zuzu', 'willa'].includes(id) ? ['magenta'] : ['green'],
+    keys: ['bolt', 'zuzu'].includes(id) ? ['magenta'] : ['green'],
+    // Howlie's happy pose was painted in front of a solid cream moonbeam (≈ 253, 229, 160).
+    ...(id === 'howlie' ? { backing: { happy: (r, g, b) => (r > 236 && g > 212 && g < 242 && b > 128 && b < 186 && g - b > 45) || (r > 185 && g > 190 && b < 165 && g - b > 40 && r - b > 40) } } : {}),
   })),
+  // Willa (always behind the counter): WAIST-UP, two view angles painted together — row 1 faces the
+  // player, row 2 faces the customer (viewer's left). Her full-body title pose is separate.
+  {
+    kind: 'pose-sheet',
+    id: 'willa',
+    src: 'willa-poses.png',
+    keys: ['magenta'],
+    names: ['idle', 'talk', 'happy', 'oops', 'side-idle', 'side-talk', 'side-happy', 'side-oops'],
+  },
+  { kind: 'layer', src: 'willa-title.png', keys: ['magenta'], out: 'characters/willa-title', maxWidth: 700 },
+  // Painted UI kit (Figma AI): title signboard, tags/boards, speech bubble, potion texture.
+  { kind: 'layer', src: 'title-sign.png', keys: ['green'], out: 'ui/title-sign', maxWidth: 1400, despill: true },
+  { kind: 'objects', src: 'ui-tags.png', keys: ['green'], dir: 'ui', names: ['tag', 'board', 'plaque'], despill: true, ink: '#3a2412' },
+  { kind: 'layer', src: 'speech-bubble.png', keys: ['green'], out: 'ui/speech-bubble', maxWidth: 900, despill: true, ink: '#3b2652' },
+  { kind: 'opaque', src: 'potion-texture.png', out: 'fx/potion-texture', maxWidth: 512, quality: 80 },
+  // One comic potion bottle, tinted per card at runtime (PotionBottle.tsx) through its liquid mask;
+  // the uncorked version + cork are for pours.
+  { kind: 'layer', src: 'potion-bottle-toon.png', keys: ['green'], out: 'ui/potion-bottle', maxWidth: 420, flood: true, ink: '#24163a' },
+  { kind: 'mask', from: 'ui/potion-bottle', out: 'ui/potion-bottle-liquid', src: 'potion-bottle-toon.png', top: 0.47 },
+  { kind: 'uncork', from: 'ui/potion-bottle', open: 'ui/potion-bottle-open', cork: 'ui/potion-cork', src: 'potion-bottle-toon.png', corkBottom: 0.225 },
+  // Painted light and fog on black (composited with screen / additive blending: no edges).
+  {
+    kind: 'light',
+    src: 'fx-fog.png',
+    dir: 'fx',
+    boxes: { 'fog-a': [58, 112, 732, 368], 'fog-b': [832, 123, 1483, 350], 'fog-c': [68, 478, 723, 747], 'fog-d': [828, 496, 1467, 742] },
+  },
+  {
+    kind: 'light',
+    src: 'fx-glows.png',
+    dir: 'fx',
+    boxes: { 'lamp-pool': [20, 225, 430, 600], candle: [455, 225, 712, 600], moonbeam: [775, 225, 1100, 600], 'magic-glow': [1140, 225, 1500, 600] },
+  },
+  { kind: 'light', src: 'fx-motes.png', dir: 'fx', boxes: { motes: [190, 205, 860, 800] } },
+  // The witch-house café (title + intro), what you see through its open door, and its painted
+  // interior panorama for the house tour.
+  { kind: 'layer', src: 'cafe-house.png', keys: ['green'], out: 'forest/cafe-house', maxWidth: 1024, flood: true },
+  { kind: 'opaque', src: 'tour-interior.png', out: 'tour/interior', maxWidth: 1536, quality: 84 },
+  { kind: 'opaque', src: 'cafe-pano.png', out: 'tour/pano', maxWidth: 1536, quality: 86 },
   { kind: 'objects', src: 'creatures.png', keys: ['green'], dir: 'fx', names: ['bat-up', 'bat-down', 'crow-up', 'crow-down', 'owl-fly', 'owl-perch', 'cat', 'pumpkin', '_cobweb', '_spider'], components: true },
   // Comic, chunky toy buttons (9-sliced at runtime): five pills of one size + two round buttons.
   { kind: 'objects', src: 'buttons-toon.png', keys: ['green'], dir: 'ui/buttons', names: ['gold', 'teal', 'rose', 'parchment', 'plum', 'round-plum', 'round-teal'], rowsFirst: true, flood: true, ink: '#24163a' },
@@ -138,6 +179,12 @@ function floodKey(img) {
     if (x < w - 1) queue.push(i + 1);
     if (i >= w) queue.push(i - w);
     if (i < w * (h - 1)) queue.push(i + w);
+  }
+  // Enclosed key-coloured holes (an open doorway, gaps in ivy) are cleared too.
+  for (let i = 0; i < w * h; i += 1) {
+    if (seen[i] || !isBg(i)) continue;
+    seen[i] = 1;
+    data[i * 4 + 3] = 0;
   }
   // Soft 1 px ring: opaque pixels touching the removed background become partly transparent.
   for (let i = 0; i < w * h; i += 1) {
@@ -482,6 +529,73 @@ function softenFlatTop(frame) {
   return true;
 }
 
+/**
+ * Remove a flat painted backing (e.g. a solid light cone behind a character) that reads as a
+ * cut-out: flood in from the transparent outside through pixels of that colour only, so the
+ * character itself (different colours, outlined) is never touched; a 1 px soft edge remains.
+ */
+function removeBacking(frame, isBacking) {
+  const { data, width: w, height: h } = frame;
+  const hit = new Uint8Array(w * h);
+  const queue = [];
+  const match = (i) => data[i * 4 + 3] > 0 && isBacking(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]);
+  for (let i = 0; i < w * h; i += 1) {
+    if (data[i * 4 + 3] !== 0) continue;
+    const x = i % w;
+    for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < w * h && !hit[j] && match(j)) { hit[j] = 1; queue.push(j); }
+  }
+  while (queue.length) {
+    const i = queue.pop();
+    const x = i % w;
+    for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w, x > 0 ? i - w - 1 : -1, x < w - 1 ? i + w + 1 : -1]) {
+      if (j >= 0 && j < w * h && !hit[j] && match(j)) { hit[j] = 1; queue.push(j); }
+    }
+  }
+  // Enclosed patches of the backing colour near the floor (between the legs) go too; higher up the
+  // same colour can be the character's own fur, so it is left alone.
+  const seen = new Uint8Array(w * h);
+  const floorY = Math.round(h * 0.8);
+  for (let s = floorY * w; s < w * h; s += 1) {
+    if (hit[s] || seen[s] || !match(s)) continue;
+    const blob = [];
+    const st = [s];
+    seen[s] = 1;
+    let high = false;
+    while (st.length) {
+      const i = st.pop();
+      blob.push(i);
+      if (i < floorY * w) high = true;
+      const x = i % w;
+      for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < w * h && !seen[j] && match(j)) { seen[j] = 1; st.push(j); }
+    }
+    if (!high && blob.length > 120) for (const i of blob) hit[i] = 1;
+  }
+  let removed = 0;
+  for (let i = 0; i < w * h; i += 1) if (hit[i]) { data[i * 4 + 3] = 0; removed += 1; }
+  // Thin leftover lines (the backing's anti-aliased outline): a morphological opening of the alpha
+  // mask (erode 2 px, dilate 2 px) keeps every solid shape and drops lines a few pixels wide.
+  const R = 2;
+  const solid = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i += 1) solid[i] = data[i * 4 + 3] >= 40 ? 1 : 0;
+  const eroded = new Uint8Array(w * h);
+  for (let y = R; y < h - R; y += 1) {
+    for (let x = R; x < w - R; x += 1) {
+      let ok = 1;
+      for (let dy = -R; dy <= R && ok; dy += 1) for (let dx = -R; dx <= R; dx += 1) if (!solid[(y + dy) * w + x + dx]) { ok = 0; break; }
+      eroded[y * w + x] = ok;
+    }
+  }
+  const opened = new Uint8Array(w * h);
+  for (let y = R; y < h - R; y += 1) {
+    for (let x = R; x < w - R; x += 1) {
+      if (!eroded[y * w + x]) continue;
+      for (let dy = -R; dy <= R; dy += 1) for (let dx = -R; dx <= R; dx += 1) opened[(y + dy) * w + x + dx] = 1;
+    }
+  }
+  for (let i = 0; i < w * h; i += 1) if (solid[i] && !opened[i]) data[i * 4 + 3] = 0;
+  return removed;
+}
+
 /** Share of leg pixels (lower 30 % of the canvas) that differ between two frames. */
 function legDifference(a, b) {
   let diff = 0;
@@ -504,10 +618,10 @@ function legDifference(a, b) {
  * The other walking step from one back view: only the LEGS are mirrored about x = footX (the feet
  * swap), the head, hair, arms and props above stay exactly as painted; a soft band joins the two.
  */
-function mirrorAbout(frame, footX) {
+function mirrorAbout(frame, footX, baselineY) {
   const { width: w, height: h } = frame;
   const out = Buffer.from(frame.data);
-  const bottom = h - 8; // alignFrames pads 8 px under the feet
+  const bottom = baselineY;
   const split = Math.round(bottom - frame.contentHeight * 0.24); // the shins, below the hands
   const band = 2;
   for (let y = split - band; y < h; y += 1) {
@@ -760,7 +874,20 @@ async function run() {
       for (const [name, [x0, y0, x1, y1]] of Object.entries(job.boxes)) {
         const key = `${job.dir}/${name}`;
         const file = path.join(OUT, `${key}.webp`);
-        await sharp(path.join(SRC, job.src)).extract({ left: x0, top: y0, width: x1 - x0, height: y1 - y0 }).webp({ quality: 82 }).toFile(file);
+        // Feather every edge to pure black so a stretched, screen-blended light never shows a seam.
+        const { data, info } = await sharp(path.join(SRC, job.src)).extract({ left: x0, top: y0, width: x1 - x0, height: y1 - y0 }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+        const fx = Math.max(8, Math.round(info.width * 0.14));
+        const fy = Math.max(8, Math.round(info.height * 0.22));
+        const ease = (v) => v * v * (3 - 2 * v);
+        for (let y = 0; y < info.height; y += 1) {
+          const ky = ease(Math.min(1, Math.min(y, info.height - 1 - y) / fy));
+          for (let x = 0; x < info.width; x += 1) {
+            const k = ky * ease(Math.min(1, Math.min(x, info.width - 1 - x) / fx));
+            const i = (y * info.width + x) * info.channels;
+            for (let c = 0; c < 3; c += 1) data[i + c] = Math.round(data[i + c] * k);
+          }
+        }
+        await sharp(data, { raw: { width: info.width, height: info.height, channels: info.channels } }).webp({ quality: 84 }).toFile(file);
         manifest.layers[key] = { src: `assets/art/${key}.webp`, width: x1 - x0, height: y1 - y0 };
       }
       console.log(`✓ ${job.src}`);
@@ -810,7 +937,7 @@ async function run() {
     } else if (job.kind === 'pose-sheet') {
       // Every pose of one character painted together: slice the 2 × 5 grid, align all frames on one
       // shared canvas by the feet, keep the scale (contentHeight) of the idle pose.
-      const names = POSE_SHEET_FRAMES(job.id);
+      const names = job.names ?? POSE_SHEET_FRAMES(job.id);
       if (job.keys.includes('flood')) floodKey(img);
       else removeKeys(img, job.keys, { despill: true });
       let boxes = sliceObjects(img, names.length);
@@ -820,6 +947,33 @@ async function run() {
         continue;
       }
       const aligned = alignFrames(img, boxes);
+      // Each pose is only ~400 px tall in the sheet but shown up to ~550 px: upscale once here with a
+      // high-quality filter + light sharpening (crisper than the browser stretching it on screen).
+      const k = job.upscale ?? 1.6;
+      if (k !== 1) {
+        const W = Math.round(aligned.width * k);
+        const H = Math.round(aligned.height * k);
+        for (const f of aligned.frames) {
+          f.data = await sharp(f.data, { raw: { width: f.width, height: f.height, channels: 4 } })
+            .resize(W, H, { kernel: 'lanczos3' })
+            .sharpen({ sigma: 0.6, m1: 0.6, m2: 1.2 })
+            .raw()
+            .toBuffer();
+          f.width = W;
+          f.height = H;
+          f.top = Math.round(f.top * k);
+          f.contentHeight = Math.round(f.contentHeight * k);
+        }
+        aligned.width = W;
+        aligned.height = H;
+        aligned.footX *= k;
+        aligned.baselineY = Math.round(aligned.baselineY * k);
+      }
+      // Flat painted backings (Howlie's solid moonbeam cone) read as cut-outs: remove them.
+      for (const [frameName, test] of Object.entries(job.backing ?? {})) {
+        const fi = names.indexOf(frameName);
+        if (fi >= 0) console.log(`  ${job.id}: removed the flat backing behind ${frameName} (${removeBacking(aligned.frames[fi], test)} px)`);
+      }
       // A painted effect with a hard flat top (e.g. a light beam) reads as cropped: fade it in.
       aligned.frames.forEach((f, i) => {
         if (softenFlatTop(f)) console.log(`  ${job.id}: softened the flat top edge of ${names[i]}`);
@@ -835,7 +989,7 @@ async function run() {
       const backBIndex = names.indexOf('back-b');
       const backB = backBIndex >= 0 ? aligned.frames[backBIndex] : null;
       if (backA && (!backB || legDifference(backA, backB) < 0.1)) {
-        frames['back-b'] = (await writeWebp(mirrorAbout(backA, aligned.footX), `characters/${job.id}/back-b`)).src;
+        frames['back-b'] = (await writeWebp(mirrorAbout(backA, aligned.footX, aligned.baselineY), `characters/${job.id}/back-b`)).src;
         console.log(`  ${job.id}: back-b = mirrored back-a (${backB ? 'steps too similar' : 'no second back step'})`);
       }
       const idle = aligned.frames[0];

@@ -36,6 +36,8 @@ interface Props {
   readonly willaExpression: Expression;
   /** Willa behind the counter's centre (intro) or at her usual spot beside it. */
   readonly willaSpot?: 'center' | 'side';
+  /** Willa looks at the player, or turns to the customer (while they order, drink and react). */
+  readonly willaFacing?: 'viewer' | 'customer';
   readonly queue: readonly CustomerId[];
   readonly doorOpen: boolean;
   readonly doorSign: 'OPEN' | 'CLOSED';
@@ -114,8 +116,10 @@ export function CafeWorld(props: Props) {
           <Layer art={art} name="fx/moonbeam" className="moonbeam moonbeam--2 fx-light" />
         </div>
         <div className="plane plane--props">
+          {/* The glow is a sibling of the swinging lantern (not inside it): a light that is screen-
+              blended inside a transformed box would show its black backing as a square. */}
+          <Layer art={art} name="fx/candle" className="lantern-halo fx-light" />
           <div className="lantern-pivot" aria-hidden="true">
-            <Layer art={art} name="fx/candle" className="lantern-halo fx-light" />
             <Layer art={art} name="scene/lantern" className="lantern" />
           </div>
           <Layer art={art} name="fx/motes" className="motes fx-light" />
@@ -137,6 +141,7 @@ export function CafeWorld(props: Props) {
             metre={METRE}
             expression={props.willaExpression}
             motion={props.willaExpression === 'happy' ? 'bounce' : 'idle'}
+            facing={props.willaFacing ?? 'viewer'}
             className={`willa${props.willaSpot === 'center' ? ' is-center' : ''}`}
             label="Willa Wisteria, the café witch"
           />

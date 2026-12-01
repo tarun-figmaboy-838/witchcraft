@@ -15,7 +15,7 @@ export const TIMED_PHASES: Partial<Record<Phase, PhaseTiming>> = {
   /** Customer walks up and states the order. */
   orderDialogue: { normal: 2600, reduced: 500 },
   /** Liquid pours in or is scooped out. Input waits so one tap = one portion. */
-  pouring: { normal: 1800, reduced: 150 },
+  pouring: { normal: 2800, reduced: 150 },
   /** Customer drinks before the result shows. */
   serving: { normal: 2200, reduced: 450 },
   /** Correct-potion celebration before the coins can be collected. */

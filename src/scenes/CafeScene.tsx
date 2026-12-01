@@ -241,6 +241,9 @@ export function CafeScene() {
           customerArriving={mood === 'arriving' && state.orderIndex > 0}
           customerLabel={`${customer.description}${mood === 'mishap' ? `. ${customer.mishapCaption}` : mood === 'success' ? `. ${customer.successCaption}` : ''}`}
           willaExpression={mood === 'mishap' ? 'oops' : mood === 'success' ? 'happy' : 'idle'}
+          // She turns to the customer while they order, drink and react; to the player while the
+          // player works and collects the coins.
+          willaFacing={mood === 'arriving' || mood === 'drinking' || mood === 'success' || mood === 'mishap' || (mood === 'waiting' && !compact) ? 'customer' : 'viewer'}
           queue={selectQueue(state)}
           doorOpen={mood === 'arriving' && state.orderIndex > 0}
           doorSign="OPEN"
@@ -254,6 +257,7 @@ export function CafeScene() {
               revealSeconds={bubbleText ? lineSeconds(bubbleVoiceId, bubbleText, state.settings.voice) : undefined}
               amount={showAmount ? request.amount : null}
               tone={mood === 'success' ? 'happy' : mood === 'mishap' ? 'oops' : 'normal'}
+              anchor={0.27}
               className={`bubble--${order.customerId}${compact ? ' bubble--compact' : ''}`}
             >
               {bubbleText}
