@@ -507,3 +507,13 @@
 /* The magic scoop floats BESIDE Willa (her free-hand side), never over her body. */
 .intro-scoop { left: 31%; bottom: 38%; width: 10%; }
 @container stage (max-aspect-ratio: 0.9) { .intro-scoop { left: 30%; bottom: 44%; width: 14%; } }
+
+/* Fog never ends in a hard line: every fog layer fades out on all four sides. */
+.title-fog,
+.out-fog,
+.intro-fog {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 30%, #000 62%, transparent 100%), linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 30%, #000 62%, transparent 100%), linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%);
+  mask-composite: intersect;
+}
