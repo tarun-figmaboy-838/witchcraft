@@ -110,16 +110,31 @@ export function preloadCharacter(art: ArtManifest | null | undefined, id: Charac
 }
 
 /**
- * Warm the cache for the café (scene layers, Willa, every customer) in the background while the
- * player is on the title / intro, so the café appears complete instead of piece by piece.
+ * Warm the cache for the café in the background while the player is on the title / intro: the
+ * scene and UI art, Willa and the first customers (later customers load one order ahead). It
+ * starts only after the page has fully loaded and fetches a few images at a time at low priority,
+ * so it never slows the page or the intro down.
  */
-export function preloadCafe(art: ArtManifest | null | undefined): void {
+export function preloadCafe(art: ArtManifest | null | undefined, firstCustomers: readonly CharacterId[]): void {
   if (!art) return;
-  for (const [key, layer] of Object.entries(art.layers)) {
-    if (!/^(scene|props|ui|fx)\//.test(key)) continue;
-    const img = new Image();
-    img.decoding = 'async';
-    img.src = assetUrl(layer.src);
+  const urls: string[] = [];
+  for (const [key, layer] of Object.entries(art.layers)) if (/^(scene|props|ui|fx)\//.test(key)) urls.push(assetUrl(layer.src));
+  for (const id of ['willa', ...firstCustomers] as CharacterId[]) {
+    for (const src of Object.values(art.characters[id]?.frames ?? {})) if (src) urls.push(assetUrl(src));
   }
-  for (const id of Object.keys(art.characters)) preloadCharacter(art, id as CharacterId);
+  const run = () => {
+    let next = 0;
+    const pump = () => {
+      const url = urls[next++];
+      if (!url) return;
+      const img = new Image();
+      img.decoding = 'async';
+      (img as HTMLImageElement & { fetchPriority?: string }).fetchPriority = 'low';
+      img.onload = img.onerror = pump;
+      img.src = url;
+    };
+    for (let k = 0; k < 3; k += 1) pump();
+  };
+  if (document.readyState === 'complete') run();
+  else window.addEventListener('load', run, { once: true });
 }
