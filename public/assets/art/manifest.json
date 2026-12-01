@@ -692,6 +692,11 @@
       "src": "assets/art/ui/potion-bottle-inside.webp",
       "width": 840,
       "height": 1172
+    },
+    "ui/potion-bottle-cork": {
+      "src": "assets/art/ui/potion-bottle-cork.webp",
+      "width": 840,
+      "height": 1172
     }
   }
 }

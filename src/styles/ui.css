@@ -803,12 +803,7 @@
 
 /* ================================================================ painted potion bottle (tinted) */
 .pbottle { position: relative; display: inline-block; isolation: isolate; aspect-ratio: 420 / 775; }
-.pbottle__art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.pbottle__tint,
-.pbottle__glow { position: absolute; inset: 0; mask-size: contain; mask-repeat: no-repeat; mask-position: center; -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; pointer-events: none; }
-.pbottle__tint { background: var(--potion); mix-blend-mode: color; }
 /* A soft inner glow in the potion colour (spooky, alive). */
-.pbottle__glow { background: radial-gradient(60% 50% at 45% 65%, color-mix(in srgb, var(--potion) 70%, white), transparent 70%); mix-blend-mode: soft-light; opacity: 0.8; }
 .pbottle__fallback { position: absolute; inset: 20% 15% 0; border-radius: 50% 50% 46% 46%; background: radial-gradient(circle at 40% 40%, color-mix(in srgb, var(--potion) 50%, white), var(--potion)); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.5); }
 /* One layer only: inside the painted bubble the amount is big bold text, not a second tag. */
 .bubble__amount {
@@ -1050,7 +1045,6 @@
 
 .chip-btn--skip { height: 48px; min-height: 48px; }
 /* Bottles hold the same glittering potion. */
-.pbottle__glitter { position: absolute; inset: 0; mask-size: contain; mask-repeat: no-repeat; mask-position: center; -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; pointer-events: none; background: var(--img-glitter) 0 0 / 40% auto repeat; mix-blend-mode: screen; opacity: 0.85; animation: glitter-rise 18s linear infinite; }
 
 /* ================================================================ speech bubble (CSS vector)
  * Crisp at any size: ink outline, parchment gradient with a top gloss and a darker lip, soft
@@ -1101,3 +1095,22 @@
    (backface-visibility alone fails in Chrome when the face holds blended layers like the bottle). */
 .pcard.is-used .pcard__front { animation: card-front-out 900ms linear forwards; }
 @keyframes card-front-out { 0%, 48% { opacity: 1; } 52%, 100% { opacity: 0; } }
+
+/* ================================================================ bottles (cards, Serve)
+ * Clean glass + cork (same art as the pour bottle) over the potion, centred in the bottle box.
+ */
+.pbottle__v { position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; aspect-ratio: 420 / 586; }
+.pbottle__pool { position: absolute; inset: 0; overflow: hidden; mask-size: 100% 100%; mask-repeat: no-repeat; -webkit-mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; }
+.pbottle__potion {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 48.8%;
+  bottom: 0;
+  background:
+    var(--img-glitter) 0 0 / 70% auto repeat,
+    linear-gradient(180deg, color-mix(in srgb, var(--potion) 40%, white) 0, color-mix(in srgb, var(--potion) 85%, #24104f) 3%, color-mix(in srgb, var(--potion) 64%, #24104f) 22%, color-mix(in srgb, var(--potion) 50%, #160838) 100%);
+  background-blend-mode: screen, normal;
+}
+.pbottle__glass,
+.pbottle__cork { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }

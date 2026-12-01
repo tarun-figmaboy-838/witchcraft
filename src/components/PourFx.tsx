@@ -41,8 +41,8 @@ const CUP_BOTTOM = 0.895;
 /* The pour-bottle art (420 × 586, see design/art/pipeline/make-pour-bottle.mjs), in bottle widths:
    the lip (rotation pivot), the round body's centre and radius. */
 const MOUTH_Y = 136 / 420;
-const BODY_Y = 390 / 420;
-const BODY_R = 186 / 420;
+const BODY_Y = 384 / 420;
+const BODY_R = 176 / 420;
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 const easeInOut = (x: number) => (x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2);
@@ -64,7 +64,7 @@ function surfaceOffset(fill: number): number {
 export function PourFx({ trigger, color }: { readonly trigger: PourTrigger | null; readonly color: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const art = useArt();
-  const cork = layerUrl(art, 'ui/potion-cork');
+  const cork = layerUrl(art, 'ui/potion-bottle-cork');
   const glass = layerUrl(art, 'ui/potion-bottle-glass');
   const inside = layerUrl(art, 'ui/potion-bottle-inside');
 
@@ -126,8 +126,10 @@ export function PourFx({ trigger, color }: { readonly trigger: PourTrigger | nul
           { transform: t(hover.x, hover.y, add ? 40 : 160, 1), opacity: 1, offset: 0.27, easing: 'cubic-bezier(.45,0,.55,1)' },
           // Tip over the opening, pour, then lift and tip back.
           { transform: t(over.x, over.y, tilt, 1), opacity: 1, offset: s0 - 0.03, easing: 'cubic-bezier(.45,0,.4,1)' },
-          { transform: t(over.x, over.y, tilt + (add ? 8 : 0), 1), opacity: 1, offset: s1, easing: 'cubic-bezier(.45,0,.4,1)' },
-          { transform: t(hover.x, hover.y, add ? 30 : 170, 1), opacity: 1, offset: s1 + 0.09, easing: 'cubic-bezier(.45,0,.55,1)' },
+          { transform: t(over.x, over.y, tilt + (add ? 8 : 0), 1), opacity: 1, offset: s1 },
+          // Hold while the last drop leaves the mouth and falls in, then lift and tip back.
+          { transform: t(over.x, over.y, tilt + (add ? 8 : 0), 1), opacity: 1, offset: s1 + 0.04, easing: 'cubic-bezier(.45,0,.4,1)' },
+          { transform: t(hover.x, hover.y, add ? 30 : 170, 1), opacity: 1, offset: s1 + 0.13, easing: 'cubic-bezier(.45,0,.55,1)' },
           { transform: t(hover.x + size * 0.9, hover.y - size * 0.8, add ? 8 : 150, 0.6), opacity: 0, offset: 1 },
         ],
         { duration: POUR_MS, fill: 'forwards' },
@@ -163,7 +165,7 @@ export function PourFx({ trigger, color }: { readonly trigger: PourTrigger | nul
       return sr && sr.height > 0 ? sr.top + sr.height / 2 : lr.top + 2;
     };
     const tOn = POUR_MS * s0 - 300; // liquid starts to flow as the bottle passes level
-    const tOff = POUR_MS * s1 - 40; // flow stops as the bottle starts to tip back
+    const tOff = POUR_MS * s1 - 220; // flow stops while the bottle is still tipped; the last drop falls in
     const FALL = 320; // ms for liquid to fall from the mouth to the first surface
     const fill0 = add ? 0.84 : 0.1;
     const fill1 = add ? 0.3 : 0.62;
@@ -175,6 +177,7 @@ export function PourFx({ trigger, color }: { readonly trigger: PourTrigger | nul
     let slosh = 0;
     let sloshV = 0;
     let prevNow = t0;
+    let pourAngle: number | null = null;
 
     const draw = () => {
       const now = performance.now();
@@ -203,13 +206,17 @@ export function PourFx({ trigger, color }: { readonly trigger: PourTrigger | nul
       const head = (el - tOn) / FALL;
       const tail = (el - tOff) / FALL;
       const pts: { x: number; y: number; w: number }[] = [];
-      if (head > 0 && tail < 1.6) {
+      // Nothing is drawn before the first drop or after the last one has landed.
+      if (head > 0 && tail < 1) {
         const N = 26;
         if (add) {
           // A thrown arc: the potion spills over the LOWER half of the open mouth, leaves along
           // the neck and falls under gravity to the surface (the root starts just inside the neck).
-          const dir = { x: Math.sin(angle), y: -Math.cos(angle) };
-          const lipDown = Math.sin(angle) >= 0 ? { x: Math.cos(angle), y: Math.sin(angle) } : { x: -Math.cos(angle), y: -Math.sin(angle) };
+          // Once the flow stops, the falling remainder keeps its shape (the bottle's angle is frozen).
+          if (el < tOff) pourAngle = angle;
+          const ang = pourAngle ?? angle;
+          const dir = { x: Math.sin(ang), y: -Math.cos(ang) };
+          const lipDown = Math.sin(ang) >= 0 ? { x: Math.cos(ang), y: Math.sin(ang) } : { x: -Math.cos(ang), y: -Math.sin(ang) };
           const o = { x: over.x + lipDown.x * size * 0.1, y: over.y + lipDown.y * size * 0.1 };
           const A = j.width * 0.2;
           const vx = A;

@@ -1187,3 +1187,6 @@
 .vessel__glitter--fine { --tile: max(18cqh, 64px); background-position: 31px 47px; animation-duration: 4.8s, 3.4s; animation-direction: normal, alternate-reverse; }
 @keyframes glitter-drift { from { transform: translateY(0); } to { transform: translateY(calc(-1 * var(--tile))); } }
 @media (prefers-reduced-motion: reduce) { .vessel__glitter { animation: none; } }
+
+/* The pour bottle's cork is drawn in the same frame as the glass; it pops off from the mouth. */
+.pourfx__cork { position: absolute; left: 0; top: 0; width: 100%; height: auto; transform-origin: 50% 18%; }

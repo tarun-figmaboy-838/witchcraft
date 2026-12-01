@@ -1,26 +1,30 @@
 /**
- * The painted potion bottle (Figma AI), tinted to the order's potion colour, so every bottle on
- * screen — pour, cards, Serve, the customer's drink — holds the SAME potion as the jug.
- * The painting has a neutral light liquid; a mask of that liquid (from the art pipeline) is
- * filled with the potion colour and blended with `mix-blend-mode: color`, which keeps the painted
- * shading and highlights. Falls back to a plain coloured flask if the art is missing.
+ * The potion bottle on the cards and the Serve button: the same clean glass bottle as the pour,
+ * capped with its cork, holding the order's glittering potion (so every bottle on screen holds
+ * the SAME potion as the jug). Falls back to a plain coloured flask if the art is missing.
+ * tintedBottleCanvas (below) tints the painted bottle for the character rig's drinking pose.
  */
 import type { CSSProperties } from 'react';
 import { layerUrl, useArt } from '../content/art';
 
 export function PotionBottle({ color, className, style }: { readonly color: string; readonly className?: string; readonly style?: CSSProperties }) {
   const art = useArt();
-  const bottle = layerUrl(art, 'ui/potion-bottle');
-  const liquid = layerUrl(art, 'ui/potion-bottle-liquid');
+  // The same clean glass bottle as the pour (design/art/pipeline/make-pour-bottle.mjs), capped
+  // with its cork, holding the order's glittering potion.
+  const glass = layerUrl(art, 'ui/potion-bottle-glass');
+  const cork = layerUrl(art, 'ui/potion-bottle-cork');
+  const inside = layerUrl(art, 'ui/potion-bottle-inside');
+  const mask = inside ? { maskImage: `url("${inside}")`, WebkitMaskImage: `url("${inside}")` } : undefined;
   return (
     <span className={`pbottle${className ? ` ${className}` : ''}`} style={{ ...style, ['--potion' as string]: color }} aria-hidden="true">
-      {bottle ? (
-        <>
-          <img className="pbottle__art" src={bottle} alt="" draggable={false} />
-          {liquid && <span className="pbottle__tint" style={{ maskImage: `url("${liquid}")`, WebkitMaskImage: `url("${liquid}")` }} />}
-          {liquid && <span className="pbottle__glow" style={{ maskImage: `url("${liquid}")`, WebkitMaskImage: `url("${liquid}")` }} />}
-          {liquid && <span className="pbottle__glitter" style={{ maskImage: `url("${liquid}")`, WebkitMaskImage: `url("${liquid}")` }} />}
-        </>
+      {glass ? (
+        <span className="pbottle__v">
+          <span className="pbottle__pool" style={mask}>
+            <span className="pbottle__potion" />
+          </span>
+          <img className="pbottle__glass" src={glass} alt="" draggable={false} />
+          {cork && <img className="pbottle__cork" src={cork} alt="" draggable={false} />}
+        </span>
       ) : (
         <span className="pbottle__fallback" />
       )}
