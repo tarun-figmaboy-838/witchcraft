@@ -1,0 +1,251 @@
+/**
+ * A painted character, animated by a small 2D rig on a canvas.
+ *
+ * Only the four poses painted together (idle · talk · happy · oops) are the same drawing of the
+ * character, so motion is not made by swapping whole frames (that made characters "jump" or
+ * look redrawn). Instead:
+ *  - the body is one painted image bent smoothly every frame: breathing, sway, walking bob,
+ *    happy hops, a mishap wobble, a sip; jelly characters wobble, ghosts float (see rig.ts);
+ *  - talking swaps only the mouth: the "talk" mouth is aligned to the "idle" face and blended in
+ *    through a feathered ellipse, opened by the voice-over loudness (lip-sync) or, without
+ *    audio, by a natural syllable rhythm;
+ *  - reactions (happy / oops) cross-fade with a squash so the change reads as acting.
+ * Drawing lives in rigRender.ts (shared with the sprite exporter). Missing art falls back to a
+ * simple placeholder.
+ */
+import { useEffect, useRef } from 'react';
+import type { CSSProperties } from 'react';
+import { audio } from '../audio/AudioEngine';
+import { isTalking } from '../audio/talking';
+import { assetUrl } from '../content/assets';
+import { WORLD_HEIGHT_M, layerUrl, useArt } from '../content/art';
+import type { CharacterId } from '../game/types';
+import { RIG_STYLE, poseOffsets, syllableOpenness } from './rig';
+import type { RigMotion } from './rig';
+import { CANVAS_PAD, bodySpan, buildMouthPatch, composePose, drawWarped } from './rigRender';
+import { tintedBottleCanvas } from './PotionBottle';
+import { ALL_POSES } from './rigRender';
+import type { PoseName } from './rigRender';
+
+export type Expression = 'idle' | 'talk' | 'happy' | 'oops';
+export type Motion = RigMotion;
+
+interface Props {
+  readonly id: CharacterId;
+  readonly expression?: Expression;
+  readonly motion?: Motion;
+  /** Height of one metre as a CSS length (e.g. "40cqh"). */
+  readonly metre: string;
+  readonly label?: string;
+  readonly className?: string;
+  readonly style?: CSSProperties;
+  /** Mirror horizontally (face the other way). */
+  readonly flip?: boolean;
+  /** Potion colour of the bottle this character drinks from (the order's potion). */
+  readonly drinkColor?: string;
+}
+
+const POSE_NAMES = ALL_POSES;
+const FADE_MS = 160;
+
+const imageCache = new Map<string, Promise<HTMLImageElement | null>>();
+function loadImage(url: string): Promise<HTMLImageElement | null> {
+  let p = imageCache.get(url);
+  if (!p) {
+    p = new Promise((resolve) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = url;
+    });
+    imageCache.set(url, p);
+  }
+  return p;
+}
+
+export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metre, label, className, style, flip = false, drinkColor = '#b48cf0' }: Props) {
+  const art = useArt();
+  const data = art?.characters[id];
+  const rootRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const live = useRef({ expression, motion });
+  live.current = { expression, motion };
+  const bottleUrl = layerUrl(art, 'ui/potion-bottle');
+  const liquidUrl = layerUrl(art, 'ui/potion-bottle-liquid');
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const root = rootRef.current;
+    if (!data || !canvas || !root) return undefined;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return undefined;
+    let alive = true;
+    let raf = 0;
+    const imgs: Partial<Record<PoseName, HTMLImageElement>> = {};
+    let patch: HTMLCanvasElement | null = null;
+    let flask: HTMLCanvasElement | null = null;
+
+    // Source-resolution composite of the current pose (+ mouth); warped onto the canvas.
+    const src = document.createElement('canvas');
+    src.width = data.width;
+    src.height = data.height;
+    const sctx = src.getContext('2d')!;
+
+    const rigStyle = RIG_STYLE[id];
+    const phase = (id.charCodeAt(0) * 0.37) % (Math.PI * 2);
+    let pose: PoseName = 'idle';
+    let prevPose: PoseName = 'idle';
+    let poseChangedAt = -1e9;
+    let motionName: Motion = live.current.motion;
+    let motionStart = performance.now();
+    let open = 0;
+    let lastKey = '';
+    let width = 0;
+    let height = 0;
+
+    const resize = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const r = canvas.getBoundingClientRect();
+      width = Math.max(1, Math.round(r.width * dpr));
+      height = Math.max(1, Math.round(r.height * dpr));
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+    };
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+    resize();
+
+    void Promise.all(POSE_NAMES.map((name) => (data.frames[name] ? loadImage(assetUrl(data.frames[name])) : Promise.resolve(null)))).then((loaded) => {
+      if (!alive) return;
+      loaded.forEach((img, i) => {
+        if (img) imgs[POSE_NAMES[i]!] = img;
+      });
+      if (imgs.talk && data.mouth) patch = buildMouthPatch(imgs.talk, data.mouth);
+      root.dataset.ready = 'true';
+    });
+    // The drink: the painted bottle tinted to the order's potion (same potion as the jug).
+    if (bottleUrl) {
+      void Promise.all([loadImage(bottleUrl), liquidUrl ? loadImage(liquidUrl) : Promise.resolve(null)]).then(([bottle, liquid]) => {
+        if (alive && bottle) flask = tintedBottleCanvas(bottle, liquid, drinkColor);
+      });
+    }
+
+    const compose = (now: number) => {
+      const fade = Math.min(1, (now - poseChangedAt) / FADE_MS);
+      const key = `${pose}|${prevPose}|${fade.toFixed(2)}|${open.toFixed(2)}`;
+      if (key === lastKey) return;
+      lastKey = key;
+      composePose(sctx, { frames: imgs, patch, mouth: data.mouth }, pose, prevPose, fade, open);
+    };
+
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      if (!imgs.idle || width < 2) return;
+      const reduced = document.documentElement.classList.contains('reduced-motion') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const { expression: expr, motion: mo } = live.current;
+      const voiced = audio.speaker === id;
+      // Talking while their voice plays OR while their bubble's words are appearing.
+      const speaking = voiced || isTalking(id);
+      // Painted action poses (full pose sheets): walking alternates the two steps, drinking and
+      // paying show their own painting; otherwise the expression (talk = idle + moving mouth).
+      const action: PoseName | null =
+        mo === 'walk' && imgs['walk-a'] && imgs['walk-b']
+          ? Math.floor((now - motionStart) / 260) % 2 === 0
+            ? 'walk-a'
+            : 'walk-b'
+          : mo === 'still' && imgs.drink
+            ? 'drink'
+            : mo === 'pay' && (imgs.pay ?? imgs.cast)
+              ? imgs.pay
+                ? 'pay'
+                : 'cast'
+              : null;
+      const nextPose: PoseName = action ?? (speaking && (expr === 'idle' || expr === 'talk') ? 'talk' : expr);
+      if (nextPose !== pose) {
+        // idle ⇄ talk share the same drawing, and walk steps swap instantly (no cross-fade).
+        const sameDrawing =
+          ((nextPose === 'idle' || nextPose === 'talk') && (pose === 'idle' || pose === 'talk')) ||
+          (nextPose.startsWith('walk') && pose.startsWith('walk'));
+        prevPose = pose;
+        pose = nextPose;
+        if (!sameDrawing) poseChangedAt = now;
+      }
+      if (mo !== motionName) {
+        motionName = mo;
+        motionStart = now;
+      }
+
+      // Mouth openness: voice loudness while this character speaks, else a syllable rhythm.
+      let target = 0;
+      if (pose === 'talk' || (pose === 'idle' && speaking)) {
+        target = voiced ? Math.min(1, Math.max(0, (audio.voiceLevel() - 0.03) / 0.16)) : syllableOpenness(now / 1000 + phase);
+      }
+      open += (target - open) * (target > open ? 0.55 : 0.3);
+      const shown = open < 0.04 ? 0 : open;
+      const keepOpen = open;
+      open = shown;
+      compose(now);
+      open = keepOpen;
+
+      const t = now / 1000;
+      const since = (now - motionStart) / 1000;
+      const fadeIn = Math.min(1, (now - poseChangedAt) / 260);
+      const { span } = bodySpan(data);
+      const o = poseOffsets({ motion: motionName, t: t + phase, since, style: rigStyle, talking: shown, reduced, popIn: fadeIn, span });
+      // The canvas has headroom around the painting (CANVAS_PAD) so nothing is ever clipped.
+      const kk = width / (data.width * (1 + 2 * CANVAS_PAD.x));
+      drawWarped(ctx, src, data, o, {
+        k: kk,
+        origin: { x: data.width * CANVAS_PAD.x * kk, y: data.height * CANVAS_PAD.top * kk },
+        // A painted drinking pose already holds its bottle; otherwise the rig adds one.
+        flask: motionName === 'still' && !imgs.drink ? flask : null,
+        t,
+        // In the game the real counter coins fly out of the hands (CoinGroup); the rig's own coins
+        // are for the exported sprites only.
+        coin: null,
+        coins: [],
+      });
+      root.style.setProperty('--jump', (Math.max(0, -o.lift) / span).toFixed(3));
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      alive = false;
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
+  }, [data, id, bottleUrl, liquidUrl, drinkColor]);
+
+  const a11y = label ? { role: 'img' as const, 'aria-label': label } : { 'aria-hidden': true as const };
+  const classes = ['sprite', `sprite--${id}`, `sprite--${motion}`, flip ? 'is-flipped' : '', className].filter(Boolean).join(' ');
+
+  if (!data) {
+    return (
+      <div ref={rootRef} className={classes} style={{ ...style, height: `calc(${metre} * ${WORLD_HEIGHT_M[id]})`, aspectRatio: '0.7' }} {...a11y}>
+        {art === null && <div className="sprite__placeholder" />}
+      </div>
+    );
+  }
+
+  const canvasHeight = `calc(${metre} * ${WORLD_HEIGHT_M[id]} * ${data.height / data.contentHeight})`;
+  return (
+    <div
+      ref={rootRef}
+      className={classes}
+      data-pose={expression}
+      style={{
+        ...style,
+        height: canvasHeight,
+        aspectRatio: `${data.width} / ${data.height}`,
+        ['--foot-x' as string]: `${(data.footX / data.width) * 100}%`,
+        ['--base-gap' as string]: `${((data.height - data.baselineY) / data.height) * 100}%`,
+      }}
+      {...a11y}
+    >
+      <div className="sprite__shadow" />
+      <canvas ref={canvasRef} className="sprite__canvas" />
+    </div>
+  );
+}

@@ -1,0 +1,530 @@
+/* Title, overlays, tutorial/practice and ending screens. */
+
+/* ---------------------------------------------------------------- title world */
+.title-world { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+.title-world .sky, .title-world .stars { position: absolute; inset: 0; }
+.title-moon { position: absolute; left: 62%; top: 7%; width: min(14vw, 22vh); filter: drop-shadow(0 0 24px rgba(246, 235, 216, 0.7)) drop-shadow(0 0 70px rgba(169, 151, 216, 0.55)); animation: moon-breathe 9s ease-in-out infinite; }
+.title-cloud { position: absolute; opacity: 0.7; will-change: transform; }
+.title-cloud--a { top: 9%; width: 30vw; animation: drift 80s linear infinite; }
+.title-cloud--b { top: 24%; width: 22vw; opacity: 0.5; animation: drift 110s linear infinite; animation-delay: -55s; }
+.title-far { position: absolute; left: -4%; width: 108%; bottom: 26%; opacity: 0.85; }
+.title-tree { position: absolute; bottom: 14%; transform-origin: 50% 100%; animation: sway 8s ease-in-out infinite; }
+.title-tree--1 { left: -3%; height: 82%; filter: brightness(0.75); }
+.title-tree--2 { left: 12%; height: 62%; filter: brightness(0.6); animation-delay: -3s; }
+.title-tree--3 { right: 3%; height: 72%; filter: brightness(0.7); animation-delay: -1.5s; }
+.title-tree--4 { right: -4%; height: 88%; filter: brightness(0.8); animation-delay: -5s; }
+.title-cafe-wrap { position: absolute; left: 31%; bottom: calc(min(100vw, 340vh) * 0.298 * 0.58); height: 54%; aspect-ratio: 889 / 986; translate: -50% 0; }
+.title-cafe { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 0 40px rgba(255, 190, 110, 0.25)); }
+/* Warm light seen through the empty doorway (measured: doorway ≈ 41–59% x, 55–89% y of the art). */
+.title-door-light { position: absolute; left: 41%; top: 55%; width: 18%; height: 34%; border-radius: 50% 50% 4% 4% / 30% 30% 4% 4%; background: radial-gradient(70% 80% at 50% 70%, #fff0c4, #ffb760 55%, #a4502a); box-shadow: 0 0 50px 14px rgba(255, 182, 90, 0.45); animation: flicker-soft 4s ease-in-out infinite; }
+.title-lantern { position: absolute; left: 47%; bottom: calc(min(100vw, 340vh) * 0.298 * 0.5); height: 24%; }
+/* Painted foreground ground (path, moss, mushrooms, mist) — it overlaps the bases of the trees,
+   café and lantern so they stand in the scene instead of floating. */
+.title-groundfront { position: absolute; left: 50%; bottom: 0; width: max(100%, 150vh); height: auto; translate: -50% 0; }
+.title-mushrooms { position: absolute; left: 12%; bottom: 5%; height: 12%; }
+.title-fog { position: absolute; left: -20%; width: 140%; pointer-events: none; background: radial-gradient(50% 50% at 50% 50%, rgba(214, 208, 245, 0.45), transparent 70%); }
+.title-fog--1 { bottom: 0; height: 30%; animation: fog-drift 24s ease-in-out infinite alternate; }
+.title-fog--2 { bottom: 12%; height: 22%; opacity: 0.6; animation: fog-drift 32s ease-in-out infinite alternate-reverse; }
+.title-world::after { content: ''; position: absolute; inset: 0; background: radial-gradient(110% 90% at 50% 45%, transparent 50%, rgba(10, 6, 24, 0.7)); pointer-events: none; }
+.title-willa { position: absolute !important; left: 9% !important; bottom: 0 !important; z-index: 2; }
+.title-screen .title-card { margin-left: 0; position: absolute; right: 5%; top: 50%; translate: 0 -50%; }
+.fireflies { position: absolute; inset: 0; pointer-events: none; }
+.firefly { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #fff0a6; box-shadow: 0 0 10px 3px rgba(255, 226, 120, 0.7); animation: firefly 7s ease-in-out infinite; opacity: 0; }
+.firefly--0 { left: 22%; top: 62%; }
+.firefly--1 { left: 34%; top: 72%; animation-delay: -1s; }
+.firefly--2 { left: 48%; top: 58%; animation-delay: -2.2s; }
+.firefly--3 { left: 61%; top: 75%; animation-delay: -3.1s; }
+.firefly--4 { left: 72%; top: 64%; animation-delay: -4.4s; }
+.firefly--5 { left: 84%; top: 70%; animation-delay: -5.2s; }
+.firefly--6 { left: 9%; top: 78%; animation-delay: -0.6s; }
+.firefly--7 { left: 54%; top: 84%; animation-delay: -2.8s; }
+.firefly--8 { left: 90%; top: 52%; animation-delay: -6s; }
+@keyframes firefly {
+  0% { transform: translate(0, 0); opacity: 0; }
+  20% { opacity: 1; }
+  50% { transform: translate(18px, -26px); opacity: 0.6; }
+  80% { opacity: 1; }
+  100% { transform: translate(-10px, -48px); opacity: 0; }
+}
+
+/* ---------------------------------------------------------------- dialogs */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(12, 8, 26, 0.62);
+  animation: fade-in 200ms ease both;
+}
+.dialog {
+  width: min(460px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  border: 4px solid var(--ink);
+  border-radius: 26px;
+  background: radial-gradient(120% 70% at 50% 0%, #fffaf0, transparent 60%), linear-gradient(180deg, #fbf0d9, #ecdab4);
+  box-shadow: 0 8px 0 #9e7a4a, 0 24px 60px rgba(8, 4, 20, 0.6);
+  color: var(--c-ink);
+  animation: pop-in 360ms var(--ease-spring) both;
+}
+.dialog--wide { width: min(980px, 100%); }
+.dialog__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 6px 22px; }
+.dialog__title { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: var(--fs-xl); color: #3a2760; }
+.dialog--wide .dialog__title { font-family: var(--font-spell); font-weight: 400; font-size: 2rem; }
+.dialog__body { padding: 8px 22px 22px; }
+.pause-menu { display: flex; flex-direction: column; gap: 14px; }
+.settings { display: flex; flex-direction: column; gap: 10px; padding: 8px 0; }
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-weight: var(--fw-bold); cursor: pointer; }
+.toggle input { position: absolute; opacity: 0; pointer-events: none; }
+.toggle__track { position: relative; flex: none; width: 56px; height: 32px; border: 3px solid var(--ink); border-radius: 999px; background: #cbbca0; transition: background 160ms; }
+.toggle__knob { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--ink); background: #fffaf0; transition: transform 180ms var(--ease-spring); }
+.toggle input:checked + .toggle__track { background: var(--teal-bottom); }
+.toggle input:checked + .toggle__track .toggle__knob { transform: translateX(24px); }
+.toggle input:focus-visible + .toggle__track { box-shadow: var(--focus-ring); }
+
+/* ---------------------------------------------------------------- practice bench */
+.practice { display: flex; flex-direction: column; gap: 14px; }
+.practice__guide { display: flex; align-items: flex-end; gap: 12px; }
+.practice__guide-sprite { position: relative !important; flex: none; translate: none !important; }
+.practice__line {
+  margin: 0 0 10px;
+  padding: 12px 16px;
+  border: 3px solid var(--ink);
+  border-radius: 18px 18px 18px 4px;
+  background: #fffdf6;
+  box-shadow: 0 4px 0 #b9976a;
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-m);
+  animation: rise-in 280ms var(--ease-out) both;
+}
+.practice__bench { display: flex; align-items: center; justify-content: center; gap: 28px; flex-wrap: wrap; padding: 10px 0 18px; container-type: inline-size; }
+.practice__jug { height: 280px; position: relative; container-type: size; width: 260px; display: flex; justify-content: center; }
+.practice__jug .jugs { height: 100%; }
+.practice__side { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; max-width: 360px; }
+.practice__target { margin: 0; font-weight: var(--fw-black); font-size: var(--fs-l); }
+.practice__target .fraction { padding: 2px 10px; border-radius: 10px; background: #e5d9fb; border: 2px solid #8b74c9; }
+.practice__facts { margin: 0; display: flex; flex-direction: column; gap: 4px; color: var(--c-ink-soft); font-weight: var(--fw-bold); font-size: var(--fs-s); }
+.practice .tray { border-radius: 20px; border: 4px solid #b48a45; }
+.practice__actions { display: flex; justify-content: flex-end; gap: 12px; }
+.practice .recipe { font-size: 16px; }
+
+/* ---------------------------------------------------------------- tutorial */
+.tutorial { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; }
+.skip-btn { position: absolute; top: 14px; right: 14px; z-index: 3; }
+
+/* ---------------------------------------------------------------- results */
+.results { position: absolute; inset: 0; display: grid; place-items: center; }
+.results__backdrop { position: absolute; inset: 0; container-type: size; }
+.results__backdrop .world-frame { position: absolute; inset: 0; }
+.results__willa { position: absolute; left: 50%; bottom: 0; z-index: 2; }
+.results__willa .sprite { translate: -50% 0; }
+.results__card {
+  position: relative;
+  z-index: 3;
+  width: min(560px, calc(100% - 32px));
+  margin-bottom: 30vh;
+  padding: 20px 24px;
+  border: 4px solid var(--ink);
+  border-radius: 26px;
+  background: linear-gradient(180deg, #fffaf0, #ecdab4);
+  box-shadow: 0 8px 0 #9e7a4a, 0 24px 60px rgba(8, 4, 20, 0.6);
+  color: var(--c-ink);
+  text-align: center;
+  animation: pop-in 420ms var(--ease-spring) both;
+}
+.results__line { margin: 0 0 12px; font-family: var(--font-story); font-size: 1.6rem; font-weight: 700; line-height: 1.25; }
+.results__summary h1 { margin: 6px 0; font-family: var(--font-title); font-weight: 900; color: #3a2760; font-size: var(--fs-xl); }
+.results__stats { font-size: var(--fs-l); font-weight: var(--fw-black); }
+.results__actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+/* ---------------------------------------------------------------- in-café tutorial */
+.bubble--willa {
+  left: 14%;
+  right: auto;
+  top: 7%;
+  bottom: auto;
+  width: 33%;
+  max-width: 33%;
+  transform-origin: 100% 30%;
+}
+.bubble--willa::after { display: none; }
+.round-btn--hint { background: linear-gradient(180deg, var(--teal-top), var(--teal-bottom)); box-shadow: 0 4px 0 var(--teal-lip), 0 6px 12px rgba(16, 10, 36, 0.45); }
+.round-btn:disabled { opacity: 0.45; filter: grayscale(0.5); }
+.chip-btn--skip { height: 40px; background: linear-gradient(180deg, var(--parch-top), var(--parch-bottom)); color: var(--c-ink); text-shadow: none; box-shadow: 0 4px 0 var(--parch-lip); }
+.cafe--tutorial .portions__list { justify-content: center; }
+
+/* ---------------------------------------------------------------- title composition */
+.title-ground {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: 0;
+  height: 34%;
+  background: linear-gradient(180deg, #2b3450 0%, #1b2036 55%, #120f24 100%);
+}
+.title-path {
+  position: absolute;
+  left: 33%;
+  bottom: 0;
+  width: 34vw;
+  height: 21%;
+  translate: -50% 0;
+  background: linear-gradient(180deg, rgba(58, 44, 56, 0.6) 0%, rgba(66, 50, 46, 0.85) 100%);
+  clip-path: polygon(45% 0, 55% 0, 90% 100%, 10% 100%);
+  filter: blur(2px);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 22%);
+}
+.title-stone { position: absolute; translate: -50% 0; filter: brightness(0.8); }
+.title-stone--1 { left: 33%; bottom: 13%; width: 5vw; }
+.title-stone--2 { left: 31%; bottom: 6%; width: 7.5vw; }
+.title-stone--3 { left: 34%; bottom: -3%; width: 10vw; }
+.title-door-glow-unused {
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  width: 7vh;
+  height: 14vh;
+  translate: -1070% 0;
+  border-radius: 50% 50% 0 0;
+  background: radial-gradient(60% 70% at 50% 60%, #ffe2a3, #ffad52 60%, #b65a2b);
+  box-shadow: 0 0 60px 18px rgba(255, 182, 90, 0.45);
+  animation: flicker-soft 4s ease-in-out infinite;
+}
+
+/* ---------------------------------------------------------------- night life (flyers, wisps) */
+.nightlife { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.flyer {
+  position: absolute;
+  left: 0;
+  width: var(--flyer-size);
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  animation-iteration-count: 1;
+}
+.flyer--ltr { animation-name: fly-ltr; }
+.flyer--rtl { animation-name: fly-rtl; }
+.flyer--rtl .flyer__bob { scale: -1 1; }
+.flyer__bob { position: relative; width: 100%; aspect-ratio: 1.1; scale: var(--flyer-scale); animation: fly-bob 1.4s ease-in-out infinite; }
+.flyer__frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: brightness(0.82) drop-shadow(0 0 6px rgba(169, 151, 216, 0.4)); }
+.flyer--bat .flyer__frame--a { animation: flap-a 0.24s infinite; }
+.flyer--bat .flyer__frame--b { animation: flap-b 0.24s infinite; }
+.flyer--crow .flyer__frame--a { animation: flap-a 0.46s infinite; }
+.flyer--crow .flyer__frame--b { animation: flap-b 0.46s infinite; }
+.flyer--owl .flyer__bob { animation-duration: 2.6s; }
+.flyer--owl .flyer__frame--b { display: none; }
+/* Two wing frames alternate (up / down). */
+@keyframes flap-a { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes flap-b { 0%, 49.9% { opacity: 0; } 50%, 100% { opacity: 1; } }
+@keyframes fly-ltr { from { transform: translateX(-20vw); } to { transform: translateX(120vw); } }
+@keyframes fly-rtl { from { transform: translateX(120vw); } to { transform: translateX(-20vw); } }
+@keyframes fly-bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-22px) rotate(3deg); } }
+
+.wisp {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #e9fffb 0%, #7fe0cf 45%, rgba(127, 224, 207, 0) 72%);
+  box-shadow: 0 0 22px 8px rgba(127, 224, 207, 0.35);
+  animation: wisp-drift 11s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes wisp-drift {
+  0% { transform: translate(0, 0) scale(0.7); opacity: 0; }
+  15% { opacity: 0.9; }
+  50% { transform: translate(60px, -40px) scale(1); opacity: 0.7; }
+  85% { opacity: 0.9; }
+  100% { transform: translate(-30px, -90px) scale(0.6); opacity: 0; }
+}
+.shooting-star {
+  position: absolute;
+  top: 12%;
+  left: 18%;
+  width: 160px;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), #fffbe9);
+  border-radius: 2px;
+  rotate: -18deg;
+  opacity: 0;
+  animation: shoot 14s ease-in infinite;
+  animation-delay: 6s;
+}
+@keyframes shoot {
+  0%, 88% { transform: translateX(0); opacity: 0; }
+  90% { opacity: 1; }
+  97% { transform: translateX(380px); opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* ---------------------------------------------------------------- title actions */
+.play-btn {
+  position: relative;
+  width: clamp(104px, 11vw, 150px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--img-btn-play) center / contain no-repeat, radial-gradient(circle at 40% 35%, #ffe59a, #e2a53b 70%);
+  isolation: isolate;
+  filter: drop-shadow(0 8px 12px rgba(10, 6, 24, 0.6));
+  animation: play-breathe 2.2s ease-in-out infinite;
+  transition: transform 140ms var(--ease-out);
+}
+.play-btn:hover { transform: scale(1.06); }
+.play-btn:active { transform: scale(0.94); }
+/* Keyboard focus: a bright golden glow around the coin (no ring). */
+.play-btn:focus-visible { outline: none; box-shadow: none; filter: drop-shadow(0 0 6px #fff3c4) drop-shadow(0 0 18px #ffd66b) drop-shadow(0 8px 12px rgba(10, 6, 24, 0.6)); }
+/* Warm golden glow behind the button (no ring), breathing softly. */
+.play-btn::before {
+  content: '';
+  position: absolute;
+  inset: -28%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 226, 140, 0.75) 0%, rgba(255, 190, 80, 0.38) 38%, rgba(255, 170, 60, 0) 70%);
+  animation: play-glow 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes play-glow { 0%, 100% { opacity: 0.65; transform: scale(0.92); } 50% { opacity: 1; transform: scale(1.06); } }
+.title-card__actions { align-items: center; gap: 16px; }
+.title-cat { position: absolute; left: 55.5%; top: 3.2%; width: 13%; filter: brightness(0.72); transform-origin: 50% 100%; animation: cat-breathe 4s ease-in-out infinite; }
+.title-owl { position: absolute; right: 9%; bottom: 52%; width: 5.5vw; filter: brightness(0.8); animation: owl-tilt 7s ease-in-out infinite; }
+.title-pumpkin { position: absolute; bottom: 4%; width: 6vw; filter: drop-shadow(0 0 26px rgba(255, 150, 60, 0.55)); animation: flicker-soft 3.2s ease-in-out infinite; }
+.title-pumpkin--1 { left: 41%; }
+.title-pumpkin--2 { left: 4%; bottom: 13%; width: 4.4vw; animation-delay: -1.4s; }
+@keyframes cat-breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.03); } }
+@keyframes owl-tilt { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-12deg); } 86% { transform: rotate(8deg); } }
+
+/* ---------------------------------------------------------------- intro */
+.intro { position: absolute; inset: 0; overflow: hidden; background: #0b0920; }
+.intro__canvas { position: absolute !important; inset: 0; }
+.intro__loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--c-lavender); font: italic 700 2rem var(--font-story); letter-spacing: 0.06em; animation: glow-pulse 1.6s ease-in-out infinite; }
+.letterbox::before,
+.letterbox::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  background: #07061a;
+  z-index: 3;
+  transition: height 900ms var(--ease-out);
+}
+.letterbox::before { top: 0; }
+.letterbox::after { bottom: 0; }
+.letterbox.is-on::before,
+.letterbox.is-on::after { height: 9vh; }
+.intro__caption {
+  position: absolute;
+  left: 50%;
+  bottom: 12vh;
+  z-index: 4;
+  translate: -50% 0;
+  margin: 0;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: rgba(10, 8, 28, 0.72);
+  border: 2px solid rgba(217, 182, 111, 0.6);
+  color: #fff3d6;
+  font: italic 700 1.75rem var(--font-story);
+  letter-spacing: 0.02em;
+  text-align: center;
+  white-space: nowrap;
+  animation: rise-in 600ms var(--ease-out) both;
+}
+.intro__inside { position: absolute; inset: 0; display: flex; flex-direction: column; animation: fade-in 500ms ease both; }
+.intro__stage { flex: 1 1 auto; }
+/* Camera pull-back: the room starts close on Willa and eases back as the UI arrives. */
+.intro__inside .world { transform: scale(1.14); transform-origin: 50% 45%; transition: transform 1600ms var(--ease-out); }
+.intro--settled .intro__inside .world { transform: scale(1); }
+/* Stepping through the door: a soft dissolve (no coloured sheet). */
+.intro__flash { position: absolute; inset: 0; z-index: 6; pointer-events: none; background: #120f24; animation: warm-flash 650ms ease-out both; }
+@keyframes warm-flash { from { opacity: 1; } to { opacity: 0; } }
+.intro-scoop {
+  position: absolute;
+  left: 50%;
+  bottom: 30%;
+  width: 11%;
+  translate: -50% 0;
+  z-index: 3;
+  filter: drop-shadow(0 0 2cqh rgba(255, 214, 107, 0.7));
+  animation: scoop-float 2.4s ease-in-out infinite, rise-in 700ms var(--ease-out) both;
+}
+.intro-scoop.is-popped { animation: scoop-pop 600ms var(--ease-spring) both; filter: drop-shadow(0 0 2cqh rgba(169, 120, 255, 0.7)); }
+@keyframes scoop-float { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-3cqh) rotate(6deg); } }
+@keyframes scoop-pop { 0% { transform: scale(1.4) rotate(-30deg); } 60% { transform: scale(0.85) rotate(10deg); } 100% { transform: scale(1) rotate(0); } }
+.bubble--willa-intro { left: auto; right: 54%; top: 8%; bottom: auto; max-width: 32%; font-family: var(--font-ui); font-weight: 800; font-size: clamp(17px, 2.9cqh, 26px); line-height: 1.25; }
+.intro--settled .bubble--willa-intro { display: none; }
+.intro-ui-jug { animation: rise-in 700ms 300ms var(--ease-spring) both; }
+.intro-ui-topbar,
+.intro-ui-tray {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  background: linear-gradient(180deg, #2c2148, #1f1734);
+  pointer-events: none;
+}
+.intro-ui-topbar { top: 0; height: 60px; border-bottom: 3px solid #b48a45; animation: drop-in 700ms 500ms var(--ease-spring) both; }
+.intro-ui-tray { bottom: 0; height: 96px; background: #4a2f20; border-top: 4px solid #b48a45; animation: slide-up 700ms 700ms var(--ease-spring) both; }
+@keyframes drop-in { from { transform: translateY(-100%); } to { transform: none; } }
+@keyframes slide-up { from { transform: translateY(100%); } to { transform: none; } }
+
+/* ================================================================ title v2: the sign on the café
+ * The café is the hero; its painted signboard carries the name in large gold lettering (real
+ * text: always crisp and readable). Willa stands on the path, fully in frame, facing the café.
+ */
+.title-cafe-wrap { left: 38%; bottom: 20%; height: min(62vh, 92vw); }
+.title-sign {
+  position: absolute;
+  left: 38%;
+  bottom: calc(20% + min(62vh, 92vw) * 0.47);
+  width: min(66vh, 98vw);
+  aspect-ratio: 1400 / 658;
+  translate: -50% 0;
+  z-index: 3;
+  transform-origin: 50% 4%;
+  animation: sign-sway 7s ease-in-out infinite;
+}
+.title-sign__board { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 1.6vh 2vh rgba(8, 4, 20, 0.6)); }
+.title-sign__text {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  top: 33%;
+  bottom: 11%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cinzel Decorative', 'Cinzel', serif;
+  font-weight: 900;
+  font-size: min(6.2vh, 9.2vw);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-align: center;
+  white-space: nowrap;
+  /* Gold leaf with an engraved edge. */
+  color: #f6cf6a;
+  background: linear-gradient(180deg, #fff6cf 0%, #ffe08a 30%, #e5a93a 58%, #b9782a 78%, #ffe7a6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0.25vh 0 #3a1d06) drop-shadow(0 0 1.2vh rgba(255, 200, 110, 0.45));
+}
+.title-sign__line + .title-sign__line { margin-top: 0.08em; }
+.title-sign__cat { position: absolute; right: 13%; bottom: 82%; width: 15%; filter: brightness(0.75); transform-origin: 50% 100%; animation: cat-breathe 4s ease-in-out infinite; }
+@keyframes sign-sway { 0%, 100% { transform: rotate(-0.8deg); } 50% { transform: rotate(0.8deg); } }
+
+.title-screen .title-willa { left: 15% !important; bottom: 5vh !important; z-index: 2; }
+.title-screen .title-card { right: 12%; top: auto; bottom: 14%; translate: none; }
+.title-pumpkin--1 { left: 58%; bottom: 6%; }
+.title-fog { background: none; height: auto; }
+.title-fog--1 { bottom: -4%; width: 140%; height: 34%; opacity: 0.6; }
+.title-fog--2 { bottom: 10%; width: 120%; height: 24%; opacity: 0.45; }
+
+@media (max-aspect-ratio: 4/5) {
+  .title-cafe-wrap, .title-sign { left: 50%; }
+  .title-cafe-wrap { bottom: 30%; }
+  .title-sign { bottom: calc(30% + min(62vh, 92vw) * 0.47); }
+  .title-screen .title-card { right: 50%; translate: 50% 0; bottom: 6%; }
+  .title-screen .title-willa { left: 12% !important; bottom: 12vh !important; }
+}
+/* The sign hangs from the eaves: brackets on the roof edge, peak and chimney still visible. */
+.title-sign { width: min(56vh, 94vw); bottom: calc(20% + min(62vh, 92vw) * 0.34); }
+@media (max-aspect-ratio: 4/5) { .title-sign { bottom: calc(30% + min(62vh, 92vw) * 0.34); } }
+
+/* ================================================================ intro: house tour
+ * First-person walk from the front door toward the counter. The room dollies toward the potion
+ * bar (vanishing point ≈ 57% / 50%); near props scale ~3× faster and slide off-screen as we pass
+ * them; head-bob and a slight roll come from the walking steps. Then a quick turn to the counter.
+ */
+.tour { position: absolute; inset: 0; z-index: 3; overflow: hidden; background: #120f24; --tour: 0; --look: 0; --bob: 0; --roll: 0; }
+.tour__room,
+.tour__near { position: absolute; inset: 0; transform-origin: 57% 50%; will-change: transform; }
+.tour__room { transform: translate(calc(var(--look) * -5%), calc(var(--bob) * 1%)) scale(calc(1.04 + var(--tour) * 0.95)) rotate(calc(var(--roll) * 1deg)); }
+.tour__near { transform: translate(calc(var(--look) * -12%), calc(var(--bob) * 2.2%)) scale(calc(1 + var(--tour) * 2.8)) rotate(calc(var(--roll) * 1.4deg)); }
+.tour__interior { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tour__light { --o: 0.5; animation: light-flicker 4s ease-in-out infinite; }
+.tour__light--counter { left: 38%; top: 18%; width: 38%; height: 52%; --o: 0.45; }
+.tour__light--window { left: 70%; top: 8%; width: 20%; height: 70%; --o: 0.35; }
+.tour__light--motes { left: 30%; top: 15%; width: 40%; height: 55%; --o: 0.6; }
+.tour__light--fog { left: -10%; bottom: -6%; width: 120%; height: 30%; --o: 0.35; }
+.tour__prop { position: absolute; filter: drop-shadow(0 1vh 1.6vh rgba(8, 4, 20, 0.55)) brightness(0.92); }
+.tour__prop--herbs { left: 7%; top: -3%; height: 34%; transform-origin: 50% 0; animation: sway 4.5s ease-in-out infinite; }
+.tour__prop--lantern { left: 76%; top: -4%; height: 30%; transform-origin: 50% 0; animation: sway 5.5s ease-in-out infinite; }
+.tour__prop--table { left: 1%; bottom: -12%; height: 44%; }
+.tour__prop--books { right: 2%; bottom: -8%; height: 30%; }
+.tour__vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(115% 95% at 55% 50%, transparent 55%, rgba(10, 6, 24, 0.65) 100%); }
+/* The turn: the tour swings away left while the counter view swings in from the right. */
+.tour.is-leaving { animation: tour-turn 0.5s cubic-bezier(0.55, 0, 0.85, 0.4) forwards; }
+@keyframes tour-turn { to { transform: translateX(-60%); opacity: 0; } }
+.intro__stage.is-arriving .world { animation: counter-turn-in 0.6s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+@keyframes counter-turn-in { from { transform: translateX(18%) scale(1.06); opacity: 0.2; } to { transform: none; opacity: 1; } }
+@media (max-aspect-ratio: 4/5) {
+  .title-screen .title-willa { left: 3% !important; bottom: 1vh !important; }
+}
+
+/* ================================================================ title v3: signpost
+ * The café stands whole on the left with its path; the title sign hangs from a painted signpost in
+ * the right foreground (sign under the arm, hiding the hooks); the cat sits on the post's flat top,
+ * the owl perches on the arm by the lantern; Play waits under the sign.
+ * Signpost art: 886×1282 — arm ≈ y 4–9 %, post top ≈ x 86 %, lantern ≈ x 4 %.
+ */
+.title-cafe-wrap { left: 31%; bottom: 21%; height: min(58vh, 80vw); }
+.title-post {
+  position: absolute;
+  right: 4%;
+  bottom: -3vh;
+  width: min(60vh, 62vw);
+  aspect-ratio: 886 / 1282;
+  z-index: 3;
+}
+.title-post__art { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 2vh 3vh rgba(8, 4, 20, 0.55)); }
+.title-post .title-sign {
+  left: 12%;
+  bottom: auto;
+  top: 6.6%;
+  width: 80%;
+  translate: none;
+  transform-origin: 50% 0;
+}
+.title-post .title-sign__text { font-size: min(5vh, 6.2vw); }
+.title-post__cat { position: absolute; left: 76%; bottom: 97.4%; width: 20%; filter: brightness(0.8); transform-origin: 50% 100%; animation: cat-breathe 4s ease-in-out infinite; }
+.title-post__owl { position: absolute; left: 17%; bottom: 95.6%; width: 13%; filter: brightness(0.85); transform-origin: 50% 100%; animation: owl-tilt 7s ease-in-out infinite; }
+.title-sign__cat { display: none; }
+.title-screen .title-card { right: auto; left: calc(100% - 4% - min(60vh, 62vw) * 0.52); translate: -50% 0; bottom: 20%; top: auto; z-index: 4; }
+.title-screen .title-willa { left: 9% !important; bottom: 3vh !important; }
+.title-pumpkin--1 { left: 47%; bottom: 5%; }
+
+@media (max-aspect-ratio: 4/5) {
+  .title-cafe-wrap { left: 34%; bottom: 44%; height: min(34vh, 70vw); }
+  .title-post { right: 2%; bottom: 14vh; width: min(52vh, 78vw); }
+  .title-post .title-sign__text { font-size: min(4.2vh, 7vw); }
+  .title-screen .title-card { left: 50%; bottom: 3%; }
+  .title-screen .title-willa { left: 2% !important; bottom: 1vh !important; }
+}
+/* Willa's bubbles float above HER head (tail pointing down at her), clear of the jug's board. */
+.bubble.bubble--willa,
+.bubble.bubble--willa-intro {
+  left: 85%;
+  right: auto;
+  top: auto;
+  bottom: 83.5%;
+  translate: -84% 0;
+  width: auto;
+  max-width: 34%;
+  transform-origin: 84% 100%;
+}
+.bubble.bubble--willa-intro { left: 50%; bottom: 81%; }
+/* Tutorial: Willa's bubble is taller (text + Next), so it hangs from the top and ends at her hat. */
+.bubble.bubble--willa { top: 2.5%; bottom: auto; left: 86%; max-width: 27%; }
+.bubble--willa .bubble__next { min-height: 40px; margin-top: 4px; }
+.bubble.bubble--willa { top: 9%; width: 26%; max-width: 26%; }
+.bubble.bubble--willa-intro { width: max-content; max-width: 32%; }
+/* 360° house tour (TourView): a full-screen WebGL canvas. */
+.tour__canvas { position: absolute !important; inset: 0; }

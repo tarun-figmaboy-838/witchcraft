@@ -1,0 +1,499 @@
+{
+  "nar-0": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.88,
+    "text": "Midnight in the Mistwood…",
+    "spoken": "Midnight in the Mistwood..."
+  },
+  "nar-1": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 5.33,
+    "text": "It is opening time at Willa’s Potion Shop. Look at that line!",
+    "spoken": "It is opening time at Willa’s Potion Shop. Look at that line!"
+  },
+  "intro-0": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.83,
+    "text": "Welcome in! I’m Willa Wisteria.",
+    "spoken": "Welcome in! I’m Willa Wisteria."
+  },
+  "intro-1": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 4.28,
+    "text": "Achoo! I have a cold… and my big 1-cup scoop just broke!",
+    "spoken": "Achoo! I have a cold... and my big 1-cup scoop just broke!"
+  },
+  "intro-2": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 4.15,
+    "text": "We only have small portions now. Can you run the counter for me?",
+    "spoken": "We only have small portions now. Can you run the counter for me?"
+  },
+  "intro-3": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 3.13,
+    "text": "Let’s learn to add and take away fractions first!",
+    "spoken": "Let’s learn to add and take away fractions first!"
+  },
+  "tut-0": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 3.53,
+    "text": "Achoo! Quick practice before the monsters get hangry!",
+    "spoken": "Achoo! Quick practice before the monsters get hangry!"
+  },
+  "tut-1": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 5,
+    "text": "This jug is 1 cup in 4 equal parts. Each part is 1/4.",
+    "spoken": "This jug is one cup in 4 equal parts. Each part is one fourth."
+  },
+  "tut-2": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 3.25,
+    "text": "Make 1/4 cup. First choose + Add.",
+    "spoken": "Make one fourth of a cup. First choose Add."
+  },
+  "tut-3": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.33,
+    "text": "Tap 3/4 to pour it in.",
+    "spoken": "Tap three fourths to pour it in."
+  },
+  "tut-4": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 3.03,
+    "text": "Oops, 2 parts too many! Choose − Remove.",
+    "spoken": "Oops, 2 parts too many! Choose Remove."
+  },
+  "tut-5": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.48,
+    "text": "Tap 2/4 to take it away.",
+    "spoken": "Tap two fourths to take it away."
+  },
+  "tut-6": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 6.65,
+    "text": "3/4 − 2/4 = 1/4. Only the top number changed! Now try Undo.",
+    "spoken": "three fourths minus two fourths equals one fourth. Only the top number changed! Now try Undo."
+  },
+  "tut-7": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 3.95,
+    "text": "Undo gives the portion back. Remove 2/4 again.",
+    "spoken": "Undo gives the portion back. Remove two fourths again."
+  },
+  "tut-8": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.8,
+    "text": "Exactly 1/4. Tap Serve!",
+    "spoken": "Exactly one fourth. Tap Serve!"
+  },
+  "tut-9": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 4.18,
+    "text": "Perfect! Same bottom number, new top number. Let’s open!",
+    "spoken": "Perfect! Same bottom number, new top number. Let’s open!"
+  },
+  "end-0": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 3.58,
+    "text": "Achoo… thank you! You served all 8 customers.",
+    "spoken": "Achoo... thank you! You served all 8 customers."
+  },
+  "end-1": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 3.3,
+    "text": "My shop is saved! Look — perfect sparkles!",
+    "spoken": "My shop is saved! Look ,  perfect sparkles!"
+  },
+  "end-2": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.78,
+    "text": "Same time tomorrow? Bring a hanky!",
+    "spoken": "Same time tomorrow? Bring a hanky!"
+  },
+  "nibbles-request": {
+    "speaker": "nibbles",
+    "voice": "am_puck",
+    "duration": 4.25,
+    "text": "5/8 cup of Bat-Flap Potion, please? I want to fly!",
+    "spoken": "five eighths of a cup of Bat-Flap Potion, please? I want to fly!"
+  },
+  "nibbles-retry": {
+    "speaker": "nibbles",
+    "voice": "am_puck",
+    "duration": 3.95,
+    "text": "5/8 cup of Bat-Flap Potion. Can I try again?",
+    "spoken": "five eighths of a cup of Bat-Flap Potion. Can I try again?"
+  },
+  "nibbles-success": {
+    "speaker": "nibbles",
+    "voice": "am_puck",
+    "duration": 1.93,
+    "text": "Flap flap! I can fly!",
+    "spoken": "Flap flap! I can fly!"
+  },
+  "nibbles-mishap": {
+    "speaker": "nibbles",
+    "voice": "am_puck",
+    "duration": 2.4,
+    "text": "Mmmf! I’m a cape burrito!",
+    "spoken": "Mmmf! I’m a cape burrito!"
+  },
+  "hint-nibbles": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 3.8,
+    "text": "No portion is 5/8. Which two make 5/8?",
+    "spoken": "No portion is five eighths. Which two make five eighths?"
+  },
+  "bolt-request": {
+    "speaker": "bolt",
+    "voice": "am_michael",
+    "duration": 5.95,
+    "text": "My jug has too much. Can you make it just right? I need 3/10 cup.",
+    "spoken": "My jug has too much. Can you make it just right? I need three tenths of a cup."
+  },
+  "bolt-retry": {
+    "speaker": "bolt",
+    "voice": "am_michael",
+    "duration": 4.7,
+    "text": "3/10 cup Still too buzzy! Just right, please?",
+    "spoken": "three tenths of a cup Still too buzzy! Just right, please?"
+  },
+  "bolt-success": {
+    "speaker": "bolt",
+    "voice": "am_michael",
+    "duration": 3.43,
+    "text": "Bzzt! Just the right zap!",
+    "spoken": "Bzzt! Just the right zap!"
+  },
+  "bolt-mishap": {
+    "speaker": "bolt",
+    "voice": "am_michael",
+    "duration": 3.38,
+    "text": "BZZT! My hair zapped up!",
+    "spoken": "BZZT! My hair zapped up!"
+  },
+  "hint-bolt": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 5.28,
+    "text": "The jug has 7/10. Bolt wants 3/10. How much must come out?",
+    "spoken": "The jug has seven tenths. Bolt wants three tenths. How much must come out?"
+  },
+  "tutu-request": {
+    "speaker": "tutu",
+    "voice": "af_sky",
+    "duration": 4.68,
+    "text": "7/9 cup of Snug-Wrap Potion, please! I’m unravelling!",
+    "spoken": "seven ninths of a cup of Snug-Wrap Potion, please! I’m unravelling!"
+  },
+  "tutu-retry": {
+    "speaker": "tutu",
+    "voice": "af_sky",
+    "duration": 4.38,
+    "text": "7/9 cup of Snug-Wrap Potion. Can I try again?",
+    "spoken": "seven ninths of a cup of Snug-Wrap Potion. Can I try again?"
+  },
+  "tutu-success": {
+    "speaker": "tutu",
+    "voice": "af_sky",
+    "duration": 2.2,
+    "text": "All wrapped up — with a bow!",
+    "spoken": "All wrapped up ,  with a bow!"
+  },
+  "tutu-mishap": {
+    "speaker": "tutu",
+    "voice": "af_sky",
+    "duration": 2.2,
+    "text": "Wheee! I’m unravelling!",
+    "spoken": "Wheee! I’m unravelling!"
+  },
+  "hint-tutu": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 4.28,
+    "text": "No portion is 7/9. Which portions make 7/9?",
+    "spoken": "No portion is seven ninths. Which portions make seven ninths?"
+  },
+  "howlie-request": {
+    "speaker": "howlie",
+    "voice": "am_echo",
+    "duration": 4.9,
+    "text": "7/12 cup of Moon-Howl Potion, please! I can only yip.",
+    "spoken": "seven twelfths of a cup of Moon-Howl Potion, please! I can only yip."
+  },
+  "howlie-retry": {
+    "speaker": "howlie",
+    "voice": "am_echo",
+    "duration": 4.58,
+    "text": "7/12 cup of Moon-Howl Potion. Can I try again?",
+    "spoken": "seven twelfths of a cup of Moon-Howl Potion. Can I try again?"
+  },
+  "howlie-success": {
+    "speaker": "howlie",
+    "voice": "am_echo",
+    "duration": 2.13,
+    "text": "AWOOO! I can howl!",
+    "spoken": "AWOOO! I can howl!"
+  },
+  "howlie-mishap": {
+    "speaker": "howlie",
+    "voice": "am_echo",
+    "duration": 2.08,
+    "text": "Poof! I’m a fluffball!",
+    "spoken": "Poof! I’m a fluffball!"
+  },
+  "hint-howlie": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 5.23,
+    "text": "Which two portions make 7/12? Or: start big, then take some away.",
+    "spoken": "Which two portions make seven twelfths? Or: start big, then take some away."
+  },
+  "bonnie-request": {
+    "speaker": "bonnie",
+    "voice": "af_bella",
+    "duration": 4.3,
+    "text": "1/5 cup of Giggle Potion. Just a tiny bit!",
+    "spoken": "one fifth of a cup of Giggle Potion. Just a tiny bit!"
+  },
+  "bonnie-retry": {
+    "speaker": "bonnie",
+    "voice": "af_bella",
+    "duration": 4.3,
+    "text": "1/5 cup of Giggle Potion. Just a tiny bit!",
+    "spoken": "one fifth of a cup of Giggle Potion. Just a tiny bit!"
+  },
+  "bonnie-success": {
+    "speaker": "bonnie",
+    "voice": "af_bella",
+    "duration": 2.63,
+    "text": "Hee hee! I can’t stop giggling!",
+    "spoken": "Hee hee! I can’t stop giggling!"
+  },
+  "bonnie-mishap": {
+    "speaker": "bonnie",
+    "voice": "af_bella",
+    "duration": 2.65,
+    "text": "Clatter! My bones are jumbled!",
+    "spoken": "Clatter! My bones are jumbled!"
+  },
+  "hint-bonnie": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 4.5,
+    "text": "No portion is 1/5. Add one portion, then take one away.",
+    "spoken": "No portion is one fifth. Add one portion, then take one away."
+  },
+  "zuzu-request": {
+    "speaker": "zuzu",
+    "voice": "am_eric",
+    "duration": 4.3,
+    "text": "4/3 cups of Zoomies Potion, please! I’m sooo slow.",
+    "spoken": "four thirds of a cup of Zoomies Potion, please! I’m sooo slow."
+  },
+  "zuzu-retry": {
+    "speaker": "zuzu",
+    "voice": "am_eric",
+    "duration": 4.15,
+    "text": "4/3 cups of Zoomies Potion… yawn… try again?",
+    "spoken": "four thirds of a cup of Zoomies Potion... yawn... try again?"
+  },
+  "zuzu-success": {
+    "speaker": "zuzu",
+    "voice": "am_eric",
+    "duration": 2.3,
+    "text": "ZOOM! I’m super fast!",
+    "spoken": "ZOOM! I’m super fast!"
+  },
+  "zuzu-mishap": {
+    "speaker": "zuzu",
+    "voice": "am_eric",
+    "duration": 2.48,
+    "text": "Zzz… I fell asleep!",
+    "spoken": "Zzz... I fell asleep!"
+  },
+  "hint-zuzu": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 5.68,
+    "text": "4/3 is more than one jug. One full jug is 3/3. How much more?",
+    "spoken": "four thirds is more than one jug. One full jug is three thirds. How much more?"
+  },
+  "snaggle-request": {
+    "speaker": "snaggle",
+    "voice": "bm_fable",
+    "duration": 5.05,
+    "text": "My jug has too little. Can you make it just right? I need 5/6 cup.",
+    "spoken": "My jug has too little. Can you make it just right? I need five sixths of a cup."
+  },
+  "snaggle-retry": {
+    "speaker": "snaggle",
+    "voice": "bm_fable",
+    "duration": 4.1,
+    "text": "5/6 cup Still too little! Just right, please?",
+    "spoken": "five sixths of a cup Still too little! Just right, please?"
+  },
+  "snaggle-success": {
+    "speaker": "snaggle",
+    "voice": "bm_fable",
+    "duration": 2.15,
+    "text": "Beep boop! It works!",
+    "spoken": "Beep boop! It works!"
+  },
+  "snaggle-mishap": {
+    "speaker": "snaggle",
+    "voice": "bm_fable",
+    "duration": 2.83,
+    "text": "Pfft! Steam from my ears!",
+    "spoken": "Pfft! Steam from my ears!"
+  },
+  "hint-snaggle": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 4.88,
+    "text": "The jug has 1/6. Snaggle wants 5/6. How much more?",
+    "spoken": "The jug has one sixth. Snaggle wants five sixths. How much more?"
+  },
+  "hissa-request": {
+    "speaker": "hissa",
+    "voice": "bf_isabella",
+    "duration": 5.48,
+    "text": "My jug has too little. Can you make it just right? I need 4/7 cup.",
+    "spoken": "My jug has too little. Can you make it just right? I need four sevenths of a cup."
+  },
+  "hissa-retry": {
+    "speaker": "hissa",
+    "voice": "bf_isabella",
+    "duration": 5.18,
+    "text": "4/7 cup Sss… still too little. Just right, please?",
+    "spoken": "four sevenths of a cup Sss... still too little. Just right, please?"
+  },
+  "hissa-success": {
+    "speaker": "hissa",
+    "voice": "bf_isabella",
+    "duration": 2.88,
+    "text": "Sss… my snakes are dancing!",
+    "spoken": "Sss... my snakes are dancing!"
+  },
+  "hissa-mishap": {
+    "speaker": "hissa",
+    "voice": "bf_isabella",
+    "duration": 2.55,
+    "text": "Hisss! My snakes are in a knot!",
+    "spoken": "Hisss! My snakes are in a knot!"
+  },
+  "hint-hissa": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 6.18,
+    "text": "You need 3/7 more. There is no 3/7. Add one portion, then take one away.",
+    "spoken": "You need three sevenths more. There is no three sevenths. Add one portion, then take one away."
+  },
+  "ins-firstOrder": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 5.43,
+    "text": "First choose + Add or − Remove. Then tap a portion. Each portion works once.",
+    "spoken": "First choose Add or Remove. Then tap a portion. Each portion works once."
+  },
+  "ins-ownJug": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.23,
+    "text": "Fix their jug, then Serve.",
+    "spoken": "Fix their jug, then Serve."
+  },
+  "ins-chooseMode": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.17,
+    "text": "First choose + Add or − Remove.",
+    "spoken": "First choose Add or Remove."
+  },
+  "ins-notEnough": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.38,
+    "text": "The jug does not have that much.",
+    "spoken": "The jug does not have that much."
+  },
+  "ins-tooFull": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.3,
+    "text": "The jugs can’t hold that much.",
+    "spoken": "The jugs can’t hold that much."
+  },
+  "ins-ghostHand": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.9,
+    "text": "Follow the ghost hand!",
+    "spoken": "Follow the ghost hand!"
+  },
+  "ins-secondJug": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 4.78,
+    "text": "The first jug is full. The rest flows into the next one.",
+    "spoken": "The first jug is full. The rest flows into the next one."
+  },
+  "ins-right": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.53,
+    "text": "Just right!",
+    "spoken": "Just right!"
+  },
+  "ins-tooMuch": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.9,
+    "text": "That is too much. Try again.",
+    "spoken": "That is too much. Try again."
+  },
+  "ins-tooLittle": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.93,
+    "text": "That is too little. Try again.",
+    "spoken": "That is too little. Try again."
+  },
+  "ins-coinsFirst": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 3.38,
+    "text": "Count Nibbles left you coins. Tap the coins.",
+    "spoken": "Count Nibbles left you coins. Tap the coins."
+  },
+  "ins-coins": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.68,
+    "text": "Tap the coins!",
+    "spoken": "Tap the coins!"
+  }
+}

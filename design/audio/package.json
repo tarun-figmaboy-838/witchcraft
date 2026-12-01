@@ -1,0 +1,9 @@
+{
+  "name": "potions-voice-tools",
+  "private": true,
+  "type": "module",
+  "description": "Voice-over build tool only (not part of the game build): Kokoro-82M TTS.",
+  "dependencies": {
+    "kokoro-js": "1.2.1"
+  }
+}

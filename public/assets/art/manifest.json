@@ -1,0 +1,694 @@
+{
+  "generatedBy": "design/art/pipeline/process-art.mjs",
+  "characters": {
+    "willa": {
+      "frames": {
+        "idle": "assets/art/characters/willa/idle.webp",
+        "talk": "assets/art/characters/willa/talk.webp",
+        "walk-a": "assets/art/characters/willa/walk-a.webp",
+        "walk-b": "assets/art/characters/willa/walk-b.webp",
+        "drink": "assets/art/characters/willa/drink.webp",
+        "cast": "assets/art/characters/willa/cast.webp",
+        "happy": "assets/art/characters/willa/happy.webp",
+        "oops": "assets/art/characters/willa/oops.webp",
+        "back-a": "assets/art/characters/willa/back-a.webp",
+        "back-b": "assets/art/characters/willa/back-b.webp"
+      },
+      "width": 389,
+      "height": 421,
+      "footX": 166.63770099213139,
+      "baselineY": 413,
+      "contentHeight": 404,
+      "contentTop": 9,
+      "poseSheet": true,
+      "mouth": {
+        "cx": 144,
+        "cy": 126,
+        "rx": 14,
+        "ry": 10,
+        "tx": 141,
+        "ty": 126,
+        "rot": 0,
+        "scale": 1
+      },
+      "rig": {
+        "defringed": true
+      }
+    },
+    "nibbles": {
+      "frames": {
+        "idle": "assets/art/characters/nibbles/idle.webp",
+        "talk": "assets/art/characters/nibbles/talk.webp",
+        "walk-a": "assets/art/characters/nibbles/walk-a.webp",
+        "walk-b": "assets/art/characters/nibbles/walk-b.webp",
+        "drink": "assets/art/characters/nibbles/drink.webp",
+        "pay": "assets/art/characters/nibbles/pay.webp",
+        "happy": "assets/art/characters/nibbles/happy.webp",
+        "oops": "assets/art/characters/nibbles/oops.webp",
+        "back-a": "assets/art/characters/nibbles/back-a.webp",
+        "back-b": "assets/art/characters/nibbles/back-b.webp"
+      },
+      "width": 378,
+      "height": 400,
+      "footX": 194.4944731024318,
+      "baselineY": 392,
+      "contentHeight": 377,
+      "contentTop": 15,
+      "poseSheet": true,
+      "mouth": {
+        "cx": 223,
+        "cy": 161,
+        "rx": 23,
+        "ry": 15,
+        "tx": 224,
+        "ty": 161,
+        "rot": 0,
+        "scale": 1
+      },
+      "rig": {
+        "defringed": true
+      }
+    },
+    "bolt": {
+      "frames": {
+        "idle": "assets/art/characters/bolt/idle.webp",
+        "talk": "assets/art/characters/bolt/talk.webp",
+        "walk-a": "assets/art/characters/bolt/walk-a.webp",
+        "walk-b": "assets/art/characters/bolt/walk-b.webp",
+        "drink": "assets/art/characters/bolt/drink.webp",
+        "pay": "assets/art/characters/bolt/pay.webp",
+        "happy": "assets/art/characters/bolt/happy.webp",
+        "oops": "assets/art/characters/bolt/oops.webp",
+        "back-a": "assets/art/characters/bolt/back-a.webp",
+        "back-ring": "assets/art/characters/bolt/back-ring.webp",
+        "back-b": "assets/art/characters/bolt/back-b.webp"
+      },
+      "width": 291,
+      "height": 400,
+      "footX": 131.2091254752852,
+      "baselineY": 392,
+      "contentHeight": 373,
+      "contentTop": 19,
+      "poseSheet": true,
+      "mouth": {
+        "cx": 144,
+        "cy": 139,
+        "rx": 24,
+        "ry": 15,
+        "tx": 143,
+        "ty": 139,
+        "rot": 0,
+        "scale": 1
+      },
+      "rig": {
+        "defringed": true
+      }
+    },
+    "tutu": {
+      "frames": {
+        "idle": "assets/art/characters/tutu/idle.webp",
+        "talk": "assets/art/characters/tutu/talk.webp",
+        "walk-a": "assets/art/characters/tutu/walk-a.webp",
+        "walk-b": "assets/art/characters/tutu/walk-b.webp",
+        "drink": "assets/art/characters/tutu/drink.webp",
+        "pay": "assets/art/characters/tutu/pay.webp",
+        "happy": "assets/art/characters/tutu/happy.webp",
+        "oops": "assets/art/characters/tutu/oops.webp",
+        "back-a": "assets/art/characters/tutu/back-a.webp",
+        "back-b": "assets/art/characters/tutu/back-b.webp"
+      },
+      "width": 348,
+      "height": 419,
+      "footX": 158.0565476190476,
+      "baselineY": 411,
+      "contentHeight": 383,
+      "contentTop": 28,
+      "poseSheet": true,
+      "mouth": {
+        "cx": 179,
+        "cy": 156,
+        "rx": 25,
+        "ry": 14,
+        "tx": 180,
+        "ty": 156,
+        "rot": 0,
+        "scale": 1
+      },
+      "rig": {
+        "defringed": true
+      }
+    },
+    "howlie": {
+      "frames": {
+        "idle": "assets/art/characters/howlie/idle.webp",
+        "talk": "assets/art/characters/howlie/talk.webp",
+        "walk-a": "assets/art/characters/howlie/walk-a.webp",
+        "walk-b": "assets/art/characters/howlie/walk-b.webp",
+        "drink": "assets/art/characters/howlie/drink.webp",
+        "pay": "assets/art/characters/howlie/pay.webp",
+        "happy": "assets/art/characters/howlie/happy.webp",
+        "oops": "assets/art/characters/howlie/oops.webp",
+        "back-a": "assets/art/characters/howlie/back-a.webp",
+        "back-b": "assets/art/characters/howlie/back-b.webp"
+      },
+      "width": 332,
+      "height": 422,
+      "footX": 165.7107680281415,
+      "baselineY": 414,
+      "contentHeight": 380,
+      "contentTop": 34,
+      "poseSheet": true,
+      "mouth": {
+        "cx": 184,
+        "cy": 182,
+        "rx": 31,
+        "ry": 18,
+        "tx": 182,
+        "ty": 181,
+        "rot": 0,
+        "scale": 1.02
+      },
+      "rig": {
+        "defringed": true
+      }
+    },
+    "bonnie": {
+      "frames": {
+        "idle": "assets/art/characters/bonnie/idle.webp",
+        "talk": "assets/art/characters/bonnie/talk.webp",
+        "walk-a": "assets/art/characters/bonnie/walk-a.webp",
+        "walk-b": "assets/art/characters/bonnie/walk-b.webp",
+        "drink": "assets/art/characters/bonnie/drink.webp",
+        "pay": "assets/art/characters/bonnie/pay.webp",
+        "happy": "assets/art/characters/bonnie/happy.webp",
+        "oops": "assets/art/characters/bonnie/oops.webp",
+        "back-a": "assets/art/characters/bonnie/back-a.webp",
+        "back-b": "assets/art/characters/bonnie/back-b.webp"
+      },
+      "width": 313,
+      "height": 404,
+      "footX": 134.20391807658058,
+      "baselineY": 396,
+      "contentHeight": 388,
+      "contentTop": 8,
+      "poseSheet": true,
+      "mouth": {
+        "cx": 145,
+        "cy": 134,
+        "rx": 21,
+        "ry": 14,
+        "tx": 146,
+        "ty": 134,
+        "rot": 0,
+        "scale": 1
+      },
+      "rig": {
+        "defringed": true
+      }
+    },
+    "zuzu": {
+      "frames": {
+        "idle": "assets/art/characters/zuzu/idle.webp",
+        "talk": "assets/art/characters/zuzu/talk.webp",
+        "walk-a": "assets/art/characters/zuzu/walk-a.webp",
+        "walk-b": "assets/art/characters/zuzu/walk-b.webp",
+        "drink": "assets/art/characters/zuzu/drink.webp",
+        "pay": "assets/art/characters/zuzu/pay.webp",
+        "happy": "assets/art/characters/zuzu/happy.webp",
+        "oops": "assets/art/characters/zuzu/oops.webp",
+        "back-a": "assets/art/characters/zuzu/back-a.webp",
+        "back-b": "assets/art/characters/zuzu/back-b.webp"
+      },
+      "width": 364,
+      "height": 415,
+      "footX": 223.08801369863016,
+      "baselineY": 407,
+      "contentHeight": 379,
+      "contentTop": 28,
+      "poseSheet": true,
+      "mouth": {
+        "cx": 224,
+        "cy": 157,
+        "rx": 31,
+        "ry": 15,
+        "tx": 223,
+        "ty": 157,
+        "rot": 0,
+        "scale": 1
+      },
+      "rig": {
+        "defringed": true
+      }
+    },
+    "snaggle": {
+      "frames": {
+        "idle": "assets/art/characters/snaggle/idle.webp",
+        "talk": "assets/art/characters/snaggle/talk.webp",
+        "walk-a": "assets/art/characters/snaggle/walk-a.webp",
+        "walk-b": "assets/art/characters/snaggle/walk-b.webp",
+        "drink": "assets/art/characters/snaggle/drink.webp",
+        "pay": "assets/art/characters/snaggle/pay.webp",
+        "happy": "assets/art/characters/snaggle/happy.webp",
+        "oops": "assets/art/characters/snaggle/oops.webp",
+        "back-a": "assets/art/characters/snaggle/back-a.webp",
+        "back-b": "assets/art/characters/snaggle/back-b.webp"
+      },
+      "width": 364,
+      "height": 393,
+      "footX": 179.79103978602484,
+      "baselineY": 385,
+      "contentHeight": 337,
+      "contentTop": 48,
+      "poseSheet": true,
+      "mouth": {
+        "cx": 201,
+        "cy": 172,
+        "rx": 36,
+        "ry": 18,
+        "tx": 205,
+        "ty": 173,
+        "rot": 0,
+        "scale": 1.02
+      },
+      "rig": {
+        "defringed": true
+      }
+    },
+    "hissa": {
+      "frames": {
+        "idle": "assets/art/characters/hissa/idle.webp",
+        "talk": "assets/art/characters/hissa/talk.webp",
+        "walk-a": "assets/art/characters/hissa/walk-a.webp",
+        "walk-b": "assets/art/characters/hissa/walk-b.webp",
+        "drink": "assets/art/characters/hissa/drink.webp",
+        "pay": "assets/art/characters/hissa/pay.webp",
+        "happy": "assets/art/characters/hissa/happy.webp",
+        "oops": "assets/art/characters/hissa/oops.webp",
+        "back-a": "assets/art/characters/hissa/back-a.webp",
+        "back-b": "assets/art/characters/hissa/back-b.webp"
+      },
+      "width": 280,
+      "height": 424,
+      "footX": 142.02555480833894,
+      "baselineY": 416,
+      "contentHeight": 382,
+      "contentTop": 34,
+      "poseSheet": true,
+      "mouth": {
+        "cx": 157,
+        "cy": 178,
+        "rx": 21,
+        "ry": 14,
+        "tx": 157,
+        "ty": 178,
+        "rot": 0,
+        "scale": 1
+      },
+      "rig": {
+        "defringed": true
+      }
+    }
+  },
+  "layers": {
+    "fx/bat-up": {
+      "src": "assets/art/fx/bat-up.webp",
+      "width": 237,
+      "height": 227
+    },
+    "fx/bat-down": {
+      "src": "assets/art/fx/bat-down.webp",
+      "width": 229,
+      "height": 241
+    },
+    "fx/crow-up": {
+      "src": "assets/art/fx/crow-up.webp",
+      "width": 256,
+      "height": 252
+    },
+    "fx/crow-down": {
+      "src": "assets/art/fx/crow-down.webp",
+      "width": 262,
+      "height": 215
+    },
+    "fx/owl-fly": {
+      "src": "assets/art/fx/owl-fly.webp",
+      "width": 366,
+      "height": 273
+    },
+    "fx/owl-perch": {
+      "src": "assets/art/fx/owl-perch.webp",
+      "width": 207,
+      "height": 287
+    },
+    "fx/cat": {
+      "src": "assets/art/fx/cat.webp",
+      "width": 261,
+      "height": 326
+    },
+    "fx/pumpkin": {
+      "src": "assets/art/fx/pumpkin.webp",
+      "width": 266,
+      "height": 278
+    },
+    "ui/buttons/gold": {
+      "src": "assets/art/ui/buttons/gold.webp",
+      "width": 424,
+      "height": 159
+    },
+    "ui/buttons/teal": {
+      "src": "assets/art/ui/buttons/teal.webp",
+      "width": 425,
+      "height": 159
+    },
+    "ui/buttons/rose": {
+      "src": "assets/art/ui/buttons/rose.webp",
+      "width": 425,
+      "height": 159
+    },
+    "ui/buttons/parchment": {
+      "src": "assets/art/ui/buttons/parchment.webp",
+      "width": 424,
+      "height": 159
+    },
+    "ui/buttons/plum": {
+      "src": "assets/art/ui/buttons/plum.webp",
+      "width": 425,
+      "height": 159
+    },
+    "ui/buttons/round-plum": {
+      "src": "assets/art/ui/buttons/round-plum.webp",
+      "width": 251,
+      "height": 241
+    },
+    "ui/play-button": {
+      "src": "assets/art/ui/play-button.webp",
+      "width": 360,
+      "height": 366
+    },
+    "ui/ghost-hand": {
+      "src": "assets/art/ui/ghost-hand.webp",
+      "width": 360,
+      "height": 391
+    },
+    "forest/ground-front": {
+      "src": "assets/art/forest/ground-front.webp",
+      "width": 1536,
+      "height": 456
+    },
+    "ui/title-logo": {
+      "src": "assets/art/ui/title-logo.webp",
+      "width": 1277,
+      "height": 827
+    },
+    "props/scoop": {
+      "src": "assets/art/props/scoop.webp",
+      "width": 328,
+      "height": 452
+    },
+    "props/scoop-popped": {
+      "src": "assets/art/props/scoop-popped.webp",
+      "width": 325,
+      "height": 474
+    },
+    "props/bell": {
+      "src": "assets/art/props/bell.webp",
+      "width": 279,
+      "height": 381
+    },
+    "props/sign": {
+      "src": "assets/art/props/sign.webp",
+      "width": 404,
+      "height": 504
+    },
+    "scene/interior-wall": {
+      "src": "assets/art/scene/interior-wall.webp",
+      "width": 1536,
+      "height": 864
+    },
+    "scene/counter": {
+      "src": "assets/art/scene/counter.webp",
+      "width": 1914,
+      "height": 437
+    },
+    "scene/door": {
+      "src": "assets/art/scene/door.webp",
+      "width": 520,
+      "height": 1036
+    },
+    "scene/lantern": {
+      "src": "assets/art/scene/lantern.webp",
+      "width": 161,
+      "height": 546
+    },
+    "scene/shelf": {
+      "src": "assets/art/scene/shelf.webp",
+      "width": 485,
+      "height": 437
+    },
+    "scene/cauldron": {
+      "src": "assets/art/scene/cauldron.webp",
+      "width": 354,
+      "height": 387
+    },
+    "scene/candles": {
+      "src": "assets/art/scene/candles.webp",
+      "width": 246,
+      "height": 377
+    },
+    "ui/jug-glass": {
+      "src": "assets/art/ui/jug-glass.webp",
+      "width": 520,
+      "height": 1167
+    },
+    "ui/coin": {
+      "src": "assets/art/ui/coin.webp",
+      "width": 327,
+      "height": 335
+    },
+    "sky/moon": {
+      "src": "assets/art/sky/moon.webp",
+      "width": 512,
+      "height": 519
+    },
+    "sky/cloud-a": {
+      "src": "assets/art/sky/cloud-a.webp",
+      "width": 706,
+      "height": 180
+    },
+    "sky/cloud-b": {
+      "src": "assets/art/sky/cloud-b.webp",
+      "width": 658,
+      "height": 198
+    },
+    "sky/cloud-c": {
+      "src": "assets/art/sky/cloud-c.webp",
+      "width": 685,
+      "height": 268
+    },
+    "sky/cloud-d": {
+      "src": "assets/art/sky/cloud-d.webp",
+      "width": 680,
+      "height": 235
+    },
+    "forest/far": {
+      "src": "assets/art/forest/far.webp",
+      "width": 1920,
+      "height": 311
+    },
+    "forest/pine-a": {
+      "src": "assets/art/forest/pine-a.webp",
+      "width": 311,
+      "height": 794
+    },
+    "forest/twisted-a": {
+      "src": "assets/art/forest/twisted-a.webp",
+      "width": 372,
+      "height": 733
+    },
+    "forest/pine-b": {
+      "src": "assets/art/forest/pine-b.webp",
+      "width": 323,
+      "height": 582
+    },
+    "forest/dead-a": {
+      "src": "assets/art/forest/dead-a.webp",
+      "width": 354,
+      "height": 796
+    },
+    "forest/lantern-post": {
+      "src": "assets/art/forest/lantern-post.webp",
+      "width": 236,
+      "height": 540
+    },
+    "forest/mushrooms": {
+      "src": "assets/art/forest/mushrooms.webp",
+      "width": 245,
+      "height": 349
+    },
+    "forest/bush": {
+      "src": "assets/art/forest/bush.webp",
+      "width": 341,
+      "height": 296
+    },
+    "forest/stones": {
+      "src": "assets/art/forest/stones.webp",
+      "width": 276,
+      "height": 276
+    },
+    "forest/floor": {
+      "src": "assets/art/forest/floor.webp",
+      "width": 1024,
+      "height": 1536
+    },
+    "forest/cafe-exterior": {
+      "src": "assets/art/forest/cafe-exterior.webp",
+      "width": 889,
+      "height": 986
+    },
+    "forest/aerial": {
+      "src": "assets/art/forest/aerial.webp",
+      "width": 1024,
+      "height": 1024
+    },
+    "sky/panorama": {
+      "src": "assets/art/sky/panorama.webp",
+      "width": 1536,
+      "height": 864
+    },
+    "forest/ground-tile": {
+      "src": "assets/art/forest/ground-tile.webp",
+      "width": 1024,
+      "height": 1024
+    },
+    "ui/card-front": {
+      "src": "assets/art/ui/card-front.webp",
+      "width": 560,
+      "height": 364
+    },
+    "props/bell-bracket": {
+      "src": "assets/art/props/bell-bracket.webp",
+      "width": 279,
+      "height": 381
+    },
+    "props/bell-swing": {
+      "src": "assets/art/props/bell-swing.webp",
+      "width": 279,
+      "height": 381
+    },
+    "ui/title-sign": {
+      "src": "assets/art/ui/title-sign.webp",
+      "width": 1400,
+      "height": 658
+    },
+    "ui/tag": {
+      "src": "assets/art/ui/tag.webp",
+      "width": 338,
+      "height": 143
+    },
+    "ui/board": {
+      "src": "assets/art/ui/board.webp",
+      "width": 665,
+      "height": 220
+    },
+    "ui/plaque": {
+      "src": "assets/art/ui/plaque.webp",
+      "width": 342,
+      "height": 149
+    },
+    "ui/speech-bubble": {
+      "src": "assets/art/ui/speech-bubble.webp",
+      "width": 900,
+      "height": 447
+    },
+    "fx/potion-texture": {
+      "src": "assets/art/fx/potion-texture.webp",
+      "width": 512,
+      "height": 512
+    },
+    "fx/fog-a": {
+      "src": "assets/art/fx/fog-a.webp",
+      "width": 674,
+      "height": 256
+    },
+    "fx/fog-b": {
+      "src": "assets/art/fx/fog-b.webp",
+      "width": 651,
+      "height": 227
+    },
+    "fx/fog-c": {
+      "src": "assets/art/fx/fog-c.webp",
+      "width": 655,
+      "height": 269
+    },
+    "fx/fog-d": {
+      "src": "assets/art/fx/fog-d.webp",
+      "width": 639,
+      "height": 246
+    },
+    "fx/lamp-pool": {
+      "src": "assets/art/fx/lamp-pool.webp",
+      "width": 410,
+      "height": 375
+    },
+    "fx/candle": {
+      "src": "assets/art/fx/candle.webp",
+      "width": 257,
+      "height": 375
+    },
+    "fx/moonbeam": {
+      "src": "assets/art/fx/moonbeam.webp",
+      "width": 325,
+      "height": 375
+    },
+    "fx/magic-glow": {
+      "src": "assets/art/fx/magic-glow.webp",
+      "width": 360,
+      "height": 375
+    },
+    "fx/motes": {
+      "src": "assets/art/fx/motes.webp",
+      "width": 670,
+      "height": 595
+    },
+    "tour/interior": {
+      "src": "assets/art/tour/interior.webp",
+      "width": 1536,
+      "height": 864
+    },
+    "ui/title-signpost": {
+      "src": "assets/art/ui/title-signpost.webp",
+      "width": 886,
+      "height": 1282
+    },
+    "ui/potion-bottle": {
+      "src": "assets/art/ui/potion-bottle.webp",
+      "width": 420,
+      "height": 586
+    },
+    "ui/potion-bottle-liquid": {
+      "src": "assets/art/ui/potion-bottle-liquid.webp",
+      "width": 420,
+      "height": 586
+    },
+    "ui/potion-bottle-open": {
+      "src": "assets/art/ui/potion-bottle-open.webp",
+      "width": 420,
+      "height": 586
+    },
+    "ui/potion-cork": {
+      "src": "assets/art/ui/potion-cork.webp",
+      "width": 420,
+      "height": 132
+    },
+    "ui/buttons/round-teal": {
+      "src": "assets/art/ui/buttons/round-teal.webp",
+      "width": 252,
+      "height": 241
+    },
+    "tour/pano": {
+      "src": "assets/art/tour/pano.webp",
+      "width": 1536,
+      "height": 864
+    }
+  }
+}

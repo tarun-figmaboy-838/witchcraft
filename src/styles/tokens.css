@@ -1,0 +1,109 @@
+/*
+ * Design tokens — the single source for colour, type, spacing, radius, elevation and motion.
+ * Mirrored in Figma as variables (see design/figma/README.md). Contrast pairs are verified in
+ * tests/unit/contrast.test.ts; change a colour here, then run `npm test`.
+ */
+:root {
+  /* Palette (from the visual research) */
+  --c-midnight: #252039;
+  --c-plum: #63458c;
+  --c-teal: #367c78;
+  --c-brass: #d9b66f;
+  --c-lavender: #a997d8;
+  --c-parchment: #f6ebd8;
+
+  /* Supporting tones */
+  --c-ink: #221c33; /* body text on parchment */
+  --c-ink-soft: #4a4160; /* secondary text on parchment */
+  --c-night: #17142a; /* deepest background */
+  --c-plum-deep: #4b3470;
+  --c-teal-deep: #275c59;
+  --c-brass-deep: #8a6a2c; /* brass text on parchment */
+  --c-brass-light: #f0d79c;
+  --c-parchment-deep: #eadbbf;
+  --c-parchment-edge: #cdb894;
+  --c-white: #fffdf7;
+
+  /* Feedback */
+  --c-success: #23664a;
+  --c-success-bg: #dcf1e2;
+  --c-error: #a3332f;
+  --c-error-bg: #fadcd8;
+  --c-hint: #5a3f8a;
+  --c-hint-bg: #ece5fa;
+  --c-warn: #7a4a06;
+  --c-warn-bg: #fbe8c4;
+
+  /* Operations: never colour alone — always paired with + / − symbols and words */
+  --c-add: #2f7a63;
+  --c-add-bg: #d4efe3;
+  --c-remove: #9a3a52;
+  --c-remove-bg: #f7dbe3;
+
+  /* Focus: a two-tone ring visible on dark and light surfaces */
+  --focus-ring: 0 0 0 3px var(--c-midnight), 0 0 0 6px #ffd66b;
+
+  /* Type — roles from the visual research reference (Magical_Game_Design_Research, §03) */
+  --font-title: 'Cinzel Decorative', 'Cinzel', 'Georgia', serif; /* titles */
+  --font-display: 'Cinzel', 'Georgia', serif; /* headings */
+  --font-story: 'Cormorant Garamond', 'Georgia', serif; /* storytelling */
+  --font-magic: 'MedievalSharp', 'Cinzel', serif; /* magical labels */
+  --font-spell: 'IM Fell English', 'Georgia', serif; /* spellbooks */
+  --font-ui: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif; /* readable gameplay text */
+  --font-game: 'Lilita One', 'Nunito', system-ui, sans-serif; /* chunky, comic game labels and numbers */
+  --fs-xs: 0.8125rem; /* 13px */
+  --fs-s: 0.9375rem; /* 15px */
+  --fs-m: 1.0625rem; /* 17px */
+  --fs-l: 1.375rem; /* 22px */
+  --fs-xl: 1.875rem; /* 30px */
+  --fs-xxl: clamp(2.25rem, 5vw, 4rem);
+  --fw-regular: 600; /* Nunito reads best a little heavy on dark scenes */
+  --fw-bold: 800;
+  --fw-black: 900;
+
+  /* Space (4px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* Radius */
+  --radius-s: 8px;
+  --radius-m: 14px;
+  --radius-l: 20px;
+  --radius-pill: 999px;
+
+  /* Elevation: chunky, offset "pressed card" shadows instead of glow */
+  --shadow-1: 0 2px 0 rgba(23, 20, 42, 0.45);
+  --shadow-2: 0 4px 0 rgba(23, 20, 42, 0.5), 0 8px 18px rgba(23, 20, 42, 0.28);
+  --shadow-panel: 0 10px 30px rgba(10, 8, 22, 0.45);
+
+  /* Interaction */
+  --target-min: 48px;
+  --border: 2px solid var(--c-midnight);
+
+  /* Motion */
+  --dur-fast: 120ms;
+  --dur-med: 240ms;
+  --dur-slow: 480ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Reduced motion: honoured from the OS and from the in-game setting (class on <html>). */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-med: 0ms;
+    --dur-slow: 0ms;
+  }
+}
+:root.reduced-motion {
+  --dur-fast: 0ms;
+  --dur-med: 0ms;
+  --dur-slow: 0ms;
+}

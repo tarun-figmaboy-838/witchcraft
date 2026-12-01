@@ -1,0 +1,95 @@
+/**
+ * Maps game-state changes to sounds. Audio only reacts to committed state; it never changes it.
+ */
+import { useEffect, useRef } from 'react';
+import { CUSTOMERS } from '../content/characters';
+import { currentUnits } from '../game/rules';
+import { getOrder } from '../content/orders';
+import { arrivalDelayMs } from '../content/timings';
+import type { GameState } from '../game/state';
+import { audio } from './AudioEngine';
+import { preloadLines, sayLine, sayLines } from './vo';
+
+export function useGameAudio(state: GameState) {
+  const prev = useRef<GameState | null>(null);
+
+  // Warm the current customer's voice lines.
+  const customerId = getOrder(state.orderIndex).customerId;
+  useEffect(() => {
+    preloadLines([`${customerId}-request`, `${customerId}-retry`, `${customerId}-success`, `${customerId}-mishap`, `hint-${customerId}`]);
+  }, [customerId]);
+
+  // Pause freezes all audio; closing the overlay resumes it.
+  useEffect(() => {
+    if (state.overlay === 'none') audio.resume();
+    else audio.pause();
+  }, [state.overlay]);
+
+  useEffect(() => {
+    const before = prev.current;
+    prev.current = state;
+    if (!before) return;
+    const order = getOrder(state.orderIndex);
+    const id = order.customerId;
+    const customer = CUSTOMERS[id];
+    const voice = state.settings.voice;
+    const misses = state.missCounts[state.orderIndex] ?? 0;
+
+    if (state.mode !== before.mode && state.mode) audio.play(state.mode === 'add' ? 'modeAdd' : 'modeRemove');
+    if (state.notice && state.notice.seq !== before.notice?.seq) {
+      audio.play('reject');
+      sayLine(state.notice.kind === 'chooseMode' ? 'ins-chooseMode' : state.notice.kind === 'notEnough' ? 'ins-notEnough' : 'ins-tooFull');
+    }
+    if (state.requestedHint && state.requestedHint !== before.requestedHint) sayLine('ins-ghostHand');
+    // Back to pouring after a wrong serve: the customer asks again; hints escalate.
+    if (before.phase === 'feedback' && state.phase === 'input') {
+      sayLines([`${id}-retry`, ...(misses === 2 ? [`hint-${id}`] : misses >= 3 ? ['ins-ghostHand'] : [])]);
+    }
+
+    if (state.phaseToken === before.phaseToken) return;
+    switch (state.phase) {
+      case 'pouring': {
+        const grew = state.history.length > before.history.length;
+        const last = state.history[state.history.length - 1];
+        if (!grew) audio.play('undo');
+        else audio.play(last?.op === 'remove' ? 'scoop' : 'pour');
+        // The sheet's narration when a pour spills over into the second jug.
+        if (grew && currentUnits(order, before.history) <= order.denominator && currentUnits(order, state.history) > order.denominator) {
+          window.setTimeout(() => sayLine('ins-secondJug'), 1300);
+        }
+        break;
+      }
+      case 'orderDialogue':
+        if (state.orderIndex > 0) audio.play('doorCreak');
+        {
+          // The customer speaks once they have walked up (same delay as their speech bubble).
+          const lines = [`${id}-request`, ...(state.orderIndex === 0 && misses === 0 ? ['ins-firstOrder'] : [])];
+          const delay = arrivalDelayMs(state.orderIndex, state.settings.reducedMotion);
+          window.setTimeout(() => (voice ? sayLines(lines) : audio.voice(customer.voice.pitch, customer.voice.wave, 4)), delay);
+        }
+        break;
+      case 'serving':
+        audio.play('serve');
+        audio.play('gulp');
+        break;
+      case 'success':
+        audio.play('success');
+        if (voice) sayLines([`${id}-success`, ...(state.orderIndex === 0 ? ['ins-coinsFirst'] : [])]);
+        else audio.voice(customer.voice.pitch * 1.15, customer.voice.wave, 3);
+        break;
+      case 'feedback':
+        audio.play('mishap');
+        if (voice) sayLines([`${id}-mishap`, state.lastServe?.comparison === 'tooMuch' ? 'ins-tooMuch' : 'ins-tooLittle']);
+        else audio.voice(customer.voice.pitch * 0.9, customer.voice.wave, 3);
+        break;
+      case 'reward':
+        audio.play('sparkle');
+        break;
+      default:
+        break;
+    }
+    if (before.phase === 'reward' && state.claimed.filter(Boolean).length > before.claimed.filter(Boolean).length) {
+      audio.play('coin');
+    }
+  }, [state]);
+}

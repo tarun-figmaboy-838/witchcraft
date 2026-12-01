@@ -1,0 +1,68 @@
+/**
+ * App shell: picks the screen for the current phase and hosts overlays (pause, help, settings).
+ */
+import { MagicFx } from '../components/MagicFx';
+import { lazy, Suspense, useEffect } from 'react';
+import { audio } from '../audio/AudioEngine';
+import { GameProvider, useGame } from '../game/GameContext';
+import { CafeScene } from '../scenes/CafeScene';
+import { TitleScene } from '../scenes/TitleScene';
+import { Overlays } from './Overlays';
+
+// The 3D intro and tutorial are split out so the title screen appears quickly.
+const IntroScene = lazy(() => import('../scenes/IntroScene'));
+const TutorialScene = lazy(() => import('../scenes/TutorialScene'));
+const ResultsScene = lazy(() => import('../scenes/ResultsScene'));
+
+/** Background music follows the screen; settings apply everywhere. */
+function useMusicAndSettings() {
+  const { state } = useGame();
+  const { phase, settings } = state;
+  useEffect(() => {
+    audio.setMusic(phase === 'complete' ? 'finale' : phase === 'title' || phase === 'intro' ? 'night' : 'cafe');
+  }, [phase]);
+  useEffect(() => {
+    audio.applySettings(settings);
+  }, [settings]);
+  // Browsers only allow sound after a user gesture: the first click/tap/key anywhere unlocks it.
+  useEffect(() => {
+    const unlock = () => audio.unlock(settings);
+    window.addEventListener('pointerdown', unlock, { once: true });
+    window.addEventListener('keydown', unlock, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+  }, [settings]);
+}
+
+function Screen() {
+  const { state } = useGame();
+  useMusicAndSettings();
+  switch (state.phase) {
+    case 'title':
+      return <TitleScene />;
+    case 'intro':
+      return <IntroScene />;
+    case 'tutorial':
+      return <TutorialScene />;
+    case 'complete':
+      return <ResultsScene />;
+    default:
+      return <CafeScene />;
+  }
+}
+
+export function App() {
+  return (
+    <GameProvider>
+      <div className="app">
+        <Suspense fallback={<div className="loading" role="status">Brewing…</div>}>
+          <Screen />
+        </Suspense>
+        <Overlays />
+        <MagicFx />
+      </div>
+    </GameProvider>
+  );
+}

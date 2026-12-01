@@ -1,0 +1,16 @@
+node_modules
+dist
+test-results
+playwright-report
+.DS_Store
+.vercel
+
+# Heavy, regenerable art kept on the local machine only (~200 MB):
+#   design/art/source/   Figma AI source paintings (inputs to npm run assets:art)
+#   design/art/sprites/  GIF/WebP sprite gallery (npm run assets:sprites)
+#   design/art/previews/ pipeline check images
+# The game's runtime art in public/assets/ IS committed, so the game builds and deploys without them.
+design/art/source/
+design/art/sprites/
+design/art/previews/
+design/audio/node_modules/

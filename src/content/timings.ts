@@ -1,0 +1,45 @@
+/**
+ * Gameplay timings in milliseconds. Timed phases advance via the PhaseDirector
+ * (src/game/usePhaseDirector.ts); visuals use the same values for CSS transitions so
+ * the animation and the state change finish together. Nothing here affects answers.
+ */
+import type { Phase } from '../game/state';
+
+export interface PhaseTiming {
+  readonly normal: number;
+  readonly reduced: number;
+}
+
+/** Phases that end on their own after a fixed time. All other phases wait for the player. */
+export const TIMED_PHASES: Partial<Record<Phase, PhaseTiming>> = {
+  /** Customer walks up and states the order. */
+  orderDialogue: { normal: 2600, reduced: 500 },
+  /** Liquid pours in or is scooped out. Input waits so one tap = one portion. */
+  pouring: { normal: 1800, reduced: 150 },
+  /** Customer drinks before the result shows. */
+  serving: { normal: 2200, reduced: 450 },
+  /** Correct-potion celebration before the coins can be collected. */
+  success: { normal: 2800, reduced: 700 },
+};
+
+export function phaseDuration(phase: Phase, reducedMotion: boolean): number | null {
+  const timing = TIMED_PHASES[phase];
+  if (!timing) return null;
+  return reducedMotion ? timing.reduced : timing.normal;
+}
+
+/** Minimum time a wrong-serve explanation is shown before "Try again" accepts input. */
+export const FEEDBACK_MIN_READ_MS = 900;
+
+/**
+ * The customer must be standing at the counter before they speak: the speech bubble and the
+ * order's voice line wait this long after a new order starts (walk-in ≈ 2.4 s; the first customer
+ * is already in the café and just settles).
+ */
+export function arrivalDelayMs(orderIndex: number, reducedMotion: boolean): number {
+  if (reducedMotion) return 150;
+  return orderIndex === 0 ? 700 : 2300;
+}
+
+/** Customer walk-out before the next customer walks in (presentation only). */
+export const CUSTOMER_SWAP_MS = 1100;

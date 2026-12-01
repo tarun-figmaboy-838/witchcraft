@@ -1,0 +1,1133 @@
+/*
+ * UI components in "toy" construction, lit from the top:
+ * soft shadow → ink outline → 3D lip → gradient face → gloss highlight → outlined label.
+ * Hue-shifted: shadows lean violet, highlights lean warm. Ink is deep violet, never black.
+ */
+:root {
+  --ink: #1d1531;
+  --gold-top: #ffe59a;
+  --gold-bottom: #e2a53b;
+  --gold-lip: #9a5f16;
+  --teal-top: #7fe0cf;
+  --teal-bottom: #2f8f86;
+  --teal-lip: #1b5752;
+  --rose-top: #ffb0c6;
+  --rose-bottom: #c4567a;
+  --rose-lip: #7b2546;
+  --plum-top: #9c7bd6;
+  --plum-bottom: #5b3f91;
+  --plum-lip: #33215a;
+  --parch-top: #fff8e8;
+  --parch-bottom: #eedcb7;
+  --parch-lip: #b08a57;
+  --text-outline: 0 2px 0 rgba(29, 21, 49, 0.55), 0 0 1px rgba(29, 21, 49, 0.8);
+}
+
+/* ---------------------------------------------------------------- buttons */
+.btn {
+  --face-top: var(--plum-top);
+  --face-bottom: var(--plum-bottom);
+  --lip: var(--plum-lip);
+  --label: #fffaf0;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  padding: 0 var(--space-5);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, var(--face-top), var(--face-bottom));
+  box-shadow: 0 5px 0 var(--lip), 0 9px 16px rgba(16, 10, 36, 0.5), inset 0 -3px 0 rgba(29, 21, 49, 0.18);
+  color: var(--label);
+  font-weight: var(--fw-black);
+  font-size: var(--fs-m);
+  letter-spacing: 0.02em;
+  text-shadow: var(--text-outline);
+  transition: transform 110ms var(--ease-out), box-shadow 110ms var(--ease-out), filter 160ms;
+  isolation: isolate;
+}
+.btn::before {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 4px;
+  height: 36%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0));
+  pointer-events: none;
+  z-index: -1;
+}
+.btn:hover:not(:disabled) { transform: translateY(-2px); }
+.btn:active:not(:disabled) {
+  transform: translateY(4px) scale(0.985, 0.96);
+  box-shadow: 0 1px 0 var(--lip), 0 3px 6px rgba(16, 10, 36, 0.5), inset 0 -2px 0 rgba(29, 21, 49, 0.18);
+}
+.btn:disabled { filter: grayscale(0.65) brightness(0.78); opacity: 0.7; }
+.btn:focus-visible { box-shadow: 0 5px 0 var(--lip), var(--focus-ring); }
+
+.btn--primary,
+.serve {
+  --face-top: var(--gold-top);
+  --face-bottom: var(--gold-bottom);
+  --lip: var(--gold-lip);
+  --label: #3a1f03;
+  text-shadow: 0 1px 0 rgba(255, 246, 214, 0.7);
+}
+.btn--secondary { --face-top: var(--plum-top); --face-bottom: var(--plum-bottom); --lip: var(--plum-lip); }
+.btn--large { min-height: 64px; padding: 0 var(--space-8); font-size: var(--fs-l); }
+.btn--quiet,
+.btn--quiet-dark {
+  --face-top: var(--parch-top);
+  --face-bottom: var(--parch-bottom);
+  --lip: var(--parch-lip);
+  --label: var(--c-ink);
+  text-shadow: none;
+}
+
+.round-btn,
+.chip-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--plum-top), var(--plum-bottom));
+  box-shadow: 0 4px 0 var(--plum-lip), 0 6px 12px rgba(16, 10, 36, 0.45);
+  color: #fffaf0;
+  transition: transform 110ms var(--ease-out);
+}
+.round-btn::before,
+.chip-btn::before {
+  content: '';
+  position: absolute;
+  inset: 3px 9px auto;
+  height: 38%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(rgba(255, 255, 255, 0.5), transparent);
+  pointer-events: none;
+}
+.round-btn:hover,
+.chip-btn:hover:not(:disabled) { transform: translateY(-2px); }
+.round-btn:active,
+.chip-btn:active:not(:disabled) { transform: translateY(3px) scale(0.96); box-shadow: 0 1px 0 var(--plum-lip); }
+.chip-btn {
+  width: auto;
+  padding: 0 14px 0 10px;
+  border-radius: var(--radius-pill);
+  gap: 6px;
+  grid-auto-flow: column;
+  font-weight: var(--fw-black);
+  font-size: var(--fs-s);
+  text-shadow: var(--text-outline);
+}
+.chip-btn--hint { background: linear-gradient(180deg, var(--teal-top), var(--teal-bottom)); box-shadow: 0 4px 0 var(--teal-lip), 0 6px 12px rgba(16, 10, 36, 0.45); }
+.chip-btn:disabled { opacity: 0.5; filter: grayscale(0.5); }
+
+.kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 6px;
+  border: 1.5px solid currentColor;
+  font: 800 11px/1 var(--font-ui);
+  opacity: 0.55;
+  text-shadow: none;
+}
+/* Shortcut badges are listed in Help instead of cluttering the tray. */
+.kbd { display: none; }
+
+/* ---------------------------------------------------------------- top bar */
+.topbar {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 60px;
+  padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+  background: linear-gradient(180deg, #2c2148 0%, #1f1734 100%);
+  border-bottom: 3px solid #b48a45;
+  box-shadow: 0 4px 0 rgba(12, 8, 26, 0.6), 0 10px 20px rgba(12, 8, 26, 0.35);
+}
+.instruction {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--c-parchment);
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-m);
+  line-height: 1.25;
+  animation: rise-in 320ms var(--ease-out) both;
+}
+.instruction::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c-lavender);
+  box-shadow: 0 0 0 3px rgba(169, 151, 216, 0.25);
+}
+.instruction--warn::before { background: #f2b54a; box-shadow: 0 0 0 3px rgba(242, 181, 74, 0.3); }
+.instruction--hint { color: #d9ccff; }
+.instruction--hint::before { display: none; }
+.instruction--good::before { background: #6be0a5; box-shadow: 0 0 0 3px rgba(107, 224, 165, 0.3); }
+.instruction--bad { color: #ffd9de; }
+.instruction--bad::before { background: #ff7d8e; box-shadow: 0 0 0 3px rgba(255, 125, 142, 0.3); }
+.topbar__right { flex: none; display: flex; align-items: center; gap: 8px; }
+.counter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px 0 6px;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, #3b2c63, #271c45);
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.35), 0 2px 0 rgba(180, 138, 69, 0.8);
+  color: #fff3d0;
+  font-weight: var(--fw-black);
+  font-size: var(--fs-m);
+  font-variant-numeric: tabular-nums;
+}
+.counter-chip__coin { width: 28px; height: 28px; object-fit: contain; }
+.counter-chip__value.is-bumped { animation: bump 420ms var(--ease-spring); display: inline-block; }
+
+@media (max-width: 1100px) {
+  .topbar { flex-wrap: wrap; row-gap: 6px; }
+  .instruction { order: 3; flex-basis: 100%; font-size: var(--fs-s); }
+  .topbar__right { margin-left: auto; }
+}
+@media (max-width: 560px) {
+   .chip-btn--hint span { display: none; }
+  .round-btn { width: 40px; height: 40px; }
+}
+
+/* ---------------------------------------------------------------- tray */
+.tray {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 12px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background:
+    linear-gradient(180deg, rgba(255, 220, 160, 0.08), transparent 30%),
+    repeating-linear-gradient(90deg, #4a2f20 0 120px, #44291b 120px 122px),
+    #4a2f20;
+  border-top: 4px solid #b48a45;
+  box-shadow: 0 -6px 18px rgba(10, 6, 22, 0.55), inset 0 3px 0 rgba(255, 220, 160, 0.15);
+}
+.tray__divider { width: 3px; align-self: stretch; margin: 4px 0; border-radius: 2px; background: rgba(20, 10, 4, 0.45); box-shadow: 1px 0 0 rgba(255, 220, 160, 0.15); }
+
+.mode-switch {
+  flex: none;
+  display: flex;
+  padding: 5px;
+  gap: 5px;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: #2a1a10;
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.5), 0 2px 0 rgba(255, 220, 160, 0.15);
+}
+.mode-switch.is-nudged { animation: wiggle 480ms ease; }
+.mode-switch__btn {
+  --face-top: var(--parch-top);
+  --face-bottom: var(--parch-bottom);
+  --lip: var(--parch-lip);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, var(--face-top), var(--face-bottom));
+  box-shadow: 0 4px 0 var(--lip);
+  color: var(--c-ink);
+  font-weight: var(--fw-black);
+  font-size: var(--fs-m);
+  transition: transform 110ms var(--ease-out), box-shadow 110ms;
+}
+.mode-switch__btn:hover:not(:disabled) { transform: translateY(-2px); }
+.mode-switch__btn.is-selected {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--lip), 0 0 0 3px rgba(255, 236, 170, 0.55), 0 0 18px rgba(255, 220, 140, 0.45);
+  color: #fffaf0;
+  text-shadow: var(--text-outline);
+}
+.mode-switch__btn--add.is-selected { --face-top: var(--teal-top); --face-bottom: var(--teal-bottom); --lip: var(--teal-lip); }
+.mode-switch__btn--remove.is-selected { --face-top: var(--rose-top); --face-bottom: var(--rose-bottom); --lip: var(--rose-lip); }
+/* (No ✓ badge: the chosen mode is shown by its painted colour, pressed-in state and glow,
+   and by aria-pressed for assistive tech.) */
+.mode-switch__btn:disabled { opacity: 0.65; }
+
+.portions { flex: 1 1 auto; min-width: 0; }
+.portions__list { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.portion {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 96px;
+  min-height: 58px;
+  padding: 0 14px;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.55), transparent 55%),
+    linear-gradient(180deg, var(--parch-top), var(--parch-bottom));
+  box-shadow: 0 5px 0 var(--parch-lip), 0 9px 14px rgba(10, 6, 22, 0.5);
+  color: var(--c-ink);
+  transition: transform 120ms var(--ease-out), box-shadow 120ms, opacity 200ms;
+  animation: deal-in 420ms var(--ease-spring) both;
+}
+.portion:nth-child(2) { animation-delay: 60ms; }
+.portion:nth-child(3) { animation-delay: 120ms; }
+.portion:nth-child(4) { animation-delay: 180ms; }
+.portion:hover:not(:disabled) { transform: translateY(-4px) rotate(-1deg); }
+.portion:active:not(:disabled) { transform: translateY(4px) scale(0.97); box-shadow: 0 1px 0 var(--parch-lip); }
+.portion .kbd { position: absolute; bottom: 4px; right: 6px; min-width: 16px; height: 16px; font-size: 10px; }
+.portion.is-used {
+  transform: translateY(4px);
+  background: repeating-linear-gradient(-45deg, #d8ccb6 0 8px, #cfc1a8 8px 16px);
+  border-style: dashed;
+  box-shadow: none;
+  color: #6d6280;
+  opacity: 0.75;
+}
+.portion.is-shaking { animation: wiggle 420ms ease; }
+
+.is-spotlit { animation: pulse-glow 1.2s ease-in-out infinite !important; outline: 3px solid #ffd66b; outline-offset: 3px; }
+.is-spotlit::before { z-index: 0; }
+
+.tray__actions { flex: none; display: flex; align-items: center; gap: 12px; }
+.undo { min-height: 52px; }
+.serve { min-height: 60px; padding: 0 26px 0 14px; font-size: var(--fs-l); }
+.serve__flask { width: 38px; height: 38px; object-fit: contain; margin: -6px 0; filter: drop-shadow(0 2px 0 rgba(29, 21, 49, 0.5)); }
+.serve.is-ready:not(:disabled) { animation: breathe-btn 1.8s ease-in-out infinite; }
+.serve--retry { --face-top: var(--plum-top); --face-bottom: var(--plum-bottom); --lip: var(--plum-lip); --label: #fffaf0; text-shadow: var(--text-outline); }
+
+@media (max-width: 900px) {
+  .tray { flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .tray__divider { display: none; }
+  .portions { order: -1; flex-basis: 100%; }
+  .portion { min-width: 78px; min-height: 52px; }
+}
+
+/* ---------------------------------------------------------------- speech bubble */
+.bubble {
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 1.4cqh 2cqh 1.6cqh;
+  border: 0.45cqh solid var(--ink);
+  border-radius: 2.4cqh;
+  background:
+    radial-gradient(140% 90% at 30% 0%, #fffdf6 0%, transparent 60%),
+    linear-gradient(180deg, #fff9ec, #f1e3c6);
+  box-shadow: 0 0.7cqh 0 #b9976a, 0 1.6cqh 3cqh rgba(12, 8, 28, 0.45);
+  color: var(--c-ink);
+  font-size: clamp(14px, 2.5cqh, 22px);
+  font-weight: var(--fw-bold);
+  line-height: 1.3;
+}
+.bubble::after {
+  content: '';
+  position: absolute;
+  right: 14%;
+  bottom: -1.9cqh;
+  width: 3cqh;
+  height: 3cqh;
+  background: #f1e3c6;
+  border-right: 0.45cqh solid var(--ink);
+  border-bottom: 0.45cqh solid var(--ink);
+  transform: rotate(45deg) skew(8deg, 8deg);
+  border-bottom-right-radius: 0.6cqh;
+}
+.bubble__amount {
+  align-self: flex-start;
+  padding: 0.2cqh 1.2cqh;
+  border-radius: 1cqh;
+  background: #e5d9fb;
+  border: 0.3cqh solid #8b74c9;
+  color: #2d1f55;
+  font-size: clamp(18px, 3.6cqh, 32px);
+  font-weight: var(--fw-black);
+}
+.bubble--happy { background: linear-gradient(180deg, #f2fff6, #d6f3df); }
+.bubble--happy::after { background: #d6f3df; }
+.bubble--oops { background: linear-gradient(180deg, #fff3f5, #f8d9df); }
+.bubble--oops::after { background: #f8d9df; }
+
+/* ---------------------------------------------------------------- recipe strip */
+.recipe {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.2cqh;
+  min-height: 6cqh;
+  padding: 0.6cqh 1.6cqh 0.6cqh 0.8cqh;
+  border: 0.4cqh solid var(--ink);
+  border-radius: 1.6cqh;
+  background: linear-gradient(180deg, var(--parch-top), var(--parch-bottom));
+  box-shadow: 0 0.6cqh 0 var(--parch-lip), 0 1.2cqh 2cqh rgba(10, 6, 22, 0.5);
+  color: var(--c-ink);
+  white-space: nowrap;
+  transition: background 240ms;
+}
+.recipe__body { display: inline-flex; align-items: center; gap: 1cqh; font-size: clamp(18px, 3.4cqh, 30px); font-weight: var(--fw-black); }
+.recipe__eq { display: inline-flex; gap: 0.8cqh; align-items: baseline; }
+.recipe__term { display: inline-flex; gap: 0.8cqh; animation: term-in 300ms var(--ease-spring) both; }
+.recipe__sign { color: var(--c-ink-soft); }
+.recipe__sign.is-plus { color: var(--c-add); }
+.recipe__sign.is-minus { color: var(--c-remove); }
+.recipe--right { background: linear-gradient(180deg, #f0fff5, #c9efd7); }
+.recipe--wrong { background: linear-gradient(180deg, #fff2f4, #f6ccd4); }
+
+/* ---------------------------------------------------------------- coins */
+.coins {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6cqh;
+  padding: 0;
+  border: 0;
+  background: none;
+  animation: coins-drop 520ms var(--ease-spring) both;
+}
+.coins__stack { position: relative; display: flex; }
+.coins__coin { width: 7cqh; height: 7cqh; object-fit: contain; filter: drop-shadow(0 0.5cqh 0.6cqh rgba(10, 6, 22, 0.6)); animation: coin-bob 1.6s ease-in-out infinite; }
+.coins__coin--1 { margin-left: -2.4cqh; margin-top: -1.2cqh; animation-delay: -0.4s; }
+.coins__coin--2 { margin-left: -2.4cqh; animation-delay: -0.8s; }
+.coins__coin--css { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff2b8, #e8b43a 60%, #a86f12); border: 0.3cqh solid var(--ink); }
+.coins__label {
+  padding: 0.4cqh 1.4cqh;
+  border-radius: 999px;
+  border: 0.35cqh solid var(--ink);
+  background: linear-gradient(180deg, var(--gold-top), var(--gold-bottom));
+  box-shadow: 0 0.4cqh 0 var(--gold-lip);
+  color: #3a1f03;
+  font: 900 clamp(13px, 2cqh, 18px)/1.2 var(--font-ui);
+}
+.coins:hover .coins__label { transform: translateY(-2px); }
+.coins:focus-visible { box-shadow: var(--focus-ring); border-radius: 2cqh; }
+.coins__pointer {
+  position: absolute;
+  top: -6cqh;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-left: 1.6cqh solid transparent;
+  border-right: 1.6cqh solid transparent;
+  border-top: 2.4cqh solid #ffd66b;
+  translate: -50% 0;
+  filter: drop-shadow(0 0.3cqh 0 var(--ink));
+  animation: point 0.9s ease-in-out infinite;
+}
+.flying-coin {
+  position: fixed;
+  z-index: 50;
+  width: 42px;
+  height: 42px;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 4px rgba(10, 6, 22, 0.6));
+}
+
+/* ---------------------------------------------------------------- title screen */
+.title-screen { position: absolute; inset: 0; overflow: hidden; display: grid; place-items: center; container-type: size; }
+.title-card {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: clamp(20px, 4vw, 40px) clamp(24px, 5vw, 56px);
+  margin-left: clamp(0px, 18vw, 340px);
+  text-align: center;
+  animation: rise-in 700ms var(--ease-out) both;
+}
+.title-card__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-xxl);
+  line-height: 1.02;
+  color: #fff3d6;
+  text-shadow: 0 4px 0 #5a3f8a, 0 7px 0 #2a1d47, 0 12px 26px rgba(10, 6, 22, 0.7);
+  rotate: -2deg;
+}
+.title-card__amp { color: var(--c-brass); }
+.title-card__tag {
+  margin: 4px 0 0;
+  padding: 6px 22px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--plum-top), var(--plum-bottom));
+  box-shadow: 0 4px 0 var(--plum-lip);
+  color: #fffaf0;
+  font-weight: var(--fw-black);
+  font-size: var(--fs-l);
+  text-shadow: var(--text-outline);
+  rotate: -2deg;
+}
+.title-card__subtitle { margin: 6px 0 10px; color: #e8dcff; font-weight: var(--fw-bold); text-shadow: 0 2px 6px rgba(10, 6, 22, 0.8); }
+.title-card__actions { display: flex; flex-direction: column; align-items: stretch; gap: 14px; min-width: 260px; }
+.title-card__actions .btn--primary { animation: breathe-btn 2s ease-in-out infinite; }
+
+.loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--c-lavender); font-weight: var(--fw-black); font-size: var(--fs-l); }
+
+/* ---------------------------------------------------------------- keyframes */
+@keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.45); color: #ffe59a; } 100% { transform: scale(1); } }
+@keyframes deal-in { from { opacity: 0; transform: translateY(18px) rotate(4deg) scale(0.9); } to { opacity: 1; transform: none; } }
+@keyframes stamp { from { opacity: 0; transform: scale(1.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes pop-badge { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes breathe-btn { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+@keyframes term-in { from { opacity: 0; transform: translateY(8px) scale(0.85); } to { opacity: 1; transform: none; } }
+@keyframes coins-drop { from { opacity: 0; transform: translateY(-6cqh) scale(0.7); } to { opacity: 1; transform: none; } }
+@keyframes coin-bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-0.8cqh) rotate(4deg); } }
+@keyframes point { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(1cqh); } }
+.bubble--compact { padding: 1cqh 1.4cqh; }
+.bubble--compact .bubble__text:empty { display: none; }
+
+/* ---------------------------------------------------------------- ghost-hand hint */
+.ghost-hand {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  width: clamp(64px, 7vw, 96px);
+  height: auto;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 5% 95%;
+  filter: drop-shadow(0 0 12px rgba(200, 186, 255, 0.85)) drop-shadow(0 6px 10px rgba(10, 6, 24, 0.5));
+  will-change: transform, opacity;
+}
+.ghost-ripple {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 59;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  border: 4px solid rgba(220, 210, 255, 0.95);
+  box-shadow: 0 0 18px rgba(190, 170, 255, 0.8), inset 0 0 12px rgba(190, 170, 255, 0.6);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ================================================================ painted buttons (Figma AI art)
+ * 9-slice: the rounded ends keep their shape, the middle stretches. Labels are real text in
+ * colours measured for contrast against each painted face (see docs/QA_REPORT.md):
+ * gold/teal/rose/parchment → dark ink (≥ 4.5:1), plum → cream (≥ 5.4:1).
+ * If an image fails to load, the CSS gradient underneath still shows.
+ */
+.btn,
+.mode-switch__btn,
+.serve {
+  --btn-h: 52px;
+  height: var(--btn-h);
+  min-height: var(--btn-h);
+  border-style: solid;
+  border-width: 0 calc(var(--btn-h) * 0.42);
+  border-color: transparent;
+  border-image-slice: 0 76 fill;
+  border-image-width: 0 calc(var(--btn-h) * 0.494);
+  border-image-repeat: stretch;
+  padding: 0 4px;
+  box-shadow: none;
+  filter: drop-shadow(0 4px 5px rgba(12, 8, 30, 0.45));
+}
+.btn::before,
+.mode-switch__btn::before { display: none; }
+.btn--large { --btn-h: 64px; }
+.btn,
+.btn--secondary { border-image-source: var(--img-btn-plum); --label: #fffaf0; color: #fffaf0; text-shadow: 0 2px 0 rgba(29, 21, 49, 0.6); }
+.btn--primary,
+.serve { border-image-source: var(--img-btn-gold); color: #1d1531; text-shadow: 0 1px 0 rgba(255, 246, 214, 0.6); }
+.btn--quiet,
+.btn--quiet-dark { border-image-source: var(--img-btn-parchment); color: #1d1531; text-shadow: none; }
+.serve--retry { border-image-source: var(--img-btn-plum); color: #fffaf0; text-shadow: 0 2px 0 rgba(29, 21, 49, 0.6); }
+
+.btn:hover:not(:disabled),
+.mode-switch__btn:hover:not(:disabled) { transform: translateY(-2px); filter: drop-shadow(0 6px 7px rgba(12, 8, 30, 0.5)) brightness(1.06); }
+.btn:active:not(:disabled),
+.mode-switch__btn:active:not(:disabled) { transform: translateY(3px) scale(0.98); filter: drop-shadow(0 1px 2px rgba(12, 8, 30, 0.5)) brightness(0.94); box-shadow: none; }
+.btn:disabled,
+.mode-switch__btn:disabled { filter: grayscale(0.7) brightness(0.85); opacity: 0.6; }
+.btn:focus-visible,
+.mode-switch__btn:focus-visible,
+.serve:focus-visible { outline: 3px solid #ffd66b; outline-offset: 3px; box-shadow: none; border-radius: 999px; }
+
+/* Add / Remove: parchment when off, painted teal / rose when chosen (plus ✓ badge — never colour alone). */
+.mode-switch__btn { border-image-source: var(--img-btn-parchment); color: #1d1531; text-shadow: none; }
+.mode-switch__btn--add.is-selected { border-image-source: var(--img-btn-teal); color: #1d1531; text-shadow: none; }
+.mode-switch__btn--remove.is-selected { border-image-source: var(--img-btn-rose); color: #1d1531; text-shadow: none; }
+.mode-switch__btn.is-selected { transform: translateY(2px); filter: drop-shadow(0 0 10px rgba(255, 228, 150, 0.7)) drop-shadow(0 2px 3px rgba(12, 8, 30, 0.5)); box-shadow: none; }
+
+/* Round icon buttons and the hint bulb */
+.round-btn {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: var(--img-btn-round-plum) center / contain no-repeat, radial-gradient(circle at 40% 35%, #9c7bd6, #4b3470);
+  box-shadow: none;
+  filter: drop-shadow(0 3px 4px rgba(12, 8, 30, 0.5));
+  color: #fffaf0;
+}
+.round-btn::before { display: none; }
+.round-btn:focus-visible { outline: 3px solid #ffd66b; outline-offset: 2px; box-shadow: none; }
+.round-btn--hint { background: var(--img-btn-teal) center / 160% 100% no-repeat, radial-gradient(circle, #7fe0cf, #2f8f86); border-radius: 50%; color: #1d1531; }
+.chip-btn--skip { border: 0; background: var(--img-btn-parchment) center / 100% 100% no-repeat; height: 44px; padding: 0 18px; border-radius: 999px; color: #1d1531; }
+
+/* Portion cards: painted parchment tiles */
+.portion {
+  border-style: solid;
+  border-color: transparent;
+  border-width: 16px;
+  border-image: var(--img-btn-tile) 60 fill / 16px stretch;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0 6px;
+  min-height: 64px;
+  min-width: 104px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  filter: drop-shadow(0 5px 6px rgba(10, 6, 22, 0.5));
+}
+.portion:hover:not(:disabled) { filter: drop-shadow(0 8px 8px rgba(10, 6, 22, 0.55)) brightness(1.05); }
+.portion:active:not(:disabled) { box-shadow: none; filter: drop-shadow(0 1px 2px rgba(10, 6, 22, 0.5)) brightness(0.95); }
+.portion.is-used { border-image: var(--img-btn-tile) 60 fill / 16px stretch; background: none; filter: grayscale(0.8) brightness(0.75); opacity: 0.7; transform: translateY(4px); }
+.portion:focus-visible { outline: 3px solid #ffd66b; outline-offset: 4px; box-shadow: none; }
+/* The card's equal-parts bar: filled parts = numerator, all parts = denominator. */
+.frac { display: inline-flex; align-items: baseline; }
+.frac__num { color: #1d1531; }
+.frac__bar, .frac__den { color: #574d6e; font-weight: 800; }
+.recipe__term--result .frac__num { color: #23664a; }
+
+/* ================================================================ potion cards (painted)
+ * A collectible card per portion: a vial filled to the amount (one tick per part) and a stacked
+ * fraction. Organic motion: offset idle float, pointer-follow 3D tilt, squash on press, and a
+ * pour-then-flip to the painted card back when used.
+ */
+.portions__list { gap: 16px; }
+.pcard {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  position: relative;
+  width: 86px;
+  min-width: 0;
+  height: 118px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-image: none;
+  border-radius: 12px;
+  background: none;
+  box-shadow: none;
+  filter: none;
+  perspective: 700px;
+  animation: deal-in 520ms var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+.pcard:hover:not(:disabled),
+.pcard:active:not(:disabled) { transform: none; filter: none; box-shadow: none; }
+.pcard__float { display: block; width: 100%; height: 100%; animation: card-float 3.6s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -0.9s); }
+.pcard__inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition: transform 200ms var(--ease-out);
+}
+.pcard__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding-top: 12px;
+  border-radius: 12px;
+  backface-visibility: hidden;
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 6px 7px rgba(10, 6, 22, 0.5));
+  transition: filter 200ms;
+}
+.pcard__front { background-image: var(--img-card-front), linear-gradient(#fff8e8, #eedcb7); }
+/* Minimal card back: plain plum, thin brass border, one small crescent moon. */
+.pcard__back {
+  transform: rotateY(180deg);
+  background: radial-gradient(120% 90% at 50% 20%, #6a4a9e 0%, #3f2a66 60%, #2e1e4d 100%);
+  box-shadow: inset 0 0 0 3px #c9a45a, inset 0 0 0 5px rgba(36, 22, 64, 0.9);
+}
+.pcard__back::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  box-shadow: inset -6px -2px 0 0 #e6c47a;
+  rotate: -20deg;
+  opacity: 0.9;
+}
+.pcard:hover:not(:disabled) .pcard__inner { transform: translateY(-9px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) scale(1.07); }
+.pcard:hover:not(:disabled) .pcard__front { filter: drop-shadow(0 14px 12px rgba(10, 6, 22, 0.55)) drop-shadow(0 0 16px rgba(255, 220, 140, 0.6)); }
+.pcard:active:not(:disabled) .pcard__inner { transform: translateY(3px) scale(0.93, 0.97); transition-duration: 70ms; }
+.pcard:focus-visible { outline: none; box-shadow: none; }
+.pcard:focus-visible .pcard__front { outline: 3px solid #ffd66b; outline-offset: 3px; }
+/* Used: tip toward the jug like pouring, then flip to the card back. */
+.pcard.is-used { transform: none; filter: none; opacity: 1; background: none; border-image: none; }
+.pcard.is-used .pcard__float { animation: none; }
+.pcard.is-used .pcard__inner { animation: pour-flip 900ms var(--ease-out) forwards; }
+.pcard:disabled:not(.is-used) .pcard__front { filter: grayscale(0.5) brightness(0.85) drop-shadow(0 4px 5px rgba(10, 6, 22, 0.45)); }
+.pcard .kbd { display: none; }
+.pcard.is-spotlit { outline: none; animation: none !important; }
+.pcard.is-spotlit .pcard__front { filter: drop-shadow(0 0 14px rgba(255, 214, 107, 0.95)) drop-shadow(0 6px 7px rgba(10, 6, 22, 0.5)); }
+.pcard.is-shaking .pcard__float { animation: wiggle 420ms ease; }
+
+.pcard__vial { width: 30px; height: 54px; overflow: visible; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--liquid) 55%, transparent)); }
+.pcard__liquid { fill: var(--liquid, #7fddb0); }
+.pcard__surface { fill: rgba(255, 255, 255, 0.6); }
+.pcard__glass { fill: rgba(42, 29, 71, 0.12); stroke: #2a1d47; stroke-width: 2.6; }
+.pcard__tick { stroke: #2a1d47; stroke-width: 1.6; stroke-linecap: round; }
+.pcard__cork { fill: #a87947; stroke: #2a1d47; stroke-width: 1.6; }
+.pcard__shine { stroke: rgba(255, 255, 255, 0.75); stroke-width: 2.4; stroke-linecap: round; }
+.pcard__frac { display: flex; flex-direction: column; align-items: center; line-height: 0.95; font-weight: 900; color: #1d1531; font-variant-numeric: tabular-nums; }
+.pcard__num { font-size: 25px; }
+.pcard__bar { width: 26px; height: 3px; margin: 2px 0; border-radius: 2px; background: #1d1531; }
+.pcard__den { font-size: 19px; color: #574d6e; }
+
+@keyframes card-float { 0%, 100% { transform: translateY(0) rotate(-0.8deg); } 50% { transform: translateY(-4px) rotate(0.8deg); } }
+@keyframes pour-flip {
+  0% { transform: none; }
+  30% { transform: translateY(-28px) rotateZ(-24deg) scale(1.05); }
+  55% { transform: translateY(-22px) rotateZ(-24deg) scale(1.05); }
+  100% { transform: translateY(6px) rotateY(180deg) scale(0.96); }
+}
+@media (max-width: 900px) {
+  .pcard { width: 74px; height: 102px; }
+  .pcard__vial { width: 20px; height: 38px; }
+  .pcard__num { font-size: 21px; }
+  .pcard__den { font-size: 16px; }
+}
+
+/* ================================================================ horizontal cards + big buttons
+ * Wide potion cards (vial left, big stacked fraction right) and larger controls that fill the
+ * counter. The painted card frame is 9-sliced so its brass corners stay crisp at any width.
+ */
+.pcard { width: 150px; height: 88px; }
+.pcard__face { flex-direction: row; gap: 14px; padding: 0 16px 0 14px; }
+.pcard__front {
+  background: none;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 14px;
+  border-image: var(--img-card-front) 70 fill / 14px stretch;
+}
+.pcard__vial { width: 28px; height: 52px; flex: none; }
+.pcard__num { font-size: 32px; }
+.pcard__bar { width: 30px; height: 3.5px; }
+.pcard__den { font-size: 24px; }
+.portions__list { gap: 18px; }
+
+.mode-switch__btn { --btn-h: 64px; font-size: 1.25rem; padding: 0 10px; }
+.undo { --btn-h: 64px; font-size: 1.2rem; }
+.serve { --btn-h: 76px; font-size: 1.6rem; padding: 0 10px; }
+.serve__flask { width: 46px; height: 46px; }
+.mode-switch { padding: 6px; gap: 6px; }
+
+@media (max-width: 900px) {
+  .pcard { width: 128px; height: 76px; }
+  .pcard__vial { width: 24px; height: 44px; }
+  .pcard__num { font-size: 26px; }
+  .pcard__den { font-size: 20px; }
+  .mode-switch__btn { --btn-h: 56px; font-size: 1.1rem; }
+  .undo { --btn-h: 56px; }
+  .serve { --btn-h: 64px; font-size: 1.35rem; }
+}
+@media (max-width: 420px) {
+  .pcard { width: 112px; height: 70px; }
+  .portions__list { gap: 10px; }
+}
+
+/* ================================================================ HUD + controls (v2)
+ * The HUD floats over the scene (no banner): hint, coins and menu at the top right.
+ * Disabled painted buttons stay solid (dimmed paint), never washed-out ghosts.
+ * The tray keeps all controls on one row on the counter.
+ */
+.topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  justify-content: flex-end;
+  min-height: 0;
+  padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left));
+  background: none;
+  border: 0;
+  box-shadow: none;
+  pointer-events: none;
+}
+.topbar > * { pointer-events: auto; }
+.topbar .counter-chip { box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.35), 0 4px 8px rgba(12, 8, 30, 0.5); }
+
+.btn:disabled,
+.mode-switch__btn:disabled { filter: saturate(0.45) brightness(0.78) drop-shadow(0 3px 4px rgba(12, 8, 30, 0.4)); opacity: 1; cursor: default; }
+.pcard:disabled:not(.is-used) .pcard__front { filter: saturate(0.6) brightness(0.85) drop-shadow(0 4px 5px rgba(10, 6, 22, 0.45)); }
+.serve { gap: 10px; padding: 0 14px 0 6px; }
+.serve__flask { margin: -10px 0; }
+
+.portions__list { flex-wrap: nowrap; }
+.pcard { width: clamp(112px, 9.4vw, 150px); height: clamp(72px, 6vw, 88px); }
+.pcard__face { gap: clamp(8px, 0.9vw, 14px); }
+.pcard__num { font-size: clamp(26px, 2.2vw, 32px); }
+.pcard__den { font-size: clamp(20px, 1.7vw, 24px); }
+.mode-switch__btn { --btn-h: clamp(52px, 4.4vw, 64px); font-size: clamp(1.05rem, 1.4vw, 1.25rem); }
+.undo { --btn-h: clamp(52px, 4.4vw, 64px); }
+.serve { --btn-h: clamp(60px, 5.2vw, 76px); font-size: clamp(1.3rem, 1.8vw, 1.6rem); }
+@media (max-width: 900px) {
+  .portions__list { flex-wrap: wrap; }
+}
+
+/* ================================================================ painted UI kit (Figma AI)
+ * Speech bubble, equation board, tags and the coin plaque are painted (9-slice border-image),
+ * so the UI shares the scene's hand-painted look instead of flat vector shapes. Text stays real.
+ */
+.bubble {
+  border-style: solid;
+  border-color: transparent;
+  border-width: 2.2cqh 5.2cqh 2.75cqh 2.2cqh;
+  border-image: var(--img-bubble) 80 190 100 80 fill / 2.2cqh 5.2cqh 2.75cqh 2.2cqh stretch;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0.2cqh 0 0.6cqh 0.6cqh;
+  filter: drop-shadow(0 1.2cqh 1.6cqh rgba(12, 8, 28, 0.45));
+}
+.bubble::after { display: none; }
+.bubble--happy,
+.bubble--oops { background: none; }
+.bubble--happy { filter: drop-shadow(0 0 1.1cqh rgba(120, 230, 170, 0.8)) drop-shadow(0 1.2cqh 1.6cqh rgba(12, 8, 28, 0.45)); }
+.bubble--oops { filter: drop-shadow(0 0 1.1cqh rgba(255, 120, 140, 0.8)) drop-shadow(0 1.2cqh 1.6cqh rgba(12, 8, 28, 0.45)); }
+.bubble__amount,
+.coins__label {
+  border-style: solid;
+  border-color: transparent;
+  border-width: 0.8cqh 2.2cqh;
+  border-image: var(--img-tag) 40 62 fill / 0.8cqh 2.2cqh stretch;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #2a1a10;
+  filter: drop-shadow(0 0.4cqh 0.5cqh rgba(10, 6, 22, 0.45));
+}
+.bubble__amount { padding: 0 0.4cqh; }
+
+.recipe {
+  border-style: solid;
+  border-color: transparent;
+  border-width: 1.5cqh 2cqh;
+  border-image: var(--img-board) 60 70 fill / 1.5cqh 2cqh stretch;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0 0.8cqh;
+  filter: drop-shadow(0 1cqh 1.4cqh rgba(10, 6, 22, 0.5));
+}
+.recipe--right,
+.recipe--wrong { background: none; }
+.recipe--right { filter: drop-shadow(0 0 1.2cqh rgba(120, 230, 170, 0.85)) drop-shadow(0 1cqh 1.4cqh rgba(10, 6, 22, 0.5)); }
+.recipe--wrong { filter: drop-shadow(0 0 1.2cqh rgba(255, 110, 130, 0.85)) drop-shadow(0 1cqh 1.4cqh rgba(10, 6, 22, 0.5)); }
+
+.topbar .counter-chip {
+  height: 48px;
+  padding: 0 4px;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 12px 18px;
+  border-image: var(--img-plaque) 50 70 fill / 12px 18px stretch;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff1c9;
+  text-shadow: 0 2px 0 rgba(20, 10, 4, 0.8);
+  filter: drop-shadow(0 4px 6px rgba(12, 8, 30, 0.55));
+}
+/* Used cards rest face-down and fade back, so the cards still in play stand out. */
+.pcard.is-used .pcard__back { opacity: 0.5; filter: saturate(0.6); }
+
+/* ================================================================ painted potion bottle (tinted) */
+.pbottle { position: relative; display: inline-block; isolation: isolate; aspect-ratio: 420 / 775; }
+.pbottle__art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.pbottle__tint,
+.pbottle__glow { position: absolute; inset: 0; mask-size: contain; mask-repeat: no-repeat; mask-position: center; -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; pointer-events: none; }
+.pbottle__tint { background: var(--potion); mix-blend-mode: color; }
+/* A soft inner glow in the potion colour (spooky, alive). */
+.pbottle__glow { background: radial-gradient(60% 50% at 45% 65%, color-mix(in srgb, var(--potion) 70%, white), transparent 70%); mix-blend-mode: soft-light; opacity: 0.8; }
+.pbottle__fallback { position: absolute; inset: 20% 15% 0; border-radius: 50% 50% 46% 46%; background: radial-gradient(circle at 40% 40%, color-mix(in srgb, var(--potion) 50%, white), var(--potion)); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.5); }
+/* One layer only: inside the painted bubble the amount is big bold text, not a second tag. */
+.bubble__amount {
+  border: 0;
+  border-image: none;
+  background: none;
+  box-shadow: none;
+  filter: none;
+  padding: 0;
+  color: #4b2a86;
+  font-size: clamp(22px, 4.2cqh, 38px);
+  font-weight: var(--fw-black);
+  line-height: 1.05;
+}
+/* Cards and Serve carry the same painted, tinted potion bottle as the pour. */
+.pcard__bottle { height: 78%; flex: none; filter: drop-shadow(0 2px 2px rgba(29, 21, 49, 0.35)); }
+.serve__flask.pbottle { width: auto; height: 120%; margin: -10% 0; }
+.serve__flask.pbottle { height: 64%; margin: 0 2px 0 0; align-self: center; }
+
+/* ================================================================ comic + gamified UI
+ * Chunky rounded game lettering on every control and number; toy-like motion: buttons squash and
+ * spring back when pressed, wiggle on hover, the ready Serve button bounces, chosen modes pop,
+ * cards jiggle, HUD buttons bob. (Only transform/opacity animate.)
+ */
+.btn,
+.mode-switch__btn,
+.serve,
+.counter-chip,
+.recipe__body,
+.pcard__frac,
+.vessel__mark,
+.bubble__amount,
+.coins__label { font-family: var(--font-game); font-weight: 400; letter-spacing: 0.02em; }
+.btn,
+.mode-switch__btn,
+.serve { font-size: clamp(1.15rem, 1.6vw, 1.45rem); }
+.serve { font-size: clamp(1.4rem, 2vw, 1.8rem); }
+/* Light text on dark paint gets a chunky ink outline (comic lettering). */
+.serve--retry,
+.btn--secondary,
+.counter-chip { text-shadow: 0 2px 0 #2a1840, 2px 0 0 #2a1840, -2px 0 0 #2a1840, 0 -2px 0 #2a1840, 0 4px 0 rgba(20, 10, 40, 0.45); }
+
+@keyframes toon-squish {
+  0% { transform: scale(1, 1); }
+  30% { transform: scale(1.1, 0.86); }
+  55% { transform: scale(0.94, 1.08); }
+  80% { transform: scale(1.03, 0.98); }
+  100% { transform: scale(1, 1); }
+}
+@keyframes toon-wiggle { 0%, 100% { rotate: 0deg; } 25% { rotate: -2.5deg; } 75% { rotate: 2.5deg; } }
+@keyframes toon-ready { 0%, 100% { transform: translateY(0) scale(1); } 45% { transform: translateY(-5px) scale(1.04, 0.97); } 60% { transform: translateY(0) scale(0.98, 1.03); } }
+@keyframes toon-pop { 0% { transform: scale(0.85); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes toon-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
+
+.btn:active:not(:disabled),
+.mode-switch__btn:active:not(:disabled),
+.round-btn:active:not(:disabled) { animation: toon-squish 280ms ease-out; }
+.btn:hover:not(:disabled),
+.mode-switch__btn:hover:not(:disabled) { animation: toon-wiggle 420ms ease-in-out; }
+.serve.is-ready:not(:disabled) { animation: toon-ready 1.5s ease-in-out infinite; }
+.serve.is-ready:not(:disabled):active { animation: toon-squish 280ms ease-out; }
+.mode-switch__btn.is-selected { animation: toon-pop 320ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+.pcard:active:not(:disabled) .pcard__inner { animation: toon-squish 260ms ease-out; }
+.topbar .round-btn,
+.topbar .counter-chip { animation: toon-bob 3.2s ease-in-out infinite; }
+.topbar .counter-chip { animation-delay: -1.1s; }
+.topbar .round-btn:last-child { animation-delay: -2s; }
+.counter-chip__value.is-bumped { animation: toon-pop 420ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .serve.is-ready:not(:disabled), .topbar .round-btn, .topbar .counter-chip { animation: none; }
+}
+:root.reduced-motion .serve.is-ready:not(:disabled),
+:root.reduced-motion .topbar .round-btn,
+:root.reduced-motion .topbar .counter-chip { animation: none; }
+
+/* Word-by-word comic text (WordReveal): each word pops up with a little squash. */
+.word { display: inline-block; opacity: 0; transform-origin: 50% 100%; animation: word-pop 260ms cubic-bezier(0.3, 1.5, 0.5, 1) var(--d, 0s) both; }
+@keyframes word-pop { 0% { opacity: 0; transform: translateY(0.45em) scale(0.6, 1.3); } 60% { opacity: 1; transform: translateY(-0.08em) scale(1.08, 0.94); } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .word { animation: none; opacity: 1; } }
+:root.reduced-motion .word { animation: none; opacity: 1; }
+
+/* ================================================================ comic toy buttons (Figma AI)
+ * Chunky glossy pills (424×159, cap ≈ 80 px) 9-sliced so the rounded ends keep their shape.
+ * Teal is brightened toward mint so dark labels keep ≥ 4.5:1 (tests/unit/contrast.test.ts).
+ */
+.btn,
+.mode-switch__btn,
+.serve {
+  border-image-slice: 0 80 fill;
+  border-image-width: 0 calc(var(--btn-h) * 0.503);
+  border-width: 0 calc(var(--btn-h) * 0.4);
+}
+.mode-switch__btn--add.is-selected { filter: drop-shadow(0 0 10px rgba(160, 255, 200, 0.6)) drop-shadow(0 2px 3px rgba(12, 8, 30, 0.5)); }
+.round-btn { background: var(--img-btn-round-plum) center / contain no-repeat; }
+.round-btn--hint { background: var(--img-btn-round-teal) center / contain no-repeat; filter: drop-shadow(0 3px 4px rgba(12, 8, 30, 0.5)); color: #fffaf0; }
+/* The bubbly card frame (560×364; rim ≈ 40 px, star stud above the top edge). */
+.pcard__front { border-width: 12px; border-image: var(--img-card-front) 44 fill / 12px stretch; }
+
+/* ================================================================ seamless painted pills
+ * 9-slice border-image left faint light seams where the caps meet the stretched middle (slice
+ * edges land on fractional pixels). Instead: the middle band is the button's own background
+ * (painted pill scaled so its 80 px caps fall outside the content box and are clipped away), and
+ * the two caps are pseudo-elements that overlap the middle by 2 px — no seams at any size.
+ * Pill art: 424×159, caps 80 px (0.503 × height), middle 264 px.
+ */
+.btn,
+.mode-switch__btn,
+.serve {
+  --pill: var(--img-btn-plum);
+  --cap: calc(var(--btn-h) * 0.503);
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  border-image: none;
+  padding: 0 var(--cap);
+  background: var(--pill) center / calc(100% * 424 / 264) 100% no-repeat;
+  background-origin: content-box;
+  background-clip: content-box;
+}
+.btn::before,
+.btn::after,
+.mode-switch__btn::before,
+.mode-switch__btn::after {
+  content: '';
+  display: block;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--cap) + 2px);
+  height: auto;
+  z-index: -1;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  opacity: 1;
+  background: var(--pill) left center / auto 100% no-repeat;
+  pointer-events: none;
+}
+.btn::before,
+.mode-switch__btn::before { left: 0; }
+.btn::after,
+.mode-switch__btn::after { right: 0; left: auto; background-position: right center; }
+.btn--primary,
+.serve { --pill: var(--img-btn-gold); }
+.btn--quiet,
+.btn--quiet-dark,
+.mode-switch__btn { --pill: var(--img-btn-parchment); }
+.serve--retry { --pill: var(--img-btn-plum); }
+.mode-switch__btn--add.is-selected { --pill: var(--img-btn-teal); }
+.mode-switch__btn--remove.is-selected { --pill: var(--img-btn-rose); }
+/* Painted pills carry their own gloss and lip: no CSS face, lip shadow or gloss band. */
+.btn,
+.mode-switch__btn,
+.serve { box-shadow: none; }
+.mode-switch__btn.is-selected { --face-top: transparent; --face-bottom: transparent; }
+/* Used card: a soft plum back with a dark ink edge (no thin light ring). */
+.pcard__back { border-radius: 14px; box-shadow: inset 0 0 0 2px rgba(36, 22, 58, 0.9); background: radial-gradient(120% 90% at 50% 20%, #5b3f8a 0%, #3a2760 70%); }
+.pcard.is-used .pcard__back { opacity: 0.55; }
+
+/* The Collect button: the painted gold toy pill (its own 2.67 : 1 shape, so no stretching). */
+.coins__label {
+  display: grid;
+  place-items: center;
+  height: 6.6cqh;
+  aspect-ratio: 424 / 159;
+  padding: 0 1.2cqh;
+  border: 0;
+  border-radius: 0;
+  background: var(--img-btn-gold) center / 100% 100% no-repeat;
+  box-shadow: none;
+  color: #1d1531;
+  font: 400 clamp(15px, 2.5cqh, 24px)/1 var(--font-game);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  filter: drop-shadow(0 0.5cqh 0.6cqh rgba(12, 8, 30, 0.5));
+  animation: toon-ready 1.5s ease-in-out infinite;
+}
+.coins:hover .coins__label { transform: none; }
+.coins:active .coins__label { animation: toon-squish 260ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .coins__label { animation: none; } }
+:root.reduced-motion .coins__label { animation: none; }
+/* The counter coins appear as the tossed coins land (after the paying toss). */
+.work__coins .coins { animation-delay: 0.85s; }
+.work__coins .coins__coin { animation: coin-land 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both, coin-bob 1.6s ease-in-out 1.4s infinite; }
+.work__coins .coins__coin--0 { animation-delay: 0.85s, 1.4s; }
+.work__coins .coins__coin--1 { animation-delay: 1.07s, 1.8s; }
+.work__coins .coins__coin--2 { animation-delay: 1.29s, 2.2s; }
+@keyframes coin-land { 0% { opacity: 0; transform: translate(-4cqh, -5cqh) scale(0.7) rotate(-90deg); } 70% { opacity: 1; transform: translate(0, 0.6cqh) scale(1.05, 0.92); } 100% { opacity: 1; transform: none; } }
+
+/* Paying: the coins fly out of the customer's hands (up-left of the counter spot) in an arc,
+   spinning, and land with a squash. */
+@keyframes coin-land {
+  0% { opacity: 0; transform: translate(-15cqh, -9cqh) scale(0.55) rotate(-200deg); }
+  12% { opacity: 1; }
+  45% { transform: translate(-8cqh, -17cqh) scale(0.85) rotate(-90deg); }
+  80% { opacity: 1; transform: translate(0, 0.6cqh) scale(1.06, 0.9) rotate(0deg); }
+  100% { opacity: 1; transform: none; }
+}
+.work__coins .coins__coin { animation: coin-land 0.65s cubic-bezier(0.35, 0.1, 0.4, 1) both, coin-bob 1.6s ease-in-out 1.6s infinite; }
+.work__coins .coins__coin--0 { animation-delay: 0.45s, 1.6s; }
+.work__coins .coins__coin--1 { animation-delay: 0.7s, 2s; }
+.work__coins .coins__coin--2 { animation-delay: 0.95s, 2.4s; }
+.work__coins .coins { animation: none; }
+.work__coins .coins__label { animation: coins-drop 420ms cubic-bezier(0.3, 1.5, 0.5, 1) 1.5s both, toon-ready 1.5s ease-in-out 2s infinite; }
+@keyframes coin-land {
+  0% { opacity: 0; transform: translate(-11cqh, -1.5cqh) scale(0.55) rotate(-200deg); }
+  15% { opacity: 1; }
+  45% { transform: translate(-6cqh, -9cqh) scale(0.85) rotate(-90deg); }
+  80% { opacity: 1; transform: translate(0, 0.6cqh) scale(1.06, 0.9) rotate(0deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* ================================================================ magic FX layer (MagicFx.tsx) */
+.magicfx { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; }
+.magicfx__p { position: absolute; display: block; will-change: transform, opacity; }
+.magicfx__p--star svg { display: block; width: 100%; height: 100%; fill: var(--c); filter: drop-shadow(0 0 4px var(--c)); }
+.magicfx__p--dot { border-radius: 50%; background: radial-gradient(circle, #fff 0%, var(--c) 45%, transparent 72%); }
+.magicfx__p--smoke { border-radius: 50%; background: radial-gradient(circle, var(--c) 0%, color-mix(in srgb, var(--c) 40%, transparent) 55%, transparent 72%); }
+.magicfx__p--trail { opacity: 0.8; }
+.magicfx__ring { border-radius: 50%; background: none !important; border: 3px solid var(--c); box-shadow: 0 0 18px var(--c); }
+/* Text always sits inside the painted bubble body (clear of the rim and tail). */
+.bubble { padding: 0.4cqh 0.4cqh 1.6cqh 0.8cqh; }
+.bubble--compact { padding: 0.2cqh 0.4cqh 1.1cqh 0.6cqh; }
+/* Paying toss: a short low hop from the customer's hands onto the counter (never across the face). */
+@keyframes coin-land {
+  0% { opacity: 0; transform: translate(-5cqh, -3cqh) scale(0.6) rotate(-160deg); }
+  20% { opacity: 1; }
+  50% { transform: translate(-2.5cqh, -5.5cqh) scale(0.9) rotate(-70deg); }
+  82% { opacity: 1; transform: translate(0, 0.5cqh) scale(1.06, 0.9) rotate(0deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* Bigger controls on the counter front (uses the empty wood; still one row). */
+.pcard { width: clamp(112px, 11.6vw, 196px); height: clamp(72px, 7.1vw, 116px); }
+.pcard__num { font-size: clamp(26px, 2.6vw, 40px); }
+.pcard__den { font-size: clamp(20px, 2vw, 30px); }
+.pcard__bar { width: clamp(26px, 2.6vw, 38px); }
+.portions__list { gap: clamp(10px, 1.4vw, 22px); }
+.mode-switch__btn { --btn-h: clamp(52px, 5.1vw, 74px); font-size: clamp(1.05rem, 1.6vw, 1.45rem); }
+.undo { --btn-h: clamp(52px, 5.1vw, 74px); font-size: clamp(1.05rem, 1.5vw, 1.35rem); }
+.serve { --btn-h: clamp(60px, 6vw, 88px); font-size: clamp(1.3rem, 2.2vw, 2rem); }

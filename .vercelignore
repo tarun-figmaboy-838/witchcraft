@@ -1,0 +1,10 @@
+# Only the app sources are needed to build on Vercel; editable art/audio sources, tests and local
+# outputs are not uploaded.
+node_modules
+dist
+design
+tests
+test-results
+playwright-report
+*.command
+.DS_Store
