@@ -38,7 +38,8 @@ export const FEEDBACK_MIN_READ_MS = 900;
  */
 export function arrivalDelayMs(orderIndex: number, reducedMotion: boolean): number {
   if (reducedMotion) return 150;
-  return orderIndex === 0 ? 700 : 2300;
+  // Later customers: the previous one walks out (CUSTOMER_SWAP_MS), then the 2.6 s walk-in.
+  return orderIndex === 0 ? 700 : 3700;
 }
 
 /** Customer walk-out before the next customer walks in (presentation only). */

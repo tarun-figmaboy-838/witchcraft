@@ -33,6 +33,8 @@ interface Props {
   readonly customerMotion: Motion;
   readonly customerLabel: string;
   readonly customerArriving: boolean;
+  /** The previous customer walking back out through the door (for a moment after an order). */
+  readonly leavingCustomer?: { readonly key: string; readonly id: CustomerId } | null;
   readonly willaExpression: Expression;
   /** Willa behind the counter's centre (intro) or at her usual spot beside it. */
   readonly willaSpot?: 'center' | 'side';
@@ -77,7 +79,7 @@ export function CafeWorld(props: Props) {
 
   return (
     <div className="world-frame" aria-hidden={false}>
-      <div ref={worldRef} className="world" style={customerPlacement(art, props.customer)}>
+      <div ref={worldRef} className={`world${props.leavingCustomer ? ' has-leaver' : ''}`} style={customerPlacement(art, props.customer)}>
         {/* ---- Outside, seen through the door and windows -------------------------------- */}
         <div className="world__outside plane plane--outside" aria-hidden="true">
           <div className="sky" />
@@ -145,6 +147,17 @@ export function CafeWorld(props: Props) {
             className={`willa${props.willaSpot === 'center' ? ' is-center' : ''}`}
             label="Willa Wisteria, the café witch"
           />
+          {props.leavingCustomer && (
+            <CharacterSprite
+              key={props.leavingCustomer.key}
+              id={props.leavingCustomer.id}
+              metre={METRE}
+              motion="walk"
+              className="customer is-leaving"
+              style={customerPlacement(art, props.leavingCustomer.id)}
+              label=""
+            />
+          )}
           {props.customer && (
             <CharacterSprite
               key={props.customerKey}

@@ -240,7 +240,10 @@ export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metr
       const since = (now - motionStart) / 1000;
       const fadeIn = Math.min(1, (now - poseChangedAt) / 260);
       const { span } = bodySpan(data);
-      const o = poseOffsets({ motion: motionName, t: t + phase, since, style: rigStyle, talking: shown, reduced, popIn: fadeIn, span });
+      const raw = poseOffsets({ motion: motionName, t: t + phase, since, style: rigStyle, talking: shown, reduced, popIn: fadeIn, span });
+      // Willa is painted waist-up: her hops stay small so the painting's cut edge never rises
+      // above the counter.
+      const o = id === 'willa' ? { ...raw, lift: Math.max(raw.lift, -0.035 * span) } : raw;
       // The canvas has headroom around the painting (CANVAS_PAD) so nothing is ever clipped.
       const kk = width / (data.width * (1 + 2 * CANVAS_PAD.x));
       drawWarped(ctx, src, data, o, {

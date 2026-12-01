@@ -1190,3 +1190,27 @@
 
 /* The pour bottle's cork is drawn in the same frame as the glass; it pops off from the mouth. */
 .pourfx__cork { position: absolute; left: 0; top: 0; width: 100%; height: auto; transform-origin: 50% 18%; }
+
+/* ================================================================ customers come in through the door
+ * The door swings open first; the customer appears small and dim inside the dark doorway (still
+ * outside), then steps through — growing to full size and brightness as they walk to the counter.
+ * (The end of the walk is the customer's normal place, whatever the layout.)
+ */
+.customer.is-arriving { transform-origin: 50% 100%; animation: door-walk-in 2600ms cubic-bezier(0.33, 0, 0.3, 1) both; }
+@keyframes door-walk-in {
+  0% { left: 18.6%; bottom: 17%; transform: scale(0.58); filter: brightness(0.3) saturate(0.6); opacity: 0; }
+  24% { left: 18.6%; bottom: 17%; transform: scale(0.58); filter: brightness(0.35) saturate(0.6); opacity: 0; }
+  34% { left: 18.8%; bottom: 16.5%; transform: scale(0.6); filter: brightness(0.45) saturate(0.7); opacity: 1; }
+  100% { transform: scale(1); filter: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .customer.is-arriving { animation: pop-in 300ms ease both; } }
+
+/* The previous customer walks back out through the open door (the entrance in reverse), then the
+   next customer comes in. */
+.customer.is-leaving { transform-origin: 50% 100%; pointer-events: none; animation: door-walk-out 1000ms cubic-bezier(0.45, 0, 0.7, 1) both; }
+@keyframes door-walk-out {
+  0% { transform: none; filter: none; opacity: 1; }
+  75% { left: 18.8%; bottom: 16.5%; transform: scale(0.6); filter: brightness(0.45) saturate(0.7); opacity: 1; }
+  100% { left: 18.6%; bottom: 17%; transform: scale(0.56); filter: brightness(0.3) saturate(0.6); opacity: 0; }
+}
+.world.has-leaver .customer.is-arriving { animation-delay: 1000ms; }

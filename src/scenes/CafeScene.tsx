@@ -8,7 +8,8 @@ import { useGameAudio } from '../audio/useGameAudio';
 import { lineSeconds } from '../audio/vo';
 import { CUSTOMERS } from '../content/characters';
 import { FEEDBACK, ORDER_REQUESTS, REWARD } from '../content/dialogue';
-import { arrivalDelayMs } from '../content/timings';
+import { CUSTOMER_SWAP_MS, arrivalDelayMs } from '../content/timings';
+import type { CustomerId } from '../game/types';
 import { whenSpriteReady } from '../game/spriteReady';
 import { preloadCharacter, useArt } from '../content/art';
 import { ORDER_COUNT, ORDERS } from '../content/orders';
@@ -127,6 +128,18 @@ export function CafeScene() {
   // The comic request is shown while the customer arrives and for a few seconds after; then the
   // bubble shrinks to just the amount so the jug and controls keep the player's focus.
   // Character first, then words: a new customer walks up and only then does their bubble appear.
+  // The previous customer walks back out through the door before the next one comes in.
+  const prevOrder = useRef<{ id: string; customerId: CustomerId } | null>(null);
+  const [leaver, setLeaver] = useState<{ key: string; id: CustomerId } | null>(null);
+  useEffect(() => {
+    const prev = prevOrder.current;
+    prevOrder.current = { id: order.id, customerId: order.customerId };
+    if (!prev || prev.id === order.id || state.settings.reducedMotion) return undefined;
+    setLeaver({ key: `${prev.id}-leaving`, id: prev.customerId });
+    const id = window.setTimeout(() => setLeaver(null), CUSTOMER_SWAP_MS);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [order.id]);
   const [arrivedOrder, setArrivedOrder] = useState<string | null>(null);
   useEffect(() => {
     // The walk-up starts once the customer is actually drawn (their art may still be loading).
@@ -248,6 +261,7 @@ export function CafeScene() {
           // The first customer is already at the counter (from the intro/tutorial): no second walk-in.
           customerMotion={paying && state.phase === 'reward' ? 'pay' : mood === 'arriving' && state.orderIndex === 0 ? 'idle' : MOTION[mood]}
           customerArriving={mood === 'arriving' && state.orderIndex > 0}
+          leavingCustomer={leaver}
           customerLabel={`${customer.description}${mood === 'mishap' ? `. ${customer.mishapCaption}` : mood === 'success' ? `. ${customer.successCaption}` : ''}`}
           willaExpression={mood === 'mishap' ? 'oops' : mood === 'success' ? 'happy' : 'idle'}
           // She turns to the customer while they order, drink and react; to the player while the
