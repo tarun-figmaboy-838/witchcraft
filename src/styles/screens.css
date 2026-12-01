@@ -517,3 +517,9 @@
   mask-image: linear-gradient(to bottom, transparent 0, #000 30%, #000 62%, transparent 100%), linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%);
   mask-composite: intersect;
 }
+
+/* Smooth scene changes: the 3D forest fades in once it is ready (no pop over its loader), and
+   the tutorial fades in after Skip (no hard cut). */
+.intro__canvas { opacity: 0; transition: opacity 900ms ease; }
+.intro:has(.letterbox.is-on) .intro__canvas { opacity: 1; }
+[data-testid='tutorial'] { animation: fade-in 450ms ease both; }
