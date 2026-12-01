@@ -139,7 +139,8 @@ export default function TutorialScene() {
         <Tray
           mode={p.mode}
           cards={p.cards}
-          enabled={!p.served}
+          // Like the café: no taps while a bottle is pouring (no Undo mid-pour).
+          enabled={!p.served && !pouring && !justPoured}
           canUndo={p.history.length > 0}
           canServe={p.history.length > 0}
           liquidColor={p.order.liquidColor}

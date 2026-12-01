@@ -344,6 +344,11 @@ export function PourFx({ trigger, color }: { readonly trigger: PourTrigger | nul
       cancelAnimationFrame(raf);
       timers.forEach((id) => window.clearTimeout(id));
       anims.forEach((a) => a.cancel());
+      // Cut short (a new pour, or leaving the screen): leave nothing behind on screen.
+      body.setAttribute('d', '');
+      glow.setAttribute('d', '');
+      lines.forEach((ln) => ln.setAttribute('d', ''));
+      splash.style.opacity = '0';
     };
   }, [trigger]);
 
