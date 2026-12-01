@@ -353,11 +353,6 @@
       "width": 261,
       "height": 326
     },
-    "fx/pumpkin": {
-      "src": "assets/art/fx/pumpkin.webp",
-      "width": 266,
-      "height": 278
-    },
     "ui/buttons/gold": {
       "src": "assets/art/ui/buttons/gold.webp",
       "width": 424,
@@ -403,11 +398,6 @@
       "width": 1536,
       "height": 456
     },
-    "ui/title-logo": {
-      "src": "assets/art/ui/title-logo.webp",
-      "width": 1277,
-      "height": 827
-    },
     "props/scoop": {
       "src": "assets/art/props/scoop.webp",
       "width": 328,
@@ -417,11 +407,6 @@
       "src": "assets/art/props/scoop-popped.webp",
       "width": 325,
       "height": 474
-    },
-    "props/bell": {
-      "src": "assets/art/props/bell.webp",
-      "width": 279,
-      "height": 381
     },
     "props/sign": {
       "src": "assets/art/props/sign.webp",
@@ -663,11 +648,6 @@
       "width": 1536,
       "height": 864
     },
-    "ui/title-signpost": {
-      "src": "assets/art/ui/title-signpost.webp",
-      "width": 886,
-      "height": 1282
-    },
     "ui/potion-bottle": {
       "src": "assets/art/ui/potion-bottle.webp",
       "width": 420,
@@ -675,11 +655,6 @@
     },
     "ui/potion-bottle-liquid": {
       "src": "assets/art/ui/potion-bottle-liquid.webp",
-      "width": 420,
-      "height": 586
-    },
-    "ui/potion-bottle-open": {
-      "src": "assets/art/ui/potion-bottle-open.webp",
       "width": 420,
       "height": 586
     },

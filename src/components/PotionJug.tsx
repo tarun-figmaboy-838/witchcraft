@@ -175,9 +175,6 @@ function Vessel({ index, denominator, units, cells, color, layers, tone, amountL
           <span className="vessel__glitter vessel__glitter--fine" />
           <span className="vessel__swirl" />
           <span className="vessel__surface" />
-          {[1, 2, 3, 4, 5].map((b) => (
-            <span key={b} className={`vessel__fizz vessel__fizz--${b}`} />
-          ))}
         </div>
         {/* One cell per equal part (bottom → top). */}
         <div className="vessel__cells">

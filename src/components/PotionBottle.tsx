@@ -8,10 +8,9 @@
 import type { CSSProperties } from 'react';
 import { layerUrl, useArt } from '../content/art';
 
-export function PotionBottle({ color, className, style, open = false }: { readonly color: string; readonly className?: string; readonly style?: CSSProperties; readonly open?: boolean }) {
+export function PotionBottle({ color, className, style }: { readonly color: string; readonly className?: string; readonly style?: CSSProperties }) {
   const art = useArt();
-  // `open`: the uncorked bottle (pouring); the cork is a separate piece the pour pops off.
-  const bottle = layerUrl(art, open ? 'ui/potion-bottle-open' : 'ui/potion-bottle') ?? layerUrl(art, 'ui/potion-bottle');
+  const bottle = layerUrl(art, 'ui/potion-bottle');
   const liquid = layerUrl(art, 'ui/potion-bottle-liquid');
   return (
     <span className={`pbottle${className ? ` ${className}` : ''}`} style={{ ...style, ['--potion' as string]: color }} aria-hidden="true">

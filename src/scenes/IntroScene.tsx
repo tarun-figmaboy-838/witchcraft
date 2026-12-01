@@ -164,23 +164,26 @@ export default function IntroScene() {
   return (
     <div className={`intro${inPartB ? ' intro--inside' : ''}${settled ? ' intro--settled' : ''}`} data-testid="intro">
       {/* Part A: 3D forest */}
+      {/* Its own loading boundary: while the 3D world loads, the intro (Skip, loader) stays up. */}
       {!inPartB && art && !threeFailed && (
-        <SceneBoundary onError={onThreeError}>
-          <Canvas
-            className="intro__canvas"
-            dpr={[1, quality === 'low' ? 1 : 2]}
-            camera={{ fov: 50, near: 0.1, far: 700, position: [0, 78, 40] }}
-            gl={{ antialias: true, powerPreference: 'high-performance' }}
-            onCreated={({ gl }) => {
-              gl.toneMapping = THREE.ACESFilmicToneMapping;
-              gl.toneMappingExposure = 1.15;
-            }}
-          >
-            <Suspense fallback={null}>
-              <IntroWorld clock={clock} art={art} effects={effects} reducedMotion={reducedMotion} onReady={() => setReady(true)} />
-            </Suspense>
-          </Canvas>
-        </SceneBoundary>
+        <Suspense fallback={null}>
+          <SceneBoundary onError={onThreeError}>
+            <Canvas
+              className="intro__canvas"
+              dpr={[1, quality === 'low' ? 1 : 2]}
+              camera={{ fov: 50, near: 0.1, far: 700, position: [0, 78, 40] }}
+              gl={{ antialias: true, powerPreference: 'high-performance' }}
+              onCreated={({ gl }) => {
+                gl.toneMapping = THREE.ACESFilmicToneMapping;
+                gl.toneMappingExposure = 1.15;
+              }}
+            >
+              <Suspense fallback={null}>
+                <IntroWorld clock={clock} art={art} effects={effects} reducedMotion={reducedMotion} onReady={() => setReady(true)} />
+              </Suspense>
+            </Canvas>
+          </SceneBoundary>
+        </Suspense>
       )}
       {!inPartB && !ready && !threeFailed && (
         <div className="intro__loading" role="status">
@@ -198,7 +201,11 @@ export default function IntroScene() {
       {inPartB && (
         <div className="intro__inside">
           <div className="intro__flash" aria-hidden="true" />
-          {touring && art && <TourView art={art} clock={clock} leaving={b > HOUSE_TOUR - TOUR_TURN} />}
+          {touring && art && (
+            <Suspense fallback={null}>
+              <TourView art={art} clock={clock} leaving={b > HOUSE_TOUR - TOUR_TURN} />
+            </Suspense>
+          )}
           <main className={`stage intro__stage${b < HOUSE_TOUR + 0.6 ? ' is-arriving' : ''}`}>
             <CafeWorld
               customer={settled ? firstOrder.customerId : null}

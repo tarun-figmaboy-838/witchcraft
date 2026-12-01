@@ -282,7 +282,6 @@
 .bubble.bubble--willa-intro { left: 50%; bottom: 81%; }
 /* Tutorial: Willa's bubble is taller (text + Next), so it hangs from the top and ends at her hat. */
 .bubble.bubble--willa { top: 2.5%; bottom: auto; left: 86%; max-width: 27%; }
-.bubble--willa .bubble__next { min-height: 40px; margin-top: 4px; }
 .bubble.bubble--willa { top: 9%; width: 26%; max-width: 26%; }
 .bubble.bubble--willa-intro { width: max-content; max-width: 32%; }
 /* 360° house tour (TourView): a full-screen WebGL canvas. */

@@ -125,7 +125,6 @@
   font-size: var(--fs-s);
   text-shadow: var(--text-outline);
 }
-.chip-btn--hint { background: linear-gradient(180deg, var(--teal-top), var(--teal-bottom)); box-shadow: 0 4px 0 var(--teal-lip), 0 6px 12px rgba(16, 10, 36, 0.45); }
 .chip-btn:disabled { opacity: 0.5; filter: grayscale(0.5); }
 
 .kbd {
@@ -178,12 +177,6 @@
   background: var(--c-lavender);
   box-shadow: 0 0 0 3px rgba(169, 151, 216, 0.25);
 }
-.instruction--warn::before { background: #f2b54a; box-shadow: 0 0 0 3px rgba(242, 181, 74, 0.3); }
-.instruction--hint { color: #d9ccff; }
-.instruction--hint::before { display: none; }
-.instruction--good::before { background: #6be0a5; box-shadow: 0 0 0 3px rgba(107, 224, 165, 0.3); }
-.instruction--bad { color: #ffd9de; }
-.instruction--bad::before { background: #ff7d8e; box-shadow: 0 0 0 3px rgba(255, 125, 142, 0.3); }
 .topbar__right { flex: none; display: flex; align-items: center; gap: 8px; }
 .counter-chip {
   display: inline-flex;
@@ -209,7 +202,6 @@
   .topbar__right { margin-left: auto; }
 }
 @media (max-width: 560px) {
-   .chip-btn--hint span { display: none; }
   .round-btn { width: 40px; height: 40px; }
 }
 
@@ -670,14 +662,6 @@
 .pcard.is-spotlit { outline: none; animation: none !important; }
 .pcard.is-spotlit .pcard__front { filter: drop-shadow(0 0 14px rgba(255, 214, 107, 0.95)) drop-shadow(0 6px 7px rgba(10, 6, 22, 0.5)); }
 .pcard.is-shaking .pcard__float { animation: wiggle 420ms ease; }
-
-.pcard__vial { width: 30px; height: 54px; overflow: visible; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--liquid) 55%, transparent)); }
-.pcard__liquid { fill: var(--liquid, #7fddb0); }
-.pcard__surface { fill: rgba(255, 255, 255, 0.6); }
-.pcard__glass { fill: rgba(42, 29, 71, 0.12); stroke: #2a1d47; stroke-width: 2.6; }
-.pcard__tick { stroke: #2a1d47; stroke-width: 1.6; stroke-linecap: round; }
-.pcard__cork { fill: #a87947; stroke: #2a1d47; stroke-width: 1.6; }
-.pcard__shine { stroke: rgba(255, 255, 255, 0.75); stroke-width: 2.4; stroke-linecap: round; }
 .pcard__frac { display: flex; flex-direction: column; align-items: center; line-height: 0.95; font-weight: 900; color: #1d1531; font-variant-numeric: tabular-nums; }
 .pcard__num { font-size: 25px; }
 .pcard__bar { width: 26px; height: 3px; margin: 2px 0; border-radius: 2px; background: #1d1531; }
@@ -692,7 +676,6 @@
 }
 @media (max-width: 900px) {
   .pcard { width: 74px; height: 102px; }
-  .pcard__vial { width: 20px; height: 38px; }
   .pcard__num { font-size: 21px; }
   .pcard__den { font-size: 16px; }
 }
@@ -710,7 +693,6 @@
   border-width: 14px;
   border-image: var(--img-card-front) 70 fill / 14px stretch;
 }
-.pcard__vial { width: 28px; height: 52px; flex: none; }
 .pcard__num { font-size: 32px; }
 .pcard__bar { width: 30px; height: 3.5px; }
 .pcard__den { font-size: 24px; }
@@ -724,7 +706,6 @@
 
 @media (max-width: 900px) {
   .pcard { width: 128px; height: 76px; }
-  .pcard__vial { width: 24px; height: 44px; }
   .pcard__num { font-size: 26px; }
   .pcard__den { font-size: 20px; }
   .mode-switch__btn { --btn-h: 56px; font-size: 1.1rem; }

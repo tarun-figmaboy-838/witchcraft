@@ -329,17 +329,6 @@
   background: color-mix(in srgb, var(--liquid) 55%, white);
   opacity: 0.9;
 }
-.vessel__fizz {
-  position: absolute;
-  bottom: 6%;
-  width: 0.8cqh;
-  height: 0.8cqh;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.7);
-  animation: fizz 3.2s ease-in infinite;
-}
-.vessel__fizz--1 { left: 22%; }
-.vessel__fizz--2 { left: 70%; animation-delay: -1.6s; }
 /* One cell per equal part: the learner can count parts. */
 /* Part cells span exactly the calibrated cup (empty line → "1 cup"), above the bowl. */
 .vessel__cells {
@@ -425,7 +414,6 @@
   width: 1.4cqh;
   border-top: 0.3cqh solid var(--c-parchment);
 }
-.vessel__mark--level.is-empty { background: #d9cdb6; }
 
 .jugs--wrong .vessel__glass { filter: drop-shadow(0 0 1.4cqh rgba(231, 76, 92, 0.85)); }
 .jugs--right .vessel__glass { filter: drop-shadow(0 0 1.8cqh rgba(255, 214, 107, 0.95)); }
@@ -516,24 +504,9 @@
 .pourfx { position: fixed; inset: 0; z-index: 55; pointer-events: none; }
 .pourfx__carrier { position: absolute; left: 0; top: 0; opacity: 0; transform-origin: 50% 80%; will-change: transform, opacity; filter: drop-shadow(0 8px 10px rgba(10, 6, 24, 0.55)) drop-shadow(0 0 14px color-mix(in srgb, var(--potion) 60%, transparent)); }
 .pourfx__bottle { display: block; width: 100%; height: auto; overflow: visible; }
-.pourfx__liquid { fill: var(--potion); }
 .pourfx__glass { fill: rgba(255, 255, 255, 0.16); stroke: #241640; stroke-width: 3; }
 .pourfx__cork { fill: #a87947; stroke: #241640; stroke-width: 2.4; }
-.pourfx__shine { fill: none; stroke: rgba(255, 255, 255, 0.8); stroke-width: 3; stroke-linecap: round; }
-.pourfx__bubble { fill: rgba(255, 255, 255, 0.75); animation: bottle-bubble 0.8s ease-in infinite; }
-.pourfx__bubble--2 { animation-delay: -0.4s; }
 @keyframes bottle-bubble { from { transform: translateY(0); opacity: 0.9; } to { transform: translateY(-24px); opacity: 0; } }
-.pourfx__stream {
-  position: absolute;
-  width: 12px;
-  margin-left: -6px;
-  border-radius: 999px;
-  transform-origin: 50% 0;
-  opacity: 0;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--potion) 70%, #241640), var(--potion) 40%, color-mix(in srgb, var(--potion) 50%, white) 55%, var(--potion));
-  box-shadow: 0 0 14px color-mix(in srgb, var(--potion) 70%, transparent);
-}
-.pourfx__stream.is-rising { transform-origin: 50% 100%; }
 .pourfx__drop { position: absolute; left: 50%; bottom: -6px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--potion); animation: splash 0.35s ease-out infinite; }
 .pourfx__drop--2 { animation-delay: -0.17s; }
 @keyframes splash { from { transform: translate(0, 0) scale(1); opacity: 1; } to { transform: translate(14px, -16px) scale(0.3); opacity: 0; } }
@@ -659,18 +632,6 @@
   opacity: 0.6;
   animation: potion-swirl 30s linear infinite;
 }
-.vessel__fizz {
-  width: 0.7cqh;
-  height: 0.7cqh;
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.35) 60%, rgba(255, 255, 255, 0.1));
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
-  animation: fizz 3.4s ease-in infinite;
-}
-.vessel__fizz--1 { left: 20%; }
-.vessel__fizz--2 { left: 66%; width: 1cqh; height: 1cqh; animation-delay: -1.2s; animation-duration: 4.1s; }
-.vessel__fizz--3 { left: 42%; width: 0.5cqh; height: 0.5cqh; animation-delay: -2.3s; animation-duration: 2.8s; }
-.vessel__fizz--4 { left: 78%; width: 0.6cqh; height: 0.6cqh; animation-delay: -0.6s; animation-duration: 3.7s; }
-.vessel__fizz--5 { left: 32%; width: 0.9cqh; height: 0.9cqh; animation-delay: -3s; animation-duration: 4.6s; }
 /* Light the potion casts on the counter. */
 .vessel__glow {
   position: absolute;
@@ -780,27 +741,7 @@
 .jugs.is-pouring .vessel__mist { transition-delay: var(--pour-delay); transition-duration: var(--pour-ms); transition-timing-function: cubic-bezier(0.35, 0.1, 0.35, 1); }
 .jugs.is-pouring .vessel__surface { animation: surface-ripple 0.32s ease-in-out infinite; }
 @keyframes surface-ripple { 0%, 100% { transform: scaleX(1) translateY(0); } 50% { transform: scaleX(0.97) translateY(0.25cqh); } }
-
-.pourfx__stream {
-  position: absolute;
-  width: 11px;
-  margin-left: -5.5px;
-  transform-origin: 50% 0;
-  opacity: 0;
-  border-radius: 6px 6px 999px 999px;
-  overflow: hidden;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--potion) 65%, #241640), var(--potion) 35%, color-mix(in srgb, var(--potion) 45%, white) 50%, var(--potion) 70%, color-mix(in srgb, var(--potion) 70%, #241640));
-  box-shadow: 0 0 12px color-mix(in srgb, var(--potion) 70%, transparent);
-}
-.pourfx__stream.is-rising { transform-origin: 50% 100%; }
 /* Flowing highlights travel down the stream so it reads as moving liquid. */
-.pourfx__flow {
-  position: absolute;
-  inset: -40px 0 0;
-  background: repeating-linear-gradient(180deg, transparent 0 14px, rgba(255, 255, 255, 0.45) 14px 18px, transparent 18px 34px);
-  animation: stream-flow 0.35s linear infinite;
-}
-.pourfx__stream.is-rising .pourfx__flow { animation-direction: reverse; }
 @keyframes stream-flow { from { transform: translateY(0); } to { transform: translateY(34px); } }
 .pourfx__splash { position: absolute; height: 0; translate: -50% 0; opacity: 0; }
 .pourfx__ring {
@@ -1017,7 +958,6 @@
 
 /* Pour: a fuller stream; the equation board steps back while the bottle pours, then the new term
    pops in as the potion lands. */
-.pourfx__stream { width: 15px; margin-left: -7.5px; }
 .work:has(.jugs.is-pouring) .work__recipe { opacity: 0.12; transition: opacity 250ms ease; }
 .work .work__recipe { transition: opacity 400ms ease 120ms; }
 /* Willa is painted waist-up: her waist sits just below the counter top, hidden by the counter. */
@@ -1160,28 +1100,11 @@
 @keyframes glitter-rise { from { background-position-y: 0; } to { background-position-y: -90cqh; } }
 @keyframes glitter-twinkle { from { opacity: 0.55; } to { opacity: 1; } }
 .vessel__swirl { opacity: 0.35; }
-.vessel__fizz { display: none; }
 
 /* The pour: one smooth, tapered, glittering stream (no stripes), with a gentle wobble. */
-.pourfx__stream {
-  width: 16px;
-  margin-left: -8px;
-  border-radius: 8px 8px 999px 999px;
-  clip-path: polygon(0 0, 100% 0, 78% 100%, 22% 100%);
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--potion) 55%, #1a0d33) 0%, var(--potion) 28%, color-mix(in srgb, var(--potion) 35%, white) 48%, var(--potion) 68%, color-mix(in srgb, var(--potion) 60%, #1a0d33) 100%);
-  box-shadow: 0 0 16px color-mix(in srgb, var(--potion) 70%, transparent);
-  animation: stream-wobble 0.5s ease-in-out infinite alternate;
-}
 @keyframes stream-wobble { from { scale: 0.92 1; } to { scale: 1.06 1; } }
-.pourfx__flow {
-  inset: 0;
-  background: var(--img-glitter) 0 0 / 42px 42px repeat;
-  mix-blend-mode: screen;
-  animation: stream-glitter 0.45s linear infinite;
-}
 @keyframes stream-glitter { from { background-position-y: 0; } to { background-position-y: 42px; } }
-@media (prefers-reduced-motion: reduce) { .vessel__glitter, .pourfx__flow, .pourfx__stream { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .vessel__glitter { animation: none; } }
 
 /* ================================================================ jewel potion (v4)
  * Like the reference glitter potion: a deep jewel colour (not pastel), a glowing heart, a bright

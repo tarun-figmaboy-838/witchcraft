@@ -5,8 +5,16 @@
  * the game uses one consistent painted style. See docs/ASSETS.md.
  */
 
-/** Resolve a path under public/ relative to the deployed base URL. */
-export const assetUrl = (path: string) => `${import.meta.env.BASE_URL}${path}`;
+import hashes from 'virtual:asset-hashes';
+
+/**
+ * Resolve a path under public/ relative to the deployed base URL, with a content-hash version
+ * (`?v=…`) so a redeployed file is never served stale from a browser or CDN cache.
+ */
+export const assetUrl = (path: string) => {
+  const v = hashes[path];
+  return `${import.meta.env.BASE_URL}${path}${v ? `?v=${v}` : ''}`;
+};
 
 /**
  * A CSS `url(...)` for a public asset, as an ABSOLUTE address. Needed for CSS custom properties:

@@ -406,12 +406,16 @@ function PaintedCafe({ art, clock }: { art: ArtManifest; clock: MutableRefObject
   const doorH = door.y1 - door.y0;
   // Through the doorway: the real painted café interior (the same painting the house tour starts
   // on), cropped to the doorway's shape around the counter — never a flat coloured sheet.
+  // The plane is a margin larger than the measured doorway (the café wall hides the extra), so
+  // no sky ever shows in a sliver between the painting and the door frame.
+  const insideW = doorW * 1.6;
+  const insideH = doorH * 1.12;
   useMemo(() => {
     if (!insideTex) return;
     const img = art.layers['tour/interior']!;
-    insideTex.repeat.set(doorW / doorH / (img.width / img.height), 1);
-    insideTex.offset.set(0.57 - insideTex.repeat.x / 2, 0);
-  }, [insideTex, art, doorW, doorH]);
+    insideTex.repeat.set(Math.min(1, insideW / insideH / (img.width / img.height)), 1);
+    insideTex.offset.set(Math.max(0, Math.min(1 - insideTex.repeat.x, 0.57 - insideTex.repeat.x / 2)), 0);
+  }, [insideTex, art, insideW, insideH]);
   const signText = useMemo(signTexture, []);
   const doorHinge = useRef<THREE.Group>(null);
   const bell = useRef<THREE.Group>(null);
@@ -444,8 +448,8 @@ function PaintedCafe({ art, clock }: { art: ArtManifest; clock: MutableRefObject
   return (
     <group>
       {/* The café interior seen through the doorway */}
-      <mesh position={[(door.x0 + door.x1) / 2, (door.y0 + door.y1) / 2, CAFE_Z - 0.06]}>
-        <planeGeometry args={[doorW, doorH]} />
+      <mesh position={[(door.x0 + door.x1) / 2, door.y0 + insideH / 2 - doorH * 0.02, CAFE_Z - 0.06]}>
+        <planeGeometry args={[insideW, insideH]} />
         <meshBasicMaterial ref={warm} map={insideTex} fog={false} toneMapped={false} />
       </mesh>
       {/* The café itself */}

@@ -10,9 +10,24 @@ import { TitleScene } from '../scenes/TitleScene';
 import { Overlays } from './Overlays';
 
 // The 3D intro and tutorial are split out so the title screen appears quickly.
-const IntroScene = lazy(() => import('../scenes/IntroScene'));
-const TutorialScene = lazy(() => import('../scenes/TutorialScene'));
+const loadIntro = () => import('../scenes/IntroScene');
+const loadTutorial = () => import('../scenes/TutorialScene');
+const IntroScene = lazy(loadIntro);
+const TutorialScene = lazy(loadTutorial);
 const ResultsScene = lazy(() => import('../scenes/ResultsScene'));
+
+/** While the title shows, fetch the intro and tutorial code in the background: Play starts at once. */
+function usePrefetchScenes() {
+  const { state } = useGame();
+  useEffect(() => {
+    if (state.phase !== 'title') return undefined;
+    const id = window.setTimeout(() => {
+      void loadIntro();
+      void loadTutorial();
+    }, 1500);
+    return () => window.clearTimeout(id);
+  }, [state.phase]);
+}
 
 /** Background music follows the screen; settings apply everywhere. */
 function useMusicAndSettings() {
@@ -39,6 +54,7 @@ function useMusicAndSettings() {
 function Screen() {
   const { state } = useGame();
   useMusicAndSettings();
+  usePrefetchScenes();
   switch (state.phase) {
     case 'title':
       return <TitleScene />;
