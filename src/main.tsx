@@ -30,7 +30,6 @@ for (const [name, file] of [
   ['board', 'ui/board'],
   ['tag', 'ui/tag'],
   ['plaque', 'ui/plaque'],
-  ['title-sign', 'ui/title-sign'],
   ['potion-texture', 'fx/potion-texture'],
   ['wall', 'scene/interior-wall'],
   ['glitter', 'fx/glitter'],

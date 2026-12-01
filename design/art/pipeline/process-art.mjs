@@ -92,6 +92,12 @@ const JOBS = [
   { kind: 'layer', src: 'cafe-house.png', keys: ['green'], out: 'forest/cafe-house', maxWidth: 1024, flood: true },
   { kind: 'opaque', src: 'tour-interior.png', out: 'tour/interior', maxWidth: 1536, quality: 84 },
   { kind: 'opaque', src: 'cafe-pano.png', out: 'tour/pano', maxWidth: 1536, quality: 86 },
+  // Title banner (bright reference style): the scene for wide and tall screens, and the blank
+  // two-tier logo plate (the game's name is real text on top of it).
+  { kind: 'opaque', src: 'banner-wide.png', out: 'title/banner-wide', maxWidth: 1536, quality: 86 },
+  { kind: 'opaque', src: 'banner-tall.png', out: 'title/banner-tall', maxWidth: 864, quality: 86 },
+  { kind: 'layer', src: 'banner-logo.png', keys: ['green'], out: 'title/logo', maxWidth: 1536, flood: true },
+  { kind: 'layer', src: 'banner-platform.png', keys: ['green'], out: 'title/platform', maxWidth: 1024, flood: true },
   { kind: 'objects', src: 'creatures.png', keys: ['green'], dir: 'fx', names: ['bat-up', 'bat-down', 'crow-up', 'crow-down', 'owl-fly', 'owl-perch', 'cat', 'pumpkin', '_cobweb', '_spider'], components: true },
   // Comic, chunky toy buttons (9-sliced at runtime): five pills of one size + two round buttons.
   { kind: 'objects', src: 'buttons-toon.png', keys: ['green'], dir: 'ui/buttons', names: ['gold', 'teal', 'rose', 'parchment', 'plum', 'round-plum', 'round-teal'], rowsFirst: true, flood: true, ink: '#24163a' },

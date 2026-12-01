@@ -122,26 +122,6 @@
 /* ---------------------------------------------------------------- title composition */
 
 /* ---------------------------------------------------------------- night life (flyers, wisps) */
-.nightlife { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.flyer {
-  position: absolute;
-  left: 0;
-  width: var(--flyer-size);
-  animation-timing-function: linear;
-  animation-fill-mode: both;
-  animation-iteration-count: 1;
-}
-.flyer--ltr { animation-name: fly-ltr; }
-.flyer--rtl { animation-name: fly-rtl; }
-.flyer--rtl .flyer__bob { scale: -1 1; }
-.flyer__bob { position: relative; width: 100%; aspect-ratio: 1.1; scale: var(--flyer-scale); animation: fly-bob 1.4s ease-in-out infinite; }
-.flyer__frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: brightness(0.82) drop-shadow(0 0 6px rgba(169, 151, 216, 0.4)); }
-.flyer--bat .flyer__frame--a { animation: flap-a 0.24s infinite; }
-.flyer--bat .flyer__frame--b { animation: flap-b 0.24s infinite; }
-.flyer--crow .flyer__frame--a { animation: flap-a 0.46s infinite; }
-.flyer--crow .flyer__frame--b { animation: flap-b 0.46s infinite; }
-.flyer--owl .flyer__bob { animation-duration: 2.6s; }
-.flyer--owl .flyer__frame--b { display: none; }
 /* Two wing frames alternate (up / down). */
 @keyframes flap-a { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
 @keyframes flap-b { 0%, 49.9% { opacity: 0; } 50%, 100% { opacity: 1; } }
@@ -299,79 +279,11 @@
  * right dormer peak (77 %, 28.5 %), hat-brim ledge (11 %, 38.5 %).
  */
 .title-screen {
-  --hw: min(42vw, 64vh);
-  --hh: calc(var(--hw) * 1.4323);
-  --hx: calc(28vw + var(--hw) / 2);
-  --htop: 3vh;
-  --gw: max(140vw, 160vh);
   position: absolute;
   inset: 0;
   overflow: hidden;
   background: #17142a;
 }
-.title-world { position: absolute; inset: 0; overflow: hidden; }
-.title-world .sky, .title-world .stars { position: absolute; inset: 0; }
-.title-world::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 95% at 50% 40%, transparent 55%, rgba(10, 6, 24, 0.62)); }
-.title-moon { position: absolute; left: calc(28vw + var(--hw) + 3vw); top: 6vh; width: min(11vw, 18vh); filter: drop-shadow(0 0 24px rgba(246, 235, 216, 0.7)) drop-shadow(0 0 70px rgba(169, 151, 216, 0.5)); animation: moon-breathe 9s ease-in-out infinite; }
-.title-cloud { position: absolute; opacity: 0.6; will-change: transform; }
-.title-cloud--a { top: 8%; width: 28vw; animation: drift 90s linear infinite; }
-.title-cloud--b { top: 22%; width: 20vw; opacity: 0.45; animation: drift 120s linear infinite; animation-delay: -60s; }
-.title-far { position: absolute; left: -4%; width: 108%; bottom: 30%; opacity: 0.8; }
-.title-tree { position: absolute; bottom: 22%; transform-origin: 50% 100%; animation: sway 8s ease-in-out infinite; }
-.title-tree--1 { left: -4%; height: 78%; filter: brightness(0.6); }
-.title-tree--2 { left: 13%; height: 56%; filter: brightness(0.5); animation-delay: -3s; }
-.title-tree--3 { right: 2%; height: 66%; filter: brightness(0.55); animation-delay: -1.5s; }
-.title-tree--4 { right: -5%; height: 84%; filter: brightness(0.62); animation-delay: -5s; }
-/* The ground; its stone path (≈ 37 % across the art) leads up to the café door. */
-.title-ground { position: absolute; bottom: 0; left: calc(var(--hx) - var(--gw) * 0.37); width: var(--gw); height: auto; }
-.title-fog { position: absolute; pointer-events: none; }
-.title-fog--1 { left: -10%; bottom: 14%; width: 120%; height: 26%; --o: 0.5; opacity: 0.5; animation: fog-drift 26s ease-in-out infinite alternate; }
-.title-fog--2 { left: -10%; bottom: -4%; width: 120%; height: 24%; opacity: 0.42; animation: fog-drift 32s ease-in-out infinite alternate-reverse; }
-
-.title-house { position: absolute; left: calc(var(--hx) - var(--hw) / 2); top: var(--htop); width: var(--hw); height: var(--hh); z-index: 2; }
-.title-house__art { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 2vh 3vh rgba(8, 4, 20, 0.55)); }
-/* The café inside, seen through the open door (behind the house art). */
-.title-house__inside {
-  position: absolute;
-  left: 41%;
-  top: 61%;
-  width: 20.5%;
-  height: 29%;
-  background-size: 360% auto;
-  background-position: 57% 48%;
-  border-radius: 50% 50% 0 0 / 22% 22% 0 0;
-  filter: brightness(1.05) saturate(1.05);
-  box-shadow: inset 0 0 3vh rgba(255, 180, 90, 0.45);
-}
-/* The game's name on the café's own signboard: gold leaf with an engraved edge. */
-.title-house__name {
-  position: absolute;
-  left: 22%;
-  width: 58%;
-  top: 45%;
-  height: 9.5%;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-family: 'Cinzel Decorative', 'Cinzel', serif;
-  font-weight: 900;
-  font-size: calc(var(--hh) * 0.041);
-  line-height: 1.02;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  color: #f6cf6a;
-  background: linear-gradient(180deg, #fff6cf 0%, #ffe08a 32%, #e5a93a 60%, #b9782a 82%, #ffe7a6 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0.18vh 0 #2a1406) drop-shadow(0 0 1vh rgba(255, 200, 110, 0.5));
-}
-.title-house__cat { position: absolute; left: 77%; bottom: 71.4%; width: 10%; translate: -50% 0; filter: brightness(0.78); transform-origin: 50% 100%; animation: cat-breathe 4s ease-in-out infinite; }
-.title-house__owl { position: absolute; left: 11%; bottom: 61.4%; width: 8.5%; translate: -50% 0; filter: brightness(0.85); transform-origin: 50% 100%; animation: owl-tilt 7s ease-in-out infinite; }
-
-.title-front { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .fireflies { position: absolute; inset: 0; pointer-events: none; }
 .firefly { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #fff0a6; box-shadow: 0 0 10px 3px rgba(255, 226, 120, 0.7); animation: firefly 7s ease-in-out infinite; opacity: 0; }
 .firefly--0 { left: 12%; top: 66%; }
@@ -386,28 +298,10 @@
 .shooting-star { position: absolute; left: 70%; top: 12%; width: 120px; height: 2px; background: linear-gradient(90deg, transparent, #fff); opacity: 0; transform: rotate(-24deg); animation: shooting 11s ease-in 3s infinite; }
 @keyframes shooting { 0%, 92% { opacity: 0; translate: 0 0; } 94% { opacity: 1; } 100% { opacity: 0; translate: -40vw 18vh; } }
 
-/* Willa (full body, turned toward the café). */
-.title-willa {
-  position: absolute;
-  left: 1.5vw;
-  bottom: 2vh;
-  height: min(62vh, 45vw);
-  width: auto;
-  z-index: 4;
-  filter: drop-shadow(0 1.5vh 2vh rgba(8, 4, 20, 0.55));
-  transform-origin: 50% 100%;
-  animation: willa-breathe 3.6s ease-in-out infinite;
-}
-@keyframes willa-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, 0.99); } }
-
-/* Play: the painted round button in the open grass on the right. */
+/* Play: the painted round button (placed by the banner layout below). */
 .play-btn {
   position: absolute;
   z-index: 5;
-  left: calc((28vw + var(--hw) + 100vw) / 2);
-  top: 52vh;
-  translate: -50% -50%;
-  width: min(22vh, 14vw);
   aspect-ratio: 1;
   padding: 0;
   border: 0;
@@ -424,82 +318,16 @@
 .play-btn:focus-visible { outline: none; filter: drop-shadow(0 0 6px #fff3c4) drop-shadow(0 0 22px #ffd66b) drop-shadow(0 8px 12px rgba(10, 6, 24, 0.6)); }
 @keyframes play-pulse { 0%, 100% { scale: 1; } 50% { scale: 1.045; } }
 
-/* Everything fades in together once loaded. */
-.title-world, .title-house, .title-front, .title-willa { opacity: 0; transition: opacity 700ms ease; }
-.title-screen.is-ready .title-world,
-.title-screen.is-ready .title-house,
-.title-screen.is-ready .title-front,
-.title-screen.is-ready .title-willa { opacity: 1; }
 .title-loading { position: absolute; inset: 0; z-index: 10; display: grid; place-content: center; justify-items: center; gap: 14px; color: #f6ebd8; font: 800 18px/1.3 var(--font-ui); }
 .title-loading__cauldron { width: 64px; height: 44px; border-radius: 10px 10px 32px 32px; background: radial-gradient(60% 40% at 50% 20%, #7fe0b8, #2f8f86 60%, #1d1531); box-shadow: 0 -10px 24px rgba(127, 224, 184, 0.45); animation: cauldron-bob 1.2s ease-in-out infinite; }
 @keyframes cauldron-bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
 .title-loading__bar { width: min(260px, 60vw); height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.15); }
 .title-loading__bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ffd66b, #ffb347); transition: width 200ms ease; }
 
-/* Portrait phones: café on top, Willa bottom-left, Play bottom-right. */
-@media (max-aspect-ratio: 4/5) {
-  .title-screen { --hw: 78vw; --hx: 50vw; --htop: 6vh; }
-  .title-moon { left: auto; right: 4vw; top: 2vh; width: 20vw; }
-  .title-willa { left: 2vw; bottom: 2vh; height: 30vh; }
-  .play-btn { left: 72vw; top: auto; bottom: 7vh; translate: -50% 0; width: min(18vh, 30vw); }
-}
 @media (prefers-reduced-motion: reduce) {
-  .play-btn, .title-willa, .title-house__cat, .title-house__owl { animation: none; }
+  .play-btn { animation: none; }
 }
 
-/* Title v4b: the café centred, Play centred below it, Willa on the left. */
-.title-screen { --hw: min(40vw, 52vh); --hx: 50vw; --htop: 2.5vh; }
-.title-moon { left: auto; right: 7vw; top: 6vh; }
-.play-btn { left: 50vw; top: auto; bottom: 3vh; translate: -50% 0; width: min(17vh, 13vw); }
-.title-house__name { font-size: calc(var(--hh) * 0.043); }
-@media (max-aspect-ratio: 4/5) {
-  .title-screen { --hw: 80vw; --hx: 50vw; --htop: 5vh; }
-  .title-moon { right: 4vw; top: 2vh; width: 20vw; }
-  .title-willa { left: 1vw; bottom: 2vh; height: 24vh; }
-  .play-btn { left: 50vw; bottom: 6vh; translate: -50% 0; width: min(16vh, 26vw); }
-}
-
-/* Starfield (StarField.tsx): three twinkling layers. */
-.starfield { position: absolute; inset: 0; pointer-events: none; }
-.starfield__layer { position: absolute; left: 0; top: 0; width: 1px; height: 1px; border-radius: 50%; background: transparent; }
-.starfield__layer--tiny { animation: star-twinkle 4.5s ease-in-out infinite alternate; }
-.starfield__layer--small { width: 2px; height: 2px; animation: star-twinkle 3.2s ease-in-out infinite alternate-reverse; }
-.starfield__layer--bright { width: 3px; height: 3px; animation: star-twinkle 2.4s ease-in-out infinite alternate; animation-delay: -1s; }
-@keyframes star-twinkle { from { opacity: 0.45; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .starfield__layer { animation: none; } }
-/* Readable title: classic Cinzel capitals, solid bright gold, a dark engraved outline, soft glow,
-   filling the signboard. */
-.title-house__name {
-  font-family: 'Cinzel', 'Georgia', serif;
-  font-weight: 900;
-  font-size: calc(var(--hh) * 0.049);
-  letter-spacing: 0.02em;
-  line-height: 1.05;
-  text-transform: uppercase;
-  color: #ffe08a;
-  background: none;
-  -webkit-background-clip: border-box;
-  background-clip: border-box;
-  -webkit-text-fill-color: currentColor;
-  text-shadow:
-    0 0.06em 0 #3a1c06,
-    0.04em 0 0 #3a1c06,
-    -0.04em 0 0 #3a1c06,
-    0 -0.04em 0 #3a1c06,
-    0 0 0.35em rgba(255, 214, 120, 0.55);
-  filter: none;
-}
-/* Starfield: brighter and denser. */
-.starfield__layer--tiny { width: 1.5px; height: 1.5px; }
-.starfield__layer--small { width: 2.5px; height: 2.5px; }
-.starfield__layer--bright { width: 3.5px; height: 3.5px; }
-
-/* The name box = the signboard's inner panel; font size is set by TitleScene to fit it. */
-.title-house__name { left: 23%; width: 56%; top: 45.4%; height: 9%; letter-spacing: 0.015em; line-height: 1.04; }
-.title-house__name > span { display: block; width: max-content; }
-.title-house__name { line-height: 0.98; top: 45%; height: 10%; }
-/* The painted plank tilts ~2° clockwise (measured on its brass edges): the name follows it. */
-.title-house__name { left: 23.3%; width: 55.6%; top: 45.4%; height: 9.2%; rotate: 2deg; transform-origin: 50% 50%; }
 
 /* Speech bubbles hug their words (up to the max width) — short lines get small bubbles. */
 .bubble.bubble--willa { width: max-content; }
@@ -509,7 +337,6 @@
 @container stage (max-aspect-ratio: 0.9) { .intro-scoop { left: 30%; bottom: 44%; width: 14%; } }
 
 /* Fog never ends in a hard line: every fog layer fades out on all four sides. */
-.title-fog,
 .out-fog,
 .intro-fog {
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 30%, #000 62%, transparent 100%), linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%);
@@ -593,4 +420,93 @@
   .intro__stage.is-revealing .willa .sprite__shadow { animation: none; }
   .intro__stage.is-revealing .willa::before,
   .intro__stage.is-revealing .willa::after { display: none; }
+}
+
+/* ================================================================ title banner v5 (bright reference style)
+ * One painted scene that covers the screen (wide or tall art), and everything else placed on the
+ * painting's own coordinates: X(f) = 50cqw + (f − ½)·bw, Y(f) = 50cqh + (f − ½)·bh, where bw × bh is
+ * the scene's covering size. Willa and Play are clamped so they never leave the screen.
+ */
+.title-screen.banner { container-type: size; overflow: hidden; background: #1b1f5e; --bw: max(100cqw, 177.78cqh); --bh: calc(var(--bw) * 0.5625); }
+.title-screen.banner.banner--tall { --bw: max(100cqw, 56.25cqh); --bh: calc(var(--bw) * 1.7778); }
+.banner__scene { position: absolute; left: 50%; top: 50%; width: var(--bw); height: var(--bh); translate: -50% -50%; object-fit: cover; opacity: 0; transition: opacity 600ms ease; }
+.banner.is-ready .banner__scene { opacity: 1; }
+
+/* Logo plate over the café's eaves, the name on its curves. */
+.banner__logo { position: absolute; z-index: 3; margin: 0; width: calc(var(--bw) * var(--lw)); aspect-ratio: 2153 / 1025; left: calc(50cqw + (var(--lx) - 0.5) * var(--bw)); top: calc(50cqh + (var(--ly) - 0.5) * var(--bh)); translate: -50% 0; --lw: 0.35; --lx: 0.5; --ly: 0.085; }
+.banner--tall .banner__logo { --lw: 0.9; --ly: 0.195; }
+.banner__plate,
+.banner__name { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.banner__line { font-family: 'Cinzel', 'Georgia', serif; font-weight: 900; text-anchor: middle; paint-order: stroke fill; stroke-linejoin: round; }
+.banner__line--top { font-size: 236px; letter-spacing: 6px; stroke: #3a1a08; stroke-width: 26px; }
+.banner__line--bottom { font-size: 150px; letter-spacing: 8px; stroke: #2a0b4a; stroke-width: 20px; }
+.banner__line--shadow { fill: rgba(28, 10, 40, 0.55); stroke: rgba(28, 10, 40, 0.55); }
+
+/* Willa on the path, left of the café, presenting it. */
+.banner__willa { position: absolute; z-index: 4; height: calc(var(--bh) * var(--wh)); aspect-ratio: 700 / 1224; left: max(2cqw, calc(50cqw + (var(--wx) - 0.5) * var(--bw))); bottom: max(calc(1cqh + var(--bh) * var(--wh) * 0.2), calc(50cqh - (var(--wy) - 0.5) * var(--bh))); --wh: 0.57; --wx: 0.15; --wy: 0.86; }
+.banner--tall .banner__willa { --wh: 0.3; --wx: 0.07; --wy: 0.9; }
+.banner__willa > img { position: relative; z-index: 1; display: block; width: 100%; height: 100%; }
+/* Her platform: centred under her boots (46 % across her art); her feet rest in the middle of its
+   flat top (38 % down the platform art), with a soft contact shadow under the boots. */
+.banner__stand { position: absolute; z-index: 0; left: -9%; width: 110%; top: 87%; aspect-ratio: 1024 / 557; }
+.banner__stand img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 1.2cqh 1.4cqh rgba(10, 6, 30, 0.55)); }
+.banner__stand::after { content: ''; position: absolute; left: 22%; right: 22%; top: 24%; height: 26%; border-radius: 50%; background: radial-gradient(closest-side, rgba(20, 10, 40, 0.55), rgba(20, 10, 40, 0.25) 60%, transparent); }
+/* A few golden sparkles twinkling at her wand tip. */
+.banner__wand { position: absolute; left: 4%; top: 46%; width: 0; height: 0; }
+.banner__spark { position: absolute; width: 1.4cqh; height: 1.4cqh; background: #fff3b0; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); filter: drop-shadow(0 0 0.6cqh #ffd66b); opacity: 0; animation: wand-spark 2.4s ease-out infinite; }
+.banner__spark--1 { --sx: -3cqh; --sy: -5cqh; }
+.banner__spark--2 { --sx: 1.5cqh; --sy: -7cqh; animation-delay: 0.5s; }
+.banner__spark--3 { --sx: -5cqh; --sy: -2cqh; animation-delay: 1s; width: 1cqh; height: 1cqh; }
+.banner__spark--4 { --sx: -1cqh; --sy: -9cqh; animation-delay: 1.5s; }
+.banner__spark--5 { --sx: 2.5cqh; --sy: -3cqh; animation-delay: 1.9s; width: 0.9cqh; height: 0.9cqh; }
+@keyframes wand-spark { 0% { opacity: 0; transform: translate(0, 0) scale(0.3) rotate(0deg); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(1) rotate(90deg); } }
+
+/* Play: the same round button, centred on the path below the door. */
+.banner .play-btn { left: calc(50cqw + (var(--px) - 0.5) * var(--bw)); top: min(calc(50cqh + (var(--py) - 0.5) * var(--bh)), calc(100cqh - var(--ps) - 2.5cqh)); bottom: auto; translate: -50% 0; width: var(--ps); --px: 0.5; --py: 0.69; --ps: clamp(84px, calc(var(--bh) * 0.2), 190px); }
+.banner--tall .play-btn { --px: 0.6; --py: 0.72; --ps: clamp(84px, calc(var(--bw) * 0.3), 170px); }
+
+/* ---- the magic entrance (same as Willa's entrance in the intro): glitter gathers → forms the
+   shape (masked by the art itself) → dissolves as the real art pops in. Logo first, then Willa,
+   then Play. */
+.magic-appear::before,
+.magic-appear::after { content: ''; position: absolute; pointer-events: none; z-index: 2; opacity: 0; }
+.magic-appear::before {
+  left: -25%;
+  right: -25%;
+  top: -20%;
+  bottom: -10%;
+  background: var(--img-glitter) 0 0 / 9cqh 9cqh repeat, radial-gradient(40% 42% at 50% 50%, rgba(214, 190, 255, 0.55), transparent 72%);
+  -webkit-mask: radial-gradient(46% 48% at 50% 50%, #000 25%, transparent 72%);
+  mask: radial-gradient(46% 48% at 50% 50%, #000 25%, transparent 72%);
+}
+.magic-appear::after {
+  inset: 0;
+  background:
+    var(--img-glitter) 0 0 / 5cqh 5cqh repeat,
+    var(--img-glitter) 2cqh 3cqh / 8cqh 8cqh repeat,
+    radial-gradient(60% 50% at 50% 40%, rgba(236, 222, 255, 0.55), transparent 80%),
+    linear-gradient(180deg, rgba(190, 160, 255, 0.55), rgba(150, 110, 240, 0.5) 60%, rgba(120, 80, 220, 0.45));
+  -webkit-mask: var(--mask) center / 100% 100% no-repeat;
+  mask: var(--mask) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 0 1.2cqh rgba(220, 196, 255, 0.95));
+}
+.magic-appear--plate { --mask: var(--plate-mask); --delay: 250ms; }
+.magic-appear--willa { --mask: var(--willa-mask); --delay: 1250ms; }
+.magic-appear .magic-appear__body,
+.magic-appear .banner__wand { opacity: 0; }
+.banner.is-ready .magic-appear::before { animation: glitter-gather 1500ms ease-in var(--delay) both; }
+.banner.is-ready .magic-appear::after { animation: glitter-shape 1900ms ease-out var(--delay) both; }
+.banner.is-ready .magic-appear .magic-appear__body { animation: willa-pop 1900ms ease-out var(--delay) both; }
+.banner.is-ready .magic-appear .banner__wand { animation: willa-late 1900ms ease-out var(--delay) both; }
+.banner .play-btn { opacity: 0; }
+.banner.is-ready .play-btn { animation: play-in 600ms cubic-bezier(0.3, 1.5, 0.5, 1) 2900ms both, play-pulse 2.2s ease-in-out 3.6s infinite; }
+@keyframes play-in { 0% { opacity: 0; scale: 0.4; } 100% { opacity: 1; scale: 1; } }
+.banner .shooting-star { top: 8%; left: 62%; }
+@media (prefers-reduced-motion: reduce) {
+  .banner .magic-appear::before,
+  .banner .magic-appear::after { display: none; }
+  .banner.is-ready .magic-appear .magic-appear__body,
+  .banner.is-ready .magic-appear .banner__wand,
+  .banner.is-ready .play-btn { animation: none; opacity: 1; }
+  .banner__spark { animation: none; }
 }

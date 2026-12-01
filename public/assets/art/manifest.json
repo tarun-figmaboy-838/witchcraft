@@ -343,16 +343,6 @@
       "width": 366,
       "height": 273
     },
-    "fx/owl-perch": {
-      "src": "assets/art/fx/owl-perch.webp",
-      "width": 207,
-      "height": 287
-    },
-    "fx/cat": {
-      "src": "assets/art/fx/cat.webp",
-      "width": 261,
-      "height": 326
-    },
     "ui/buttons/gold": {
       "src": "assets/art/ui/buttons/gold.webp",
       "width": 424,
@@ -392,11 +382,6 @@
       "src": "assets/art/ui/ghost-hand.webp",
       "width": 360,
       "height": 391
-    },
-    "forest/ground-front": {
-      "src": "assets/art/forest/ground-front.webp",
-      "width": 1536,
-      "height": 456
     },
     "props/scoop": {
       "src": "assets/art/props/scoop.webp",
@@ -568,11 +553,6 @@
       "width": 279,
       "height": 381
     },
-    "ui/title-sign": {
-      "src": "assets/art/ui/title-sign.webp",
-      "width": 1400,
-      "height": 658
-    },
     "ui/tag": {
       "src": "assets/art/ui/tag.webp",
       "width": 338,
@@ -673,11 +653,6 @@
       "width": 700,
       "height": 1224
     },
-    "forest/cafe-house": {
-      "src": "assets/art/forest/cafe-house.webp",
-      "width": 953,
-      "height": 1365
-    },
     "fx/glitter": {
       "src": "assets/art/fx/glitter.webp",
       "width": 256,
@@ -697,6 +672,26 @@
       "src": "assets/art/ui/potion-bottle-cork.webp",
       "width": 840,
       "height": 1172
+    },
+    "title/banner-wide": {
+      "src": "assets/art/title/banner-wide.webp",
+      "width": 2304,
+      "height": 1296
+    },
+    "title/banner-tall": {
+      "src": "assets/art/title/banner-tall.webp",
+      "width": 1296,
+      "height": 2304
+    },
+    "title/logo": {
+      "src": "assets/art/title/logo.webp",
+      "width": 2153,
+      "height": 1025
+    },
+    "title/platform": {
+      "src": "assets/art/title/platform.webp",
+      "width": 1024,
+      "height": 557
     }
   }
 }

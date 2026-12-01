@@ -1,135 +1,125 @@
 /**
- * Title screen. The hero is the witch-house café (Figma AI painting): its own signboard carries the
- * game's name (real text, always crisp), the door stands open on the warm café inside, a black cat
- * sits on the dormer roof and an owl on the hat-brim. Willa stands on the path beside it, turned
- * toward the house, and the Play button waits in the open grass on the right. Around it: moon,
- * drifting clouds, trees, fog, fireflies and night flyers.
+ * Title banner (bright storybook style, Figma AI art): one painted scene — the witch-hat potion
+ * café under a big moon, lanterns, a cobblestone path, potions on books, a chalkboard and a barrel —
+ * a wide scene for landscape screens and a tall one for phones. On top: the two-tier logo plate
+ * (wood plank + purple ribbon) carrying the game's name as real text on the plate's curves, Willa
+ * on the path, and the round Play button.
  *
- * Everything is preloaded behind a short "Brewing…" screen so the scene appears complete instead
- * of popping in piece by piece. Play always starts a new game from the intro.
- * Layout: src/styles/screens.css ("title v4").
+ * Entrance, the same magic as Willa's entrance in the intro: glitter gathers, forms the logo's
+ * shape and bursts as the logo pops in; then the same for Willa; then Play pops in.
+ * Everything is preloaded behind a short "Brewing…" screen. Play always starts a new game.
+ * Layout: src/styles/screens.css ("title banner v5").
  */
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { layerUrl, useArt } from '../content/art';
+import { cssAssetUrl } from '../content/assets';
 import { usePreload } from '../content/preload';
 import { GAME_TITLE, GAME_TITLE_LINES } from '../content/dialogue';
-import { NightLife } from '../components/NightLife';
-import { StarField } from '../components/StarField';
 import { useGame } from '../game/GameContext';
 import { audio } from '../audio/AudioEngine';
 
-const BAND = [6, 30] as const;
-const EVERY = [6, 12] as const;
-const LAYERS = [
-  'sky/moon',
-  'sky/cloud-a',
-  'sky/cloud-b',
-  'forest/far',
-  'forest/pine-a',
-  'forest/dead-a',
-  'forest/twisted-a',
-  'forest/pine-b',
-  'forest/cafe-house',
-  'tour/interior',
-  'forest/ground-front',
-  'characters/willa-title',
-  'fx/cat',
-  'fx/owl-perch',
-  'fx/fog-a',
-  'fx/fog-d',
-  'ui/play-button',
-] as const;
+/** Tall (phone) art below this width / height ratio. */
+const TALL_BELOW = 0.85;
+const isTall = () => typeof window !== 'undefined' && window.innerWidth / Math.max(1, window.innerHeight) < TALL_BELOW;
+
+function useTall(): boolean {
+  const [tall, setTall] = useState(isTall);
+  useEffect(() => {
+    const on = () => setTall(isTall());
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+  return tall;
+}
+
+/* The logo plate's text lines follow its curves (plate art: 2153 × 1025; measured from the art). */
+const PLATE = { w: 2153, h: 1025 };
+const PLANK_ARC = 'M258,660 Q1076,484 1895,660';
+const RIBBON_ARC = 'M301,931 Q1076,707 1852,931';
 
 export function TitleScene() {
   const { state, dispatch } = useGame();
   const art = useArt();
-  const urls = useMemo(() => (art ? LAYERS.map((k) => layerUrl(art, k)).filter((u): u is string => Boolean(u)) : []), [art]);
+  const tall = useTall();
+  const scene = layerUrl(art, tall ? 'title/banner-tall' : 'title/banner-wide');
+  const plate = layerUrl(art, 'title/logo');
+  const willa = layerUrl(art, 'characters/willa-title');
+  const stand = layerUrl(art, 'title/platform');
+  const urls = useMemo(() => [scene, plate, willa, stand, layerUrl(art, 'ui/play-button')].filter((u): u is string => Boolean(u)), [scene, plate, willa, stand, art]);
   const { progress, done } = usePreload(urls);
   const ready = art !== undefined && done;
-
-  // Fit the name to the signboard: the widest line fills ≤ 90 % of the panel, both lines ≤ 96 % of
-  // its height, centred — measured, so it fits whatever the font metrics or screen size.
-  const nameRef = useRef<HTMLHeadingElement>(null);
-  useLayoutEffect(() => {
-    const el = nameRef.current;
-    if (!el) return undefined;
-    const fit = () => {
-      el.style.fontSize = '100px';
-      const lines = [...el.children] as HTMLElement[];
-      const widest = Math.max(...lines.map((l) => l.scrollWidth), 1);
-      const tall = lines.reduce((s, l) => s + l.offsetHeight, 0) || 1;
-      const size = Math.min((el.clientWidth * 0.9 * 100) / widest, (el.clientHeight * 0.96 * 100) / tall);
-      el.style.fontSize = `${Math.max(8, Math.floor(size * 10) / 10)}px`;
-    };
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    void document.fonts?.ready.then(fit);
-    return () => ro.disconnect();
-  }, [ready]);
+  const [top, bottom] = GAME_TITLE_LINES.map((l) => l.toUpperCase()) as [string, string];
 
   const start = () => {
     audio.unlock(state.settings);
     audio.play('sparkle');
     dispatch({ type: 'NEW_GAME' });
   };
-  const img = (name: string, className: string) => {
-    const src = layerUrl(art, name);
-    return src ? <img className={className} src={src} alt="" draggable={false} /> : null;
-  };
+  // The glitter shapes are masked by the art itself, so they match the logo and Willa exactly.
+  const masks = {
+    ['--plate-mask' as string]: plate ? cssAssetUrl(art!.layers['title/logo']!.src) : 'none',
+    ['--willa-mask' as string]: willa ? cssAssetUrl(art!.layers['characters/willa-title']!.src) : 'none',
+  } as CSSProperties;
 
   return (
-    <div className={`title-screen${ready ? ' is-ready' : ''}`} data-testid="title-screen">
-      <div className="title-world" aria-hidden="true">
-        <div className="sky" />
-        <StarField height={62} />
-        <span className="shooting-star" />
-        {img('sky/moon', 'title-moon')}
-        {img('sky/cloud-a', 'title-cloud title-cloud--a')}
-        {img('sky/cloud-b', 'title-cloud title-cloud--b')}
-        <NightLife band={BAND} every={EVERY} paused={state.overlay !== 'none' || !ready} />
-        {img('forest/far', 'title-far')}
-        {img('forest/pine-a', 'title-tree title-tree--1')}
-        {img('forest/dead-a', 'title-tree title-tree--2')}
-        {img('forest/twisted-a', 'title-tree title-tree--3')}
-        {img('forest/pine-b', 'title-tree title-tree--4')}
-        {img('forest/ground-front', 'title-ground')}
-        {img('fx/fog-a', 'title-fog title-fog--1 fx-light')}
+    <div className={`title-screen banner${tall ? ' banner--tall' : ' banner--wide'}${ready ? ' is-ready' : ''}`} data-testid="title-screen" style={masks}>
+      {scene && <img className="banner__scene" src={scene} alt="" draggable={false} aria-hidden="true" />}
+      <span className="shooting-star" aria-hidden="true" />
+      <div className="fireflies" aria-hidden="true">
+        {Array.from({ length: 9 }, (_, i) => (
+          <span key={i} className={`firefly firefly--${i}`} />
+        ))}
       </div>
 
-      {/* The café: the open doorway shows the painted café inside; the sign carries the title. */}
-      <div className="title-house">
-        {art && (
-          <span className="title-house__inside" style={{ backgroundImage: `url("${layerUrl(art, 'tour/interior') ?? ''}")` }} aria-hidden="true" />
-        )}
-        {img('forest/cafe-house', 'title-house__art')}
-        <h1 ref={nameRef} className="title-house__name" aria-label={GAME_TITLE}>
-          {GAME_TITLE_LINES.map((line) => (
-            <span key={line} aria-hidden="true">
-              {line}
+      <h1 className="banner__logo magic-appear magic-appear--plate" aria-label={GAME_TITLE}>
+        {plate && <img className="banner__plate magic-appear__body" src={plate} alt="" draggable={false} aria-hidden="true" />}
+        <svg className="banner__name magic-appear__body" viewBox={`0 0 ${PLATE.w} ${PLATE.h}`} aria-hidden="true">
+          <defs>
+            <linearGradient id="name-cream" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stopColor="#fffdf4" />
+              <stop offset="0.55" stopColor="#fbe9c4" />
+              <stop offset="1" stopColor="#e8c48a" />
+            </linearGradient>
+            <linearGradient id="name-gold" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stopColor="#fff6b8" />
+              <stop offset="0.5" stopColor="#ffd247" />
+              <stop offset="1" stopColor="#f09a1e" />
+            </linearGradient>
+            <path id="plank-arc" d={PLANK_ARC} />
+            <path id="ribbon-arc" d={RIBBON_ARC} />
+          </defs>
+          {/* drop shadow, then the outlined letters */}
+          <text className="banner__line banner__line--top banner__line--shadow" dy="14">
+            <textPath href="#plank-arc" startOffset="50%">{top}</textPath>
+          </text>
+          <text className="banner__line banner__line--top" fill="url(#name-cream)">
+            <textPath href="#plank-arc" startOffset="50%">{top}</textPath>
+          </text>
+          <text className="banner__line banner__line--bottom banner__line--shadow" dy="10">
+            <textPath href="#ribbon-arc" startOffset="50%">{bottom}</textPath>
+          </text>
+          <text className="banner__line banner__line--bottom" fill="url(#name-gold)">
+            <textPath href="#ribbon-arc" startOffset="50%">{bottom}</textPath>
+          </text>
+        </svg>
+      </h1>
+
+      {willa && (
+        <div className="banner__willa magic-appear magic-appear--willa">
+          {/* The little cobblestone platform she stands on (there from the start; she appears on it). */}
+          {stand && (
+            <span className="banner__stand" aria-hidden="true">
+              <img src={stand} alt="" draggable={false} />
             </span>
-          ))}
-        </h1>
-        {img('fx/cat', 'title-house__cat')}
-        {img('fx/owl-perch', 'title-house__owl')}
-      </div>
-
-      <div className="title-front" aria-hidden="true">
-        {img('fx/fog-d', 'title-fog title-fog--2 fx-light')}
-        <div className="fireflies">
-          {Array.from({ length: 9 }, (_, i) => (
-            <span key={i} className={`firefly firefly--${i}`} />
-          ))}
+          )}
+          <img className="magic-appear__body" src={willa} alt="Willa Wisteria waves hello" draggable={false} />
+          <span className="banner__wand" aria-hidden="true">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <span key={i} className={`banner__spark banner__spark--${i}`} />
+            ))}
+          </span>
         </div>
-      </div>
-
-      {art && (
-        <img
-          className="title-willa"
-          src={layerUrl(art, 'characters/willa-title') ?? ''}
-          alt="Willa Wisteria waves hello"
-          draggable={false}
-        />
       )}
 
       <button type="button" className="play-btn" onClick={start} aria-label="Play" data-testid="start" disabled={!ready} />
