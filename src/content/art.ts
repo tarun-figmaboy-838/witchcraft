@@ -108,3 +108,18 @@ export function preloadCharacter(art: ArtManifest | null | undefined, id: Charac
     img.src = assetUrl(src);
   }
 }
+
+/**
+ * Warm the cache for the café (scene layers, Willa, every customer) in the background while the
+ * player is on the title / intro, so the café appears complete instead of piece by piece.
+ */
+export function preloadCafe(art: ArtManifest | null | undefined): void {
+  if (!art) return;
+  for (const [key, layer] of Object.entries(art.layers)) {
+    if (!/^(scene|props|ui|fx)\//.test(key)) continue;
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = assetUrl(layer.src);
+  }
+  for (const id of Object.keys(art.characters)) preloadCharacter(art, id as CharacterId);
+}

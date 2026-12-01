@@ -19,6 +19,7 @@ import { audio } from '../audio/AudioEngine';
 import { isTalking } from '../audio/talking';
 import { assetUrl } from '../content/assets';
 import { WORLD_HEIGHT_M, layerUrl, useArt } from '../content/art';
+import { clearSpriteReady, markSpriteReady } from '../game/spriteReady';
 import type { CharacterId } from '../game/types';
 import { RIG_STYLE, poseOffsets, syllableOpenness } from './rig';
 import type { RigMotion } from './rig';
@@ -48,6 +49,8 @@ interface Props {
    * turned toward the customer. Changing it cross-fades like turning.
    */
   readonly facing?: 'viewer' | 'customer';
+  /** Marks this key in spriteReady once the painted frames are loaded (see game/spriteReady). */
+  readonly readyKey?: string;
 }
 
 const POSE_NAMES = ALL_POSES;
@@ -69,10 +72,14 @@ function loadImage(url: string): Promise<HTMLImageElement | null> {
   return p;
 }
 
-export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metre, label, className, style, flip = false, drinkColor = '#b48cf0', facing = 'viewer' }: Props) {
+export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metre, label, className, style, flip = false, drinkColor = '#b48cf0', facing = 'viewer', readyKey }: Props) {
   const art = useArt();
   const data = art?.characters[id];
   const rootRef = useRef<HTMLDivElement>(null);
+  // A new sprite for this key is not on screen until its frames load again.
+  useEffect(() => () => {
+    if (readyKey) clearSpriteReady(readyKey);
+  }, [readyKey]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const live = useRef({ expression, motion, facing });
   live.current = { expression, motion, facing };
@@ -134,6 +141,7 @@ export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metr
       if (imgs.talk && data.mouth) patch = buildMouthPatch(imgs.talk, data.mouth);
       if (imgs['side-talk'] && data.mouthSide) patchSide = buildMouthPatch(imgs['side-talk'], data.mouthSide);
       root.dataset.ready = 'true';
+      if (readyKey) markSpriteReady(readyKey);
     });
     // The drink: the painted bottle tinted to the order's potion (same potion as the jug).
     if (bottleUrl) {
@@ -254,7 +262,7 @@ export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metr
       cancelAnimationFrame(raf);
       ro.disconnect();
     };
-  }, [data, id, bottleUrl, liquidUrl, drinkColor]);
+  }, [data, id, bottleUrl, liquidUrl, drinkColor, readyKey]);
 
   const a11y = label ? { role: 'img' as const, 'aria-label': label } : { 'aria-hidden': true as const };
   const classes = ['sprite', `sprite--${id}`, `sprite--${motion}`, flip ? 'is-flipped' : '', className].filter(Boolean).join(' ');

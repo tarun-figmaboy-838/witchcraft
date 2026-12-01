@@ -4,6 +4,7 @@
 import { MagicFx } from '../components/MagicFx';
 import { lazy, Suspense, useEffect } from 'react';
 import { audio } from '../audio/AudioEngine';
+import { preloadCafe, useArt } from '../content/art';
 import { GameProvider, useGame } from '../game/GameContext';
 import { CafeScene } from '../scenes/CafeScene';
 import { TitleScene } from '../scenes/TitleScene';
@@ -19,14 +20,20 @@ const ResultsScene = lazy(() => import('../scenes/ResultsScene'));
 /** While the title shows, fetch the intro and tutorial code in the background: Play starts at once. */
 function usePrefetchScenes() {
   const { state } = useGame();
+  const art = useArt();
   useEffect(() => {
     if (state.phase !== 'title') return undefined;
     const id = window.setTimeout(() => {
       void loadIntro();
       void loadTutorial();
     }, 1500);
-    return () => window.clearTimeout(id);
-  }, [state.phase]);
+    // Then the café art (characters, scene, UI), so the café never pops in piece by piece.
+    const cafe = window.setTimeout(() => preloadCafe(art), 3500);
+    return () => {
+      window.clearTimeout(id);
+      window.clearTimeout(cafe);
+    };
+  }, [state.phase, art]);
 }
 
 /** Background music follows the screen; settings apply everywhere. */

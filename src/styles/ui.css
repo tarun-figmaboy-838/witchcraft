@@ -668,12 +668,6 @@
 .pcard__den { font-size: 19px; color: #574d6e; }
 
 @keyframes card-float { 0%, 100% { transform: translateY(0) rotate(-0.8deg); } 50% { transform: translateY(-4px) rotate(0.8deg); } }
-@keyframes pour-flip {
-  0% { transform: none; }
-  30% { transform: translateY(-28px) rotateZ(-24deg) scale(1.05); }
-  55% { transform: translateY(-22px) rotateZ(-24deg) scale(1.05); }
-  100% { transform: translateY(6px) rotateY(180deg) scale(0.96); }
-}
 @media (max-width: 900px) {
   .pcard { width: 74px; height: 102px; }
   .pcard__num { font-size: 21px; }
@@ -1102,3 +1096,8 @@
 }
 .bubble.bubble--tail-left::after { left: calc(16% - var(--tail) / 2); }
 .bubble--compact { padding: clamp(6px, 1cqh, 11px) clamp(12px, 1.8cqh, 18px) clamp(7px, 1.1cqh, 12px); }
+
+/* A used card shows only its back: the front face is hidden as the flip passes edge-on
+   (backface-visibility alone fails in Chrome when the face holds blended layers like the bottle). */
+.pcard.is-used .pcard__front { animation: card-front-out 900ms linear forwards; }
+@keyframes card-front-out { 0%, 48% { opacity: 1; } 52%, 100% { opacity: 0; } }

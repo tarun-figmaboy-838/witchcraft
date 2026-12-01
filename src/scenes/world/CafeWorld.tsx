@@ -148,6 +148,7 @@ export function CafeWorld(props: Props) {
           {props.customer && (
             <CharacterSprite
               key={props.customerKey}
+              readyKey={props.customerKey}
               id={props.customer}
               metre={METRE}
               expression={props.customerExpression}

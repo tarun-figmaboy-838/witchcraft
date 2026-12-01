@@ -6,6 +6,7 @@ import { CUSTOMERS } from '../content/characters';
 import { currentUnits } from '../game/rules';
 import { getOrder } from '../content/orders';
 import { arrivalDelayMs } from '../content/timings';
+import { whenSpriteReady } from '../game/spriteReady';
 import type { GameState } from '../game/state';
 import { audio } from './AudioEngine';
 import { preloadLines, sayLine, sayLines } from './vo';
@@ -79,7 +80,10 @@ export function useGameAudio(state: GameState) {
           // The customer speaks once they have walked up (same delay as their speech bubble).
           const lines = [`${id}-request`, ...(state.orderIndex === 0 && misses === 0 ? ['ins-firstOrder'] : [])];
           const delay = arrivalDelayMs(state.orderIndex, state.settings.reducedMotion);
-          window.setTimeout(() => (voice ? sayLines(lines) : audio.voice(customer.voice.pitch, customer.voice.wave, 4)), delay);
+          // Only once the customer is on screen (same signal as their bubble), then the walk-up.
+          whenSpriteReady(getOrder(state.orderIndex).id, () => {
+            window.setTimeout(() => (voice ? sayLines(lines) : audio.voice(customer.voice.pitch, customer.voice.wave, 4)), delay);
+          });
         }
         break;
       case 'serving':

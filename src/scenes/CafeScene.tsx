@@ -9,6 +9,7 @@ import { lineSeconds } from '../audio/vo';
 import { CUSTOMERS } from '../content/characters';
 import { FEEDBACK, ORDER_REQUESTS, REWARD } from '../content/dialogue';
 import { arrivalDelayMs } from '../content/timings';
+import { whenSpriteReady } from '../game/spriteReady';
 import { preloadCharacter, useArt } from '../content/art';
 import { ORDER_COUNT, ORDERS } from '../content/orders';
 import type { Expression, Motion } from '../components/CharacterSprite';
@@ -128,8 +129,15 @@ export function CafeScene() {
   // Character first, then words: a new customer walks up and only then does their bubble appear.
   const [arrivedOrder, setArrivedOrder] = useState<string | null>(null);
   useEffect(() => {
-    const id = window.setTimeout(() => setArrivedOrder(order.id), arrivalDelayMs(state.orderIndex, state.settings.reducedMotion));
-    return () => window.clearTimeout(id);
+    // The walk-up starts once the customer is actually drawn (their art may still be loading).
+    let id = 0;
+    const cancel = whenSpriteReady(order.id, () => {
+      id = window.setTimeout(() => setArrivedOrder(order.id), arrivalDelayMs(state.orderIndex, state.settings.reducedMotion));
+    });
+    return () => {
+      cancel();
+      window.clearTimeout(id);
+    };
     // Only a new order restarts the arrival (retries keep the customer at the counter).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [order.id]);
