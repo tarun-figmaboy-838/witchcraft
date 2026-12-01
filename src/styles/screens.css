@@ -532,13 +532,13 @@
   position: absolute;
   inset: 6% 4% 30%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(240, 228, 255, 0.95), rgba(190, 150, 255, 0.45) 55%, transparent);
+  background: radial-gradient(closest-side, rgba(225, 205, 255, 0.6), rgba(180, 140, 255, 0.3) 55%, transparent);
   pointer-events: none;
   animation: willa-glow 1500ms ease-out 450ms both;
 }
 @keyframes willa-appear {
-  0% { opacity: 0; transform: scale(0.86) translateY(2cqh); filter: brightness(2.4) saturate(0.4); }
-  40% { opacity: 1; filter: brightness(1.7) saturate(0.8); }
+  0% { opacity: 0; transform: scale(0.88) translateY(2cqh); filter: brightness(1.5) saturate(0.85) drop-shadow(0 0 2cqh rgba(200, 170, 255, 0.9)); }
+  45% { opacity: 1; filter: brightness(1.2) drop-shadow(0 0 1.4cqh rgba(200, 170, 255, 0.7)); }
   100% { opacity: 1; transform: none; filter: none; }
 }
 @keyframes willa-glow { 0% { opacity: 0; transform: scale(0.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.5); } }

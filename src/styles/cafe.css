@@ -1327,3 +1327,21 @@
   .customer.is-enchanted::after { animation: none; opacity: 0; }
   .customer.is-enchanted .sprite__canvas { animation: none; }
 }
+
+/* Portrait phones: the jug sits near the right edge, so its amount / target tags sit just inside
+   the jug's right side (on top of the glass) instead of running off-screen; Willa is out of view,
+   so her bubble has no tail (it reads as narration). */
+@container stage (max-aspect-ratio: 0.9) {
+  .vessel__mark--level,
+  .vessel__target-tag,
+  .jugs--two .vessel:first-child .vessel__target-tag { left: auto; right: 3%; margin: 0; z-index: 4; }
+  .vessel:has(.vessel__mark--level) { z-index: 3; }
+  .world .bubble.bubble--willa::after { display: none; }
+}
+/* Portrait phones: the jug is near the right edge, so the equation board grows LEFT from the
+   jug's right edge (long equations stay on screen). */
+@container stage (max-aspect-ratio: 0.9) {
+  .work__recipe { left: auto; right: 0; translate: none; }
+}
+/* The coin stack sits on the counter front, clear of the jug's brass base. */
+.work__coins { top: calc(100% + 3.4cqh); }

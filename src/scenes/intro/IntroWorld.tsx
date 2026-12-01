@@ -655,7 +655,13 @@ function Atmosphere({ clock, art }: { clock: MutableRefObject<IntroClock>; art: 
     const rand = seeded(5);
     return Array.from({ length: 12 }, () => {
       const p = PATH.getPointAt(rand());
-      return { x: p.x + (rand() - 0.5) * 22, y: 1.2 + rand() * 1.5, z: p.z + (rand() - 0.5) * 10, s: 10 + rand() * 10, speed: 0.15 + rand() * 0.3 };
+      const x = p.x + (rand() - 0.5) * 22;
+      const lift = rand();
+      const z = p.z + (rand() - 0.5) * 10;
+      const size = 10 + rand() * 10;
+      // The sheet's bottom edge floats just above the ground (a sheet dipping into the ground was
+      // cut off in a hard straight line).
+      return { x, y: size * 0.19 + 0.15 + lift * 0.6, z, s: size, speed: 0.15 + rand() * 0.3 };
     });
   }, []);
 
@@ -677,7 +683,9 @@ function Atmosphere({ clock, art }: { clock: MutableRefObject<IntroClock>; art: 
     sheets.current.forEach((m, i) => {
       const s = sheetSpots[i]!;
       m.position.x = s.x + Math.sin(t * s.speed + i) * 3;
-      m.lookAt(camera.position.x, m.position.y, camera.position.z);
+      // Always face the camera (from the high opening view the sheets lie flat as soft mist,
+      // instead of tall bright streaks seen edge-on).
+      m.quaternion.copy(camera.quaternion);
     });
   });
 

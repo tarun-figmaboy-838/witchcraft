@@ -160,7 +160,9 @@ export function PourFx({ trigger, color }: { readonly trigger: PourTrigger | nul
         frames.push({ transform: t(prev.x, prev.y, tilt + (add ? 4 : 0), 1), opacity: 1, offset: at(lastOff + 90), easing: 'cubic-bezier(.45,0,.55,1)' });
         frames.push({ transform: t((prev.x + o.x) / 2, Math.min(prev.y, o.y) - size * 0.25, add ? 70 : 165, 1), opacity: 1, offset: at((lastOff + w.on) / 2 + 60), easing: 'cubic-bezier(.45,0,.55,1)' });
       }
-      frames.push({ transform: t(o.x, o.y, tilt, 1), opacity: 1, offset: at(w.on + (k === 0 ? 190 : 150)), easing: 'cubic-bezier(.45,0,.4,1)' });
+      // The first jug: the flow starts as the bottle passes level. A later jug: the bottle is
+      // already tipped over it when the flow restarts (no stream from mid-glide).
+      frames.push({ transform: t(o.x, o.y, tilt, 1), opacity: 1, offset: at(w.on + (k === 0 ? 190 : -40)), easing: 'cubic-bezier(.45,0,.4,1)' });
       frames.push({ transform: t(o.x, o.y, tilt + (add ? 8 : 0), 1), opacity: 1, offset: at(w.off) });
     });
     const last = overs[overs.length - 1]!;
