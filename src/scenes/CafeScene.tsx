@@ -183,6 +183,14 @@ export function CafeScene() {
     const who = document.querySelector('.customer')?.getBoundingClientRect();
     if (state.phase === 'success' && jug) magicBurst(jug.left + jug.width / 2, jug.top + jug.height * 0.45, blend);
     if (state.phase === 'feedback' && who) smokePuff(who.left + who.width / 2, who.top + who.height * 0.35);
+    // The potion works its magic on the monster who drank it: a sparkle shower in the potion's
+    // colour bursts from them, then a second one higher up (with the aura + glow-up in CSS).
+    if (state.phase === 'success' && who) {
+      magicBurst(who.left + who.width / 2, who.top + who.height * 0.45, blend);
+      const id = window.setTimeout(() => magicBurst(who.left + who.width / 2, who.top + who.height * 0.18, blend), 650);
+      return () => window.clearTimeout(id);
+    }
+    return undefined;
     // Fire once per phase entry.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.phase, state.phaseToken]);
@@ -262,6 +270,7 @@ export function CafeScene() {
           customerMotion={paying && state.phase === 'reward' ? 'pay' : mood === 'arriving' && state.orderIndex === 0 ? 'idle' : MOTION[mood]}
           customerArriving={mood === 'arriving' && state.orderIndex > 0}
           leavingCustomer={leaver}
+          customerEnchanted={mood === 'success'}
           customerLabel={`${customer.description}${mood === 'mishap' ? `. ${customer.mishapCaption}` : mood === 'success' ? `. ${customer.successCaption}` : ''}`}
           willaExpression={mood === 'mishap' ? 'oops' : mood === 'success' ? 'happy' : 'idle'}
           // She turns to the customer while they order, drink and react; to the player while the

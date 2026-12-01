@@ -33,6 +33,8 @@ interface Props {
   readonly customerMotion: Motion;
   readonly customerLabel: string;
   readonly customerArriving: boolean;
+  /** The potion just worked: a magic aura, sparkle ring and glow-up in the potion's colour. */
+  readonly customerEnchanted?: boolean;
   /** The previous customer walking back out through the door (for a moment after an order). */
   readonly leavingCustomer?: { readonly key: string; readonly id: CustomerId } | null;
   readonly willaExpression: Expression;
@@ -168,7 +170,8 @@ export function CafeWorld(props: Props) {
               expression={props.customerExpression}
               motion={props.customerMotion}
               drinkColor={props.potionColor}
-              className={`customer${props.customerArriving ? ' is-arriving' : ''}`}
+              className={`customer${props.customerArriving ? ' is-arriving' : ''}${props.customerEnchanted ? ' is-enchanted' : ''}`}
+              style={props.potionColor ? ({ ['--potion' as string]: props.potionColor } as CSSProperties) : undefined}
               label={props.customerLabel}
             />
           )}

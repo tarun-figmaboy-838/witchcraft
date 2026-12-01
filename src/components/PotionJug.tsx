@@ -14,7 +14,7 @@
 import type { CSSProperties } from 'react';
 import { layerUrl, useArt } from '../content/art';
 import { formatAmountWithMixed, formatFraction, splitIntoVessels } from '../game/rules';
-import { POUR_MS, STREAM_AT, STREAM_FOR } from './PourFx';
+import { FALL_MS, POUR_MS, STREAM_AT, STREAM_FOR, pourPlan } from './PourFx';
 import type { LiquidLayer } from '../game/mix';
 
 export type JugTone = 'normal' | 'wrong' | 'right';
@@ -60,6 +60,14 @@ export function PotionJug({ denominator, units, previousUnits, liquidColor, poti
   const surfaceVessel = units > denominator ? 1 : 0;
   const amountLabel = units === 0 ? null : `${formatFraction(units, denominator)} ${units > denominator ? 'cups' : 'cup'}`;
 
+  // Each jug's level rises only while the stream lands in it (a pour past one cup fills the first
+  // jug, then the second — see pourPlan).
+  const plan = pouring && previousUnits !== null ? pourPlan(previousUnits, units, denominator) : null;
+  const timingFor = (index: number) => {
+    const w = plan?.find((p) => p.vessel === index);
+    return w ? { delay: Math.round(w.on + FALL_MS - 20), ms: Math.round(w.off - w.on + 120) } : null;
+  };
+
   const vessel = (index: number) => {
     const cells: CellKind[] = Array.from({ length: denominator }, (_, local) => classify(index * denominator + local, units, previousUnits, target));
     const vesselUnits = index === 0 ? first : second;
@@ -79,6 +87,7 @@ export function PotionJug({ denominator, units, previousUnits, liquidColor, poti
         targetLevel={targetInThis ? localTarget : null}
         targetLabel={targetInThis && target !== null ? formatFraction(target, denominator) : null}
         gapLabel={targetInThis && target !== null ? `${diff} ${diff === 1 ? 'part' : 'parts'} ${units > target ? 'too much' : 'short'}` : null}
+        timing={timingFor(index)}
       />
     );
   };
@@ -107,6 +116,8 @@ export function PotionJug({ denominator, units, previousUnits, liquidColor, poti
 }
 
 interface VesselProps {
+  /** This jug's own pour timing (its level rises only while the stream lands in it). */
+  readonly timing: { readonly delay: number; readonly ms: number } | null;
   readonly index: number;
   readonly denominator: number;
   readonly units: number;
@@ -131,7 +142,7 @@ const CUP_TOP = 13;
 const CUP_BOTTOM = 89.5;
 const BOWL_LIP = 93;
 
-function Vessel({ index, denominator, units, cells, color, layers, tone, amountLabel, targetLevel, targetLabel, gapLabel }: VesselProps) {
+function Vessel({ index, denominator, units, cells, color, layers, tone, amountLabel, targetLevel, targetLabel, gapLabel, timing }: VesselProps) {
   const art = useArt();
   const glass = layerUrl(art, 'ui/jug-glass');
   const level = (u: number) => CUP_BOTTOM - ((CUP_BOTTOM - CUP_TOP) * u) / denominator; // % from top
@@ -149,6 +160,7 @@ function Vessel({ index, denominator, units, cells, color, layers, tone, amountL
   const topColor = local[local.length - 1]?.color ?? color;
   const liquidH = units > 0 ? ((BOWL_LIP - CUP_BOTTOM) + ((CUP_BOTTOM - CUP_TOP) * units) / denominator) / boxH : 0;
   const style = {
+    ...(timing ? { ['--pour-delay' as string]: `${timing.delay}ms`, ['--pour-ms' as string]: `${timing.ms}ms` } : {}),
     ['--liquid' as string]: topColor,
     ['--fill' as string]: (units / denominator).toFixed(4),
     ['--liquid-h' as string]: `${(liquidH * 100).toFixed(2)}%`,
