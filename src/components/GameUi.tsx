@@ -11,6 +11,8 @@ import type { Equation } from '../game/rules';
 import { Icon } from './Icon';
 import { WordReveal } from './WordReveal';
 import { markTalking, stopTalking } from '../audio/talking';
+import { audio } from '../audio/AudioEngine';
+import { useGame } from '../game/GameContext';
 
 // ---- HUD: hint, coins and menu float over the scene (top right) ---------------------------------
 // The instruction line is spoken (voice-over) and kept for screen readers only: the ghost hand,
@@ -221,10 +223,26 @@ export function SpeechBubble({ speaker, speakerId, amount, children, tone = 'nor
   const text = typeof children === 'string' ? children : null;
   // Long lines are shown one sentence at a time, each for its share of the voice line.
   const chunks = useMemo(() => (text && revealSeconds ? splitLine(text) : null), [text, revealSeconds]);
+  // A voiced line's bubble waits (hidden) until that character's voice actually starts, then pops
+  // in with its words in time (fallback after 1.6 s, e.g. voice off or a missing clip).
+  const { state: gameState } = useGame();
+  const waitForVoice = Boolean(speakerId && revealSeconds && gameState.settings.voice && gameState.settings.sound);
+  const [started, setStarted] = useState(!waitForVoice);
+  useEffect(() => {
+    if (started) return undefined;
+    const t0 = performance.now();
+    let raf = 0;
+    const check = () => {
+      if (audio.speaker === speakerId || performance.now() - t0 > 1600) setStarted(true);
+      else raf = requestAnimationFrame(check);
+    };
+    raf = requestAnimationFrame(check);
+    return () => cancelAnimationFrame(raf);
+  }, [started, speakerId]);
   const [chunk, setChunk] = useState(0);
   useEffect(() => {
     setChunk(0);
-    if (!chunks || chunks.length < 2 || !revealSeconds) return undefined;
+    if (!started || !chunks || chunks.length < 2 || !revealSeconds) return undefined;
     const words = chunks.map((c) => c.split(/\s+/).length);
     const total = words.reduce((s, n) => s + n, 0);
     const timers: number[] = [];
@@ -234,12 +252,12 @@ export function SpeechBubble({ speaker, speakerId, amount, children, tone = 'nor
       timers.push(window.setTimeout(() => setChunk(i + 1), at * 1000));
     }
     return () => timers.forEach((t) => window.clearTimeout(t));
-  }, [chunks, revealSeconds]);
+  }, [chunks, revealSeconds, started]);
   useEffect(() => {
-    if (!speakerId || !revealSeconds) return undefined;
+    if (!started || !speakerId || !revealSeconds) return undefined;
     markTalking(speakerId, revealSeconds + (chunks ? (chunks.length - 1) * 0.25 : 0));
     return () => stopTalking(speakerId);
-  }, [speakerId, revealSeconds, chunks]);
+  }, [speakerId, revealSeconds, chunks, started]);
   // Fit beside the jug on every layout change (resize, chunk change, jug appearing).
   useLayoutEffect(() => {
     const el = ref.current;
@@ -273,14 +291,14 @@ export function SpeechBubble({ speaker, speakerId, amount, children, tone = 'nor
   const total = chunks ? chunks.reduce((s, c) => s + c.split(/\s+/).length, 0) : 0;
   const seconds = revealSeconds && total ? Math.max(0.8, (revealSeconds * words) / total) : 0;
   return (
-    <div ref={ref} className={`bubble bubble--${tone}${className ? ` ${className}` : ''}`} style={style} data-testid="speech-bubble">
+    <div ref={ref} className={`bubble bubble--${tone}${className ? ` ${className}` : ''}${started ? '' : ' is-waiting'}`} style={style} data-testid="speech-bubble">
       <span className="visually-hidden">
         {speaker} says: {text}
       </span>
       {amount && <span className="bubble__amount fraction">{amount}</span>}
       {children !== null && children !== undefined && (
         <span className="bubble__text" aria-hidden={shown ? true : undefined}>
-          {shown ? <WordReveal key={chunk} text={shown} seconds={seconds} /> : children}
+          {shown && started ? <WordReveal key={chunk} text={shown} seconds={seconds} /> : children}
         </span>
       )}
     </div>

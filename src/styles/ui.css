@@ -1114,3 +1114,6 @@
 }
 .pbottle__glass,
 .pbottle__cork { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* A voiced bubble waits (invisible, already laid out) until its voice starts. */
+.bubble.is-waiting { visibility: hidden; animation: none; }

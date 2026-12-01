@@ -30,18 +30,28 @@ function usePrefetchScenes() {
       void loadIntro();
       void loadTutorial();
     }, 1500);
-    // Then the café art (characters, scene, UI), so the café never pops in piece by piece.
+    return () => window.clearTimeout(id);
+  }, [state.phase]);
+  // Once, as soon as the art manifest is known (even if Play is pressed right away): the café art
+  // (characters, scene, UI) and the first voice clips, gently in the background.
+  useEffect(() => {
+    if (!art) return undefined;
     const cafe = window.setTimeout(() => {
       preloadCafe(art, [getOrder(0).customerId, getOrder(1).customerId]);
-      // Voice clips for the tutorial and the first customer: they start the moment their bubble shows.
       const first = getOrder(0).customerId;
       preloadLines([...PRACTICE_STEPS.map((_, i) => `tut-${i}`), `${first}-request`, 'ins-firstOrder']);
-    }, 3500);
-    return () => {
-      window.clearTimeout(id);
-      window.clearTimeout(cafe);
+    }, 1500);
+    // Voice clips can only be decoded once sound is unlocked (the Play tap): warm them then too.
+    const warmVoice = () => {
+      const first = getOrder(0).customerId;
+      preloadLines([...PRACTICE_STEPS.map((_, i) => `tut-${i}`), `${first}-request`, 'ins-firstOrder']);
     };
-  }, [state.phase, art]);
+    window.addEventListener('audio-unlocked', warmVoice, { once: true });
+    return () => {
+      window.clearTimeout(cafe);
+      window.removeEventListener('audio-unlocked', warmVoice);
+    };
+  }, [art]);
 }
 
 /** Background music follows the screen; settings apply everywhere. */

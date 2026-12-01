@@ -48,7 +48,7 @@ export function useGameAudio(state: GameState) {
     // as the customer just arriving, so their request is spoken.
     if (!before) {
       if (state.phase !== 'orderDialogue') return;
-      before = { ...state, phase: 'tutorial' };
+      before = { ...state, phase: 'tutorial', phaseToken: state.phaseToken - 1 };
     }
     const order = getOrder(state.orderIndex);
     const id = order.customerId;

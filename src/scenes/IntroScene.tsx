@@ -148,14 +148,14 @@ export default function IntroScene() {
   const willaPose = hiccuping ? 'oops' : settled ? 'idle' : line?.pose ?? 'idle';
   const touring = inPartB && b < HOUSE_TOUR && !threeFailed;
   // Willa materialises with magic as the house tour fades out (she is hidden behind the tour).
-  const willaHidden = touring && b < HOUSE_TOUR - TOUR_TURN;
-  const willaRevealing = inPartB && !threeFailed && b >= HOUSE_TOUR - TOUR_TURN && b < HOUSE_TOUR + 1.8;
+  const willaHidden = touring && b < HOUSE_TOUR - 0.15;
+  const willaRevealing = inPartB && !threeFailed && b >= HOUSE_TOUR - 0.15 && b < HOUSE_TOUR + 2.4;
   useEffect(() => {
     if (!willaRevealing) return undefined;
     const id = window.setTimeout(() => {
       const w = document.querySelector('.intro__stage .willa')?.getBoundingClientRect();
       if (w && w.width > 0) magicBurst(w.left + w.width / 2, w.top + w.height * 0.42, '#d9c2ff');
-    }, 120);
+    }, 40);
     return () => window.clearTimeout(id);
   }, [willaRevealing]);
 
