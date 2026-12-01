@@ -133,6 +133,8 @@ function Sky({ moonUrl, cloudUrls, panoramaUrl, clock }: { moonUrl: string; clou
       const p = cloudPlacements[i]!;
       mesh.position.x = p.x + ((t * p.speed + 40) % 90) - 40;
       mesh.lookAt(camera.position);
+      // A cloud right beside the camera dissolves (no huge crisp shape at the screen edge).
+      (mesh.material as THREE.MeshBasicMaterial).opacity = 0.55 * smooth(p.s * 0.45, p.s * 1.1, mesh.position.distanceTo(camera.position));
     });
     if (stars.current) (stars.current.material as THREE.PointsMaterial).opacity = 0.45 + Math.sin(t * 1.7) * 0.2;
     if (dome.current) dome.current.rotation.y = t * 0.006; // the painted clouds drift slowly
@@ -683,9 +685,10 @@ function Atmosphere({ clock, art }: { clock: MutableRefObject<IntroClock>; art: 
     sheets.current.forEach((m, i) => {
       const s = sheetSpots[i]!;
       m.position.x = s.x + Math.sin(t * s.speed + i) * 3;
-      // Always face the camera (from the high opening view the sheets lie flat as soft mist,
-      // instead of tall bright streaks seen edge-on).
+      // Always face the camera, and only near the ground: ground mist fades out while the camera
+      // is high (the opening view) and drifts in as it swoops down.
       m.quaternion.copy(camera.quaternion);
+      (m.material as THREE.MeshBasicMaterial).opacity = 0.42 * smooth(30, 12, camera.position.y);
     });
   });
 
