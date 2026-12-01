@@ -153,6 +153,7 @@ export function CafeWorld(props: Props) {
               id={props.leavingCustomer.id}
               metre={METRE}
               motion="walk"
+              away
               className="customer is-leaving"
               style={customerPlacement(art, props.leavingCustomer.id)}
               label=""

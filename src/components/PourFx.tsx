@@ -285,9 +285,10 @@ export function PourFx({ trigger, color }: { readonly trigger: PourTrigger | nul
         corkEl.animate(
           [
             { transform: 'translate(0, 0) rotate(0deg)', opacity: 1, offset: 0 },
-            { transform: 'translate(0, 0) rotate(0deg)', opacity: 1, offset: 0.09 },
-            { transform: `translate(${size * 0.5}px, ${-size * 1.1}px) rotate(160deg)`, opacity: 1, offset: 0.18 },
-            { transform: `translate(${size * 0.9}px, ${-size * 0.6}px) rotate(300deg)`, opacity: 0, offset: 0.27 },
+            // Pop! right as the bottle leaves the card — gone before it swings or tips.
+            { transform: 'translate(0, 0) rotate(0deg)', opacity: 1, offset: 0.04 },
+            { transform: `translate(${size * 0.35}px, ${-size * 0.8}px) rotate(140deg)`, opacity: 1, offset: 0.09 },
+            { transform: `translate(${size * 0.7}px, ${-size * 0.6}px) rotate(260deg)`, opacity: 0, offset: 0.14 },
             { transform: 'translate(0, 0)', opacity: 0, offset: 1 },
           ],
           { duration: POUR_MS, fill: 'forwards' },
@@ -295,7 +296,7 @@ export function PourFx({ trigger, color }: { readonly trigger: PourTrigger | nul
       );
     }
     const timers = [
-      window.setTimeout(() => audio.play('pop'), POUR_MS * 0.1),
+      window.setTimeout(() => audio.play('pop'), POUR_MS * 0.045),
       window.setTimeout(() => audio.play(add ? 'pourStream' : 'slurp'), tOn + FALL * 0.6),
       window.setTimeout(() => audio.play('splash'), tOn + FALL),
     ];

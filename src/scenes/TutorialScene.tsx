@@ -45,10 +45,15 @@ export default function TutorialScene() {
   // Pour effect for each committed practice portion (not for Undo).
   const [pour, setPour] = useState<PourTrigger | null>(null);
   const [pouring, setPouring] = useState(false);
+  // Known history length: a portion just committed shows as "pouring" in the SAME render, so the
+  // jug waits for the stream instead of starting to fill before the bottle arrives.
+  const [seenLen, setSeenLen] = useState(p.history.length);
+  const justPoured = p.history.length > seenLen;
   const seen = useRef(p.history.length);
   useEffect(() => {
     const grew = p.history.length > seen.current;
     seen.current = p.history.length;
+    setSeenLen(p.history.length);
     const last = p.history[p.history.length - 1];
     const card = last ? p.cards.find((c) => c.id === last.cardId) : undefined;
     if (grew && last && card) {
@@ -118,7 +123,7 @@ export default function TutorialScene() {
               <RecipeStrip equation={p.equation} tone={p.tone} emptyText="The practice jug is empty." />
             </div>
             <PotionJug
-              pouring={pouring}
+              pouring={pouring || justPoured}
               denominator={p.order.denominator}
               units={p.units}
               previousUnits={p.previousUnits}

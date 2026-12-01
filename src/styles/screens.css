@@ -518,8 +518,28 @@
   mask-composite: intersect;
 }
 
-/* Smooth scene changes: the 3D forest fades in once it is ready (no pop over its loader), and
-   the tutorial fades in after Skip (no hard cut). */
+/* Smooth scene changes: the 3D forest fades in once it is ready (no pop over its loader). The
+   intro ends on the same café view the tutorial starts on, so that change is seamless. */
 .intro__canvas { opacity: 0; transition: opacity 900ms ease; }
 .intro:has(.letterbox.is-on) .intro__canvas { opacity: 1; }
-[data-testid='tutorial'] { animation: fade-in 450ms ease both; }
+
+/* Willa materialises with magic as the house tour fades out: a glow blooms, she brightens in and
+   settles (the sparkle burst comes from MagicFx). */
+.intro__stage.is-touring .willa { opacity: 0; }
+.intro__stage.is-revealing .willa { animation: willa-appear 1400ms cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.intro__stage.is-revealing .willa::after {
+  content: '';
+  position: absolute;
+  inset: 6% 4% 30%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(240, 228, 255, 0.95), rgba(190, 150, 255, 0.45) 55%, transparent);
+  pointer-events: none;
+  animation: willa-glow 1400ms ease-out both;
+}
+@keyframes willa-appear {
+  0% { opacity: 0; transform: scale(0.86) translateY(2cqh); filter: brightness(2.4) saturate(0.4); }
+  40% { opacity: 1; filter: brightness(1.7) saturate(0.8); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes willa-glow { 0% { opacity: 0; transform: scale(0.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.5); } }
+@media (prefers-reduced-motion: reduce) { .intro__stage.is-revealing .willa, .intro__stage.is-revealing .willa::after { animation: none; } }

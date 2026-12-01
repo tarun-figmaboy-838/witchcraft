@@ -42,9 +42,14 @@ export function useGameAudio(state: GameState) {
   }, []);
 
   useEffect(() => {
-    const before = prev.current;
+    let before = prev.current;
     prev.current = state;
-    if (!before) return;
+    // The café can open straight into a customer's turn (e.g. right after the tutorial): treat it
+    // as the customer just arriving, so their request is spoken.
+    if (!before) {
+      if (state.phase !== 'orderDialogue') return;
+      before = { ...state, phase: 'tutorial' };
+    }
     const order = getOrder(state.orderIndex);
     const id = order.customerId;
     const customer = CUSTOMERS[id];

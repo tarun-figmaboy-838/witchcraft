@@ -6,6 +6,8 @@ import { lazy, Suspense, useEffect } from 'react';
 import { audio } from '../audio/AudioEngine';
 import { preloadCafe, useArt } from '../content/art';
 import { getOrder } from '../content/orders';
+import { PRACTICE_STEPS } from '../content/tutorial';
+import { preloadLines } from '../audio/vo';
 import { GameProvider, useGame } from '../game/GameContext';
 import { CafeScene } from '../scenes/CafeScene';
 import { TitleScene } from '../scenes/TitleScene';
@@ -29,7 +31,12 @@ function usePrefetchScenes() {
       void loadTutorial();
     }, 1500);
     // Then the café art (characters, scene, UI), so the café never pops in piece by piece.
-    const cafe = window.setTimeout(() => preloadCafe(art, [getOrder(0).customerId, getOrder(1).customerId]), 3500);
+    const cafe = window.setTimeout(() => {
+      preloadCafe(art, [getOrder(0).customerId, getOrder(1).customerId]);
+      // Voice clips for the tutorial and the first customer: they start the moment their bubble shows.
+      const first = getOrder(0).customerId;
+      preloadLines([...PRACTICE_STEPS.map((_, i) => `tut-${i}`), `${first}-request`, 'ins-firstOrder']);
+    }, 3500);
     return () => {
       window.clearTimeout(id);
       window.clearTimeout(cafe);

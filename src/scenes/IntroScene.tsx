@@ -27,6 +27,7 @@ import { IntroWorld } from './intro/IntroWorld';
 import type { IntroClock } from './intro/IntroWorld';
 import { CafeWorld } from './world/CafeWorld';
 import { TourView, preloadTour } from './intro/TourView';
+import { magicBurst } from '../components/MagicFx';
 
 class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
   override state = { failed: false };
@@ -146,6 +147,17 @@ export default function IntroScene() {
   const scoopUp = b >= PART_B_BEATS.scoopRise;
   const willaPose = hiccuping ? 'oops' : settled ? 'idle' : line?.pose ?? 'idle';
   const touring = inPartB && b < HOUSE_TOUR && !threeFailed;
+  // Willa materialises with magic as the house tour fades out (she is hidden behind the tour).
+  const willaHidden = touring && b < HOUSE_TOUR - TOUR_TURN;
+  const willaRevealing = inPartB && !threeFailed && b >= HOUSE_TOUR - TOUR_TURN && b < HOUSE_TOUR + 1.8;
+  useEffect(() => {
+    if (!willaRevealing) return undefined;
+    const id = window.setTimeout(() => {
+      const w = document.querySelector('.intro__stage .willa')?.getBoundingClientRect();
+      if (w && w.width > 0) magicBurst(w.left + w.width / 2, w.top + w.height * 0.42, '#d9c2ff');
+    }, 120);
+    return () => window.clearTimeout(id);
+  }, [willaRevealing]);
 
   // Willa's voice-over for each line (the speech bubble always shows the words too).
   useEffect(() => {
@@ -207,7 +219,7 @@ export default function IntroScene() {
               <TourView art={art} clock={clock} leaving={b > HOUSE_TOUR - TOUR_TURN} />
             </Suspense>
           )}
-          <main className={`stage intro__stage${b < HOUSE_TOUR + 0.6 ? ' is-arriving' : ''}`}>
+          <main className={`stage intro__stage${b < HOUSE_TOUR + 0.6 ? ' is-arriving' : ''}${willaHidden ? ' is-touring' : ''}${willaRevealing ? ' is-revealing' : ''}`}>
             <CafeWorld
               customer={settled ? firstOrder.customerId : null}
               customerKey="intro-first-customer"

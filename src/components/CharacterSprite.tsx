@@ -49,6 +49,8 @@ interface Props {
    * turned toward the customer. Changing it cross-fades like turning.
    */
   readonly facing?: 'viewer' | 'customer';
+  /** Walking away from the viewer (leaving through the door): the painted back-view walk. */
+  readonly away?: boolean;
   /** Marks this key in spriteReady once the painted frames are loaded (see game/spriteReady). */
   readonly readyKey?: string;
 }
@@ -74,7 +76,7 @@ function loadImage(url: string): Promise<HTMLImageElement | null> {
   return p;
 }
 
-export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metre, label, className, style, flip = false, drinkColor = '#b48cf0', facing = 'viewer', readyKey }: Props) {
+export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metre, label, className, style, flip = false, drinkColor = '#b48cf0', facing = 'viewer', readyKey, away = false }: Props) {
   const art = useArt();
   const data = art?.characters[id];
   const rootRef = useRef<HTMLDivElement>(null);
@@ -83,8 +85,8 @@ export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metr
     if (readyKey) clearSpriteReady(readyKey);
   }, [readyKey]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const live = useRef({ expression, motion, facing });
-  live.current = { expression, motion, facing };
+  const live = useRef({ expression, motion, facing, away });
+  live.current = { expression, motion, facing, away };
   const bottleUrl = layerUrl(art, 'ui/potion-bottle');
   const liquidUrl = layerUrl(art, 'ui/potion-bottle-liquid');
 
@@ -200,7 +202,11 @@ export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metr
       // Painted action poses (full pose sheets): walking alternates the two steps, drinking and
       // paying show their own painting; otherwise the expression (talk = idle + moving mouth).
       const action: PoseName | null =
-        mo === 'walk' && imgs['walk-a'] && imgs['walk-b']
+        mo === 'walk' && live.current.away && imgs['back-a'] && imgs['back-b']
+          ? Math.floor((now - motionStart) / 260) % 2 === 0
+            ? 'back-a'
+            : 'back-b'
+          : mo === 'walk' && imgs['walk-a'] && imgs['walk-b']
           ? Math.floor((now - motionStart) / 260) % 2 === 0
             ? 'walk-a'
             : 'walk-b'
@@ -216,7 +222,8 @@ export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metr
         // idle ⇄ talk share the same drawing, and walk steps swap instantly (no cross-fade).
         const sameDrawing =
           ((nextPose === 'idle' || nextPose === 'talk') && (pose === 'idle' || pose === 'talk')) ||
-          (nextPose.startsWith('walk') && pose.startsWith('walk'));
+          (nextPose.startsWith('walk') && pose.startsWith('walk')) ||
+          (nextPose.startsWith('back') && pose.startsWith('back'));
         prevPose = pose;
         pose = nextPose;
         if (!sameDrawing) poseChangedAt = now;

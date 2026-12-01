@@ -291,7 +291,6 @@
 .jugs__row { display: flex; align-items: flex-end; gap: 1.4cqh; height: 100%; }
 
 .vessel {
-  --pour-ms: 480ms;
   position: relative;
   height: 100%;
   aspect-ratio: 520 / 1167;
@@ -512,7 +511,6 @@
 @keyframes splash { from { transform: translate(0, 0) scale(1); opacity: 1; } to { transform: translate(14px, -16px) scale(0.3); opacity: 0; } }
 
 /* ---------------------------------------------------------------- spooky potion liquid */
-.vessel { --pour-ms: 700ms; }
 .vessel__liquid { transition: height var(--pour-ms) cubic-bezier(0.3, 0.7, 0.3, 1) 380ms; overflow: hidden; }
 .vessel__liquid::before {
   /* slow swirling inner glow */
@@ -732,7 +730,6 @@
  * The level waits for the stream (--pour-delay) and rises while it runs (--pour-ms), so the
  * jug fills exactly as the potion falls in. Undo and resets move at once (no delay).
  */
-.vessel { --pour-ms: 520ms; }
 .vessel__liquid,
 .vessel__mark,
 .vessel__mist { transition-delay: 0ms; transition-duration: 520ms; }
@@ -1278,3 +1275,8 @@
   .wand-fx * { animation: none !important; }
   .wand-fx__mote { display: none; }
 }
+
+/* The "Target … / parts too much" tag is always on top of the glass. With two jugs, the first
+   jug's tag opens to its LEFT (never over the second jug). */
+.vessel:has(.vessel__target-tag) { z-index: 3; }
+.jugs--two .vessel:first-child .vessel__target-tag { left: auto; right: 100%; margin-left: 0; margin-right: 0.6cqh; align-items: flex-end; }

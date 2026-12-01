@@ -102,8 +102,12 @@ export function drawWarped(ctx: CanvasRenderingContext2D, src: CanvasImageSource
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   // Below the feet (tail tips, effects) is drawn unbent.
+  // Strip edges are snapped to whole device-pixel rows so neighbouring strips meet exactly: no
+  // overlap (which shows as bright lines across see-through paint like smoke) and no gaps.
+  const snap = (y: number) => Math.round(y + origin.y) - origin.y;
   if (data.height > base) {
-    ctx.drawImage(src, 0, base, data.width, data.height - base, footX * k - footX * k * o.sx + o.dx * k, (base + o.lift) * k, data.width * k * o.sx, (data.height - base) * k);
+    const top = snap((base + o.lift) * k);
+    ctx.drawImage(src, 0, base, data.width, data.height - base, footX * k - footX * k * o.sx + o.dx * k, top, data.width * k * o.sx, (data.height - base) * k);
   }
   // The WHOLE painting above the feet is drawn (taller poses — arms up, wings, steam, sparkles —
   // reach above the idle head); the bend weights follow the body (u = 1 at the idle head top).
@@ -117,7 +121,9 @@ export function drawWarped(ctx: CanvasRenderingContext2D, src: CanvasImageSource
     const ox = o.dx + o.bend(u) * span;
     const h = (sy1 - sy0) * k * vs;
     const yTop = yBottom - h;
-    ctx.drawImage(src, 0, sy0, data.width, sy1 - sy0, footX * k - footX * k * hs + ox * k, yTop, data.width * k * hs, h + 0.75);
+    const top = snap(yTop);
+    const rows = snap(yBottom) - top;
+    if (rows > 0) ctx.drawImage(src, 0, sy0, data.width, sy1 - sy0, footX * k - footX * k * hs + ox * k, top, data.width * k * hs, rows);
     yBottom = yTop;
   }
   // Paying: gold coins leave the hand (chest height, front) and arc down to the right (the counter).
