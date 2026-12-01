@@ -15,7 +15,7 @@ type AudioPrefs = Pick<Settings, 'sound' | 'music' | 'voice'>;
 
 /** Music bus level, and while someone speaks. */
 const MUSIC_LEVEL = 0.34;
-const MUSIC_DUCKED = 0.1;
+const MUSIC_DUCKED = 0.07;
 
 export type SfxName =
   | 'tap'
@@ -50,6 +50,7 @@ type Ctx = AudioContext;
 
 class AudioEngine {
   private ctx: Ctx | null = null;
+  private unlockedOnce = false;
   private master: GainNode | null = null;
   private musicBus: GainNode | null = null;
   private sfxBus: GainNode | null = null;
@@ -88,15 +89,32 @@ class AudioEngine {
         this.voiceBus = ctx.createGain();
         this.musicBus.connect(this.master);
         this.sfxBus.connect(this.master);
-        this.voiceBus.connect(this.master);
+        // Voice sits clearly on top of music and effects: +7 dB, levelled by a gentle compressor
+        // (the Kokoro clips are mastered quietly, about −22 dB RMS).
+        const voiceComp = ctx.createDynamicsCompressor();
+        voiceComp.threshold.value = -20;
+        voiceComp.knee.value = 12;
+        voiceComp.ratio.value = 3.5;
+        voiceComp.attack.value = 0.004;
+        voiceComp.release.value = 0.2;
+        const voiceGain = ctx.createGain();
+        voiceGain.gain.value = 2.2;
+        this.voiceBus.connect(voiceComp);
+        voiceComp.connect(voiceGain);
+        voiceGain.connect(this.master);
         this.voiceAnalyser = ctx.createAnalyser();
         this.voiceAnalyser.fftSize = 512;
         this.voiceBus.connect(this.voiceAnalyser);
         this.levelBuffer = new Uint8Array(new ArrayBuffer(this.voiceAnalyser.fftSize));
         this.noise = this.makeNoise(ctx);
       }
+      const firstUnlock = this.ctx.state !== 'running' || !this.unlockedOnce;
       void this.ctx.resume().catch(() => undefined);
       this.applySettings(settings);
+      if (firstUnlock) {
+        this.unlockedOnce = true;
+        window.dispatchEvent(new Event('audio-unlocked'));
+      }
     } catch {
       this.failed = true;
       this.ctx = null;

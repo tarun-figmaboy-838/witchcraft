@@ -11,9 +11,10 @@ below are emulated viewports.
 | --- | --- | --- |
 | Type check (strict) | `npm run typecheck` | ✔ no errors |
 | Lint | `npm run lint` | ✔ no problems |
-| Unit tests | `npm test` | ✔ 92 passed (rules 42 · reducer 17 · save 16 · contrast 17) |
+| Unit tests | `npm test` | ✔ 96 passed (rules · reducer · save · contrast · potion mixing) |
 | Production build | `npm run build` | ✔ |
-| Browser tests, 4 projects | `npm run test:e2e` | ✔ 32/32 passed (8 tests × Chromium desktop, Firefox desktop, WebKit iPad-landscape emulation, Chromium Pixel-7 emulation), 8.3 min |
+| Browser tests, 4 projects | `npx playwright test --workers=4` | ✔ 32/32 passed (8 tests × Chromium desktop, Firefox desktop, WebKit iPad-landscape emulation, Chromium Pixel-7 emulation), 4.6 min — Dec 1, final build |
+| Clean deploy build (Vercel simulation) | `npm ci && npm run build` on app files only | ✔ 10 MB `dist/` |
 
 Browser tests cover: the full journey to **8/8 orders and exactly 24 coins**; wrong serve with
 target line + gap tag, reset, second-miss hint, third-miss ghost hand, no coin loss; own-jug reset

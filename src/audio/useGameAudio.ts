@@ -25,6 +25,21 @@ export function useGameAudio(state: GameState) {
     else audio.pause();
   }, [state.overlay]);
 
+  // Sound only starts after the first tap/key. If the game resumed straight into an order (reload),
+  // the customer's request was said before that — say it once sound is allowed.
+  const latest = useRef(state);
+  latest.current = state;
+  useEffect(() => {
+    const onUnlock = () => {
+      const s = latest.current;
+      if ((s.phase === 'input' || s.phase === 'orderDialogue') && s.history.length === 0 && s.settings.voice) {
+        sayLine(`${getOrder(s.orderIndex).customerId}-request`);
+      }
+    };
+    window.addEventListener('audio-unlocked', onUnlock);
+    return () => window.removeEventListener('audio-unlocked', onUnlock);
+  }, []);
+
   useEffect(() => {
     const before = prev.current;
     prev.current = state;

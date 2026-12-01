@@ -17,14 +17,14 @@ import './styles/ui.css';
 import './styles/cafe.css';
 import './styles/screens.css';
 import { App } from './app/App';
-import { assetUrl } from './content/assets';
+import { cssAssetUrl } from './content/assets';
 
 // Painted button art (Figma AI) as CSS variables, resolved against the deploy base URL.
 for (const name of ['gold', 'teal', 'rose', 'parchment', 'plum', 'round-plum', 'round-teal']) {
-  document.documentElement.style.setProperty(`--img-btn-${name}`, `url("${assetUrl(`assets/art/ui/buttons/${name}.webp`)}")`);
+  document.documentElement.style.setProperty(`--img-btn-${name}`, cssAssetUrl(`assets/art/ui/buttons/${name}.webp`));
 }
-document.documentElement.style.setProperty('--img-btn-play', `url("${assetUrl('assets/art/ui/play-button.webp')}")`);
-document.documentElement.style.setProperty('--img-card-front', `url("${assetUrl('assets/art/ui/card-front.webp')}")`);
+document.documentElement.style.setProperty('--img-btn-play', cssAssetUrl('assets/art/ui/play-button.webp'));
+document.documentElement.style.setProperty('--img-card-front', cssAssetUrl('assets/art/ui/card-front.webp'));
 // Painted UI kit (Figma AI): bubble, equation board, tags, coin plaque, potion texture.
 for (const [name, file] of [
   ['bubble', 'ui/speech-bubble'],
@@ -34,7 +34,7 @@ for (const [name, file] of [
   ['title-sign', 'ui/title-sign'],
   ['potion-texture', 'fx/potion-texture'],
 ] as const) {
-  document.documentElement.style.setProperty(`--img-${name}`, `url("${assetUrl(`assets/art/${file}.webp`)}")`);
+  document.documentElement.style.setProperty(`--img-${name}`, cssAssetUrl(`assets/art/${file}.webp`));
 }
 
 const root = document.getElementById('root');
