@@ -10,6 +10,7 @@
  * WebGL or a model fails, the intro continues with Part B instead of breaking.
  */
 import { Component, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import type { ReactNode } from 'react';
 import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -17,6 +18,8 @@ import { audio } from '../audio/AudioEngine';
 import { lineSeconds, sayLine } from '../audio/vo';
 import { CUSTOMERS, WILLA } from '../content/characters';
 import { useArt, layerUrl } from '../content/art';
+import { cssAssetUrl } from '../content/assets';
+import { magicBurst } from '../components/MagicFx';
 import { HOUSE_TOUR, INTRO_END, TOUR_TURN, WALKERS, PART_A_EVENTS, PART_B_BEATS, PART_B_LINES, PART_B_START, TOUR_STEPS } from '../content/intro';
 import { getOrder } from '../content/orders';
 import { SpeechBubble } from '../components/GameUi';
@@ -149,10 +152,20 @@ export default function IntroScene() {
   // Willa materialises with magic as the house tour fades out (she is hidden behind the tour).
   const willaHidden = touring && b < HOUSE_TOUR - 0.15;
   const willaRevealing = inPartB && !threeFailed && b >= HOUSE_TOUR - 0.15 && b < HOUSE_TOUR + 3.4;
-  // A soft chime as the glittery puff of magic appears (the puff and her fade-in are CSS).
+  // Willa's magic entrance (CSS, in three beats): glitter gathers at her spot → it forms her exact
+  // shape (masked by her own painting) → the glitter bursts and she pops in. The chime starts it;
+  // the sparkle burst (with its sound) comes as she pops in.
   useEffect(() => {
-    if (willaRevealing) audio.play('sparkle');
+    if (!willaRevealing) return undefined;
+    audio.play('sparkle');
+    const id = window.setTimeout(() => {
+      const w = document.querySelector('.intro__stage .willa')?.getBoundingClientRect();
+      if (w && w.width > 0) magicBurst(w.left + w.width / 2, w.top + w.height * 0.45, '#e2ccff');
+    }, 1380);
+    return () => window.clearTimeout(id);
   }, [willaRevealing]);
+  const willaIdle = art?.characters.willa?.frames.idle;
+  const willaMask = willaIdle ? cssAssetUrl(willaIdle) : undefined;
 
   // Willa's voice-over for each line (the speech bubble always shows the words too).
   useEffect(() => {
@@ -214,7 +227,10 @@ export default function IntroScene() {
               <TourView art={art} clock={clock} leaving={b > HOUSE_TOUR - TOUR_TURN} />
             </Suspense>
           )}
-          <main className={`stage intro__stage${b < HOUSE_TOUR + 0.6 ? ' is-arriving' : ''}${willaHidden ? ' is-touring' : ''}${willaRevealing ? ' is-revealing' : ''}`}>
+          <main
+            className={`stage intro__stage${b < HOUSE_TOUR + 0.6 ? ' is-arriving' : ''}${willaHidden ? ' is-touring' : ''}${willaRevealing ? ' is-revealing' : ''}`}
+            style={willaMask ? ({ ['--willa-mask' as string]: willaMask } as CSSProperties) : undefined}
+          >
             <CafeWorld
               customer={settled ? firstOrder.customerId : null}
               customerKey="intro-first-customer"

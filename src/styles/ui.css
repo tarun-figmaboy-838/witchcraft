@@ -1023,7 +1023,6 @@
 .magicfx__p--dot { border-radius: 50%; background: radial-gradient(circle, #fff 0%, var(--c) 45%, transparent 72%); }
 .magicfx__p--smoke { border-radius: 50%; background: radial-gradient(circle, var(--c) 0%, color-mix(in srgb, var(--c) 40%, transparent) 55%, transparent 72%); }
 .magicfx__p--trail { opacity: 0.8; }
-.magicfx__ring { border-radius: 50%; background: none !important; border: 3px solid var(--c); box-shadow: 0 0 18px var(--c); }
 /* Paying toss: a short low hop from the customer's hands onto the counter (never across the face). */
 @keyframes coin-land {
   0% { opacity: 0; transform: translate(-5cqh, -3cqh) scale(0.6) rotate(-160deg); }

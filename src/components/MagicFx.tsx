@@ -72,10 +72,7 @@ export function magicBurst(x: number, y: number, color?: string) {
     const c = color && i % 3 === 0 ? color : GOLD[i % GOLD.length]!;
     fly(particle(x, y, c, 10 + Math.random() * 16, i % 4 === 0 ? 'dot' : 'star'), Math.cos(a) * r, Math.sin(a) * r - 40, 900 + Math.random() * 500, (Math.random() - 0.5) * 540, 1.2);
   }
-  const ring = particle(x, y, color ?? '#ffe27a', 40, 'dot');
-  ring.classList.add('magicfx__ring');
-  const anim = ring.animate([{ transform: 'translate(-50%, -50%) scale(0.3)', opacity: 0.9 }, { transform: 'translate(-50%, -50%) scale(7)', opacity: 0 }], { duration: 800, easing: 'ease-out', fill: 'forwards' });
-  anim.onfinish = () => ring.remove();
+  // Glitter and stars only — no expanding ring.
 }
 
 /** A comic smoke puff (mishap). */

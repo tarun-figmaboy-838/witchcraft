@@ -523,59 +523,74 @@
 .intro__canvas { opacity: 0; transition: opacity 900ms ease; }
 .intro:has(.letterbox.is-on) .intro__canvas { opacity: 1; }
 
-/* After the house tour: the counter is there, then a slow, soft puff of glittery magic smoke
-   swells where Willa stands — and she appears from inside it as it drifts up and fades. */
-.intro__stage.is-touring .willa { opacity: 0; }
-.intro__stage.is-revealing .willa { animation: willa-appear 2000ms ease-out 450ms both; }
+/* Willa's magic entrance after the house tour, in three beats (≈1.6 s):
+   1. glitter appears — a sparkling cloud gathers at her spot (::before);
+   2. the glitter forms her exact shape — glitter masked by her own painting (::after);
+   3. the glitter bursts outward and the real Willa pops in (canvas), with a sparkle burst. */
+.intro__stage.is-touring .willa .sprite__canvas,
+.intro__stage.is-touring .willa .wand-fx,
+.intro__stage.is-touring .willa .sprite__shadow { opacity: 0; }
+.intro__stage.is-revealing .willa .sprite__canvas { animation: willa-pop 1900ms ease-out both; }
+.intro__stage.is-revealing .willa .wand-fx,
+.intro__stage.is-revealing .willa .sprite__shadow { animation: willa-late 1900ms ease-out both; }
 .intro__stage.is-revealing .willa::before,
 .intro__stage.is-revealing .willa::after {
   content: '';
   position: absolute;
-  left: -30%;
-  right: -30%;
-  top: -12%;
-  bottom: 8%;
   pointer-events: none;
   z-index: 3;
 }
-/* The smoke: soft overlapping lavender / pink clouds. */
+/* 1 · the glitter cloud gathering in */
 .intro__stage.is-revealing .willa::before {
+  left: -35%;
+  right: -35%;
+  top: -15%;
+  bottom: 0;
   background:
-    radial-gradient(28% 24% at 38% 58%, rgba(226, 206, 255, 0.9), transparent 72%),
-    radial-gradient(26% 22% at 62% 50%, rgba(255, 214, 244, 0.85), transparent 72%),
-    radial-gradient(32% 26% at 50% 72%, rgba(206, 184, 255, 0.85), transparent 74%),
-    radial-gradient(22% 20% at 47% 36%, rgba(255, 250, 255, 0.85), transparent 72%),
-    radial-gradient(24% 20% at 30% 40%, rgba(214, 196, 255, 0.7), transparent 72%),
-    radial-gradient(24% 20% at 70% 66%, rgba(236, 210, 255, 0.75), transparent 72%);
-  filter: blur(1.2cqh);
-  animation: magic-puff 2600ms ease-out both;
+    var(--img-glitter) 0 0 / 9cqh 9cqh repeat,
+    radial-gradient(40% 42% at 50% 48%, rgba(214, 190, 255, 0.55), transparent 72%);
+  -webkit-mask: radial-gradient(46% 48% at 50% 48%, #000 25%, transparent 72%);
+  mask: radial-gradient(46% 48% at 50% 48%, #000 25%, transparent 72%);
+  animation: glitter-gather 1500ms ease-in both;
 }
-/* The glitter inside the puff: twinkling sparkles that rise with the smoke. */
+/* 2 + 3 · the glitter Willa, then the burst */
 .intro__stage.is-revealing .willa::after {
-  background: var(--img-glitter) 0 0 / 11cqh 11cqh repeat;
-  -webkit-mask: radial-gradient(42% 46% at 50% 55%, #000 30%, transparent 75%);
-  mask: radial-gradient(42% 46% at 50% 55%, #000 30%, transparent 75%);
-  animation: magic-glitter 2600ms ease-out both;
+  inset: 0;
+  background:
+    var(--img-glitter) 0 0 / 5cqh 5cqh repeat,
+    var(--img-glitter) 2cqh 3cqh / 8cqh 8cqh repeat,
+    radial-gradient(60% 50% at 50% 40%, rgba(236, 222, 255, 0.55), transparent 80%),
+    linear-gradient(180deg, rgba(190, 160, 255, 0.55), rgba(150, 110, 240, 0.5) 60%, rgba(120, 80, 220, 0.45));
+  -webkit-mask: var(--willa-mask) center / 100% 100% no-repeat;
+  mask: var(--willa-mask) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 0 1.2cqh rgba(220, 196, 255, 0.95));
+  animation: glitter-shape 1900ms ease-out both;
 }
-@keyframes magic-puff {
-  0% { opacity: 0; transform: scale(0.55) translateY(4%); }
-  22% { opacity: 1; transform: scale(0.95) translateY(1%); }
-  60% { opacity: 0.85; transform: scale(1.12) translateY(-4%); }
-  100% { opacity: 0; transform: scale(1.3) translateY(-12%); }
+@keyframes glitter-gather {
+  0% { opacity: 0; transform: scale(1.35) rotate(-8deg); background-position: 0 0, 0 0; }
+  30% { opacity: 1; transform: scale(1.15) rotate(-3deg); }
+  70% { opacity: 0.85; transform: scale(0.85) rotate(4deg); background-position: 0 -6cqh, 0 0; }
+  100% { opacity: 0; transform: scale(0.6) rotate(8deg); background-position: 0 -9cqh, 0 0; }
 }
-@keyframes magic-glitter {
-  0% { opacity: 0; transform: scale(0.6); background-position: 0 0; }
-  25% { opacity: 1; }
-  70% { opacity: 0.8; }
-  100% { opacity: 0; transform: scale(1.25) translateY(-10%); background-position: 0 -18cqh; }
+@keyframes glitter-shape {
+  0%, 28% { opacity: 0; transform: none; background-position: 0 0, 2cqh 3cqh, 0 0, 0 0; }
+  55% { opacity: 1; }
+  70% { opacity: 1; filter: drop-shadow(0 0 1.6cqh rgba(240, 220, 255, 0.9)) brightness(1.3); background-position: 0 -4cqh, 2cqh -1cqh, 0 0, 0 0; }
+  /* Dissolve in place (no outline growing outward): the sparkles drift up as Willa pops in. */
+  82% { opacity: 0.45; transform: translateY(-1%); filter: none; }
+  100% { opacity: 0; transform: translateY(-3%); background-position: 0 -9cqh, 2cqh -6cqh, 0 0, 0 0; }
 }
-@keyframes willa-appear {
-  0% { opacity: 0; transform: scale(0.96); filter: brightness(1.25) drop-shadow(0 0 1.6cqh rgba(210, 180, 255, 0.85)); }
-  70% { opacity: 1; transform: none; filter: brightness(1.1) drop-shadow(0 0 1cqh rgba(210, 180, 255, 0.6)); }
+@keyframes willa-pop {
+  0%, 68% { opacity: 0; transform: scale(0.94); }
+  78% { opacity: 1; transform: scale(1.04); filter: brightness(1.25); }
+  90% { transform: scale(0.99); filter: brightness(1.05); }
   100% { opacity: 1; transform: none; filter: none; }
 }
+@keyframes willa-late { 0%, 72% { opacity: 0; } 100% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .intro__stage.is-revealing .willa { animation: none; }
+  .intro__stage.is-revealing .willa .sprite__canvas,
+  .intro__stage.is-revealing .willa .wand-fx,
+  .intro__stage.is-revealing .willa .sprite__shadow { animation: none; }
   .intro__stage.is-revealing .willa::before,
   .intro__stage.is-revealing .willa::after { display: none; }
 }
