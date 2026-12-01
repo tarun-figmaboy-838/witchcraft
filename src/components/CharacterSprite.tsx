@@ -221,6 +221,11 @@ export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metr
         pose = nextPose;
         if (!sameDrawing) poseChangedAt = now;
       }
+      // Willa's magic wand effect follows the wand tip of the pose on screen (see .wand-fx).
+      if (id === 'willa') {
+        const wand = `${side ? 'side-' : ''}${pose === 'talk' ? 'idle' : pose}`;
+        if (root.dataset.wand !== wand) root.dataset.wand = wand;
+      }
       if (mo !== motionName) {
         motionName = mo;
         motionStart = now;
@@ -297,6 +302,15 @@ export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metr
     >
       <div className="sprite__shadow" />
       <canvas ref={canvasRef} className="sprite__canvas" />
+      {id === 'willa' && (
+        <span className="wand-fx" aria-hidden="true">
+          <span className="wand-fx__glow" />
+          <span className="wand-fx__star" />
+          {[1, 2, 3, 4, 5].map((i) => (
+            <span key={i} className={`wand-fx__mote wand-fx__mote--${i}`} />
+          ))}
+        </span>
+      )}
     </div>
   );
 }

@@ -1214,3 +1214,67 @@
   100% { left: 18.6%; bottom: 17%; transform: scale(0.56); filter: brightness(0.3) saturate(0.6); opacity: 0; }
 }
 .world.has-leaver .customer.is-arriving { animation-delay: 1000ms; }
+
+/* ================================================================ Willa's magic wand
+ * A glowing, pulsing tip with a twinkling star and sparkles drifting up; it blazes when she
+ * cheers and fizzles (grey sparks) when something goes wrong. Positioned on the wand tip of the
+ * pose on screen (data-wand, set by CharacterSprite), as a fraction of the painting.
+ */
+.wand-fx { position: absolute; left: var(--wx, 52.7%); top: var(--wy, 65%); width: 0; height: 0; z-index: 2; pointer-events: none; }
+.sprite--willa[data-wand='idle'] .wand-fx { --wx: 52.7%; --wy: 65%; }
+.sprite--willa[data-wand='happy'] .wand-fx { --wx: 86.7%; --wy: 7.5%; }
+.sprite--willa[data-wand='oops'] .wand-fx { --wx: 27%; --wy: 68%; }
+.sprite--willa[data-wand='side-idle'] .wand-fx { --wx: 31.7%; --wy: 53%; }
+.sprite--willa[data-wand='side-happy'] .wand-fx { --wx: 13.3%; --wy: 9.7%; }
+.sprite--willa[data-wand='side-oops'] .wand-fx { --wx: 27%; --wy: 63%; }
+.sprite--willa:not([data-wand]) .wand-fx { display: none; }
+.wand-fx__glow {
+  position: absolute;
+  left: -2.6cqh;
+  top: -2.6cqh;
+  width: 5.2cqh;
+  height: 5.2cqh;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 251, 232, 0.95) 0%, rgba(220, 190, 255, 0.7) 22%, rgba(169, 120, 255, 0.25) 50%, transparent 70%);
+  animation: wand-pulse 1.8s ease-in-out infinite;
+}
+.wand-fx__star {
+  position: absolute;
+  left: -1.1cqh;
+  top: -1.1cqh;
+  width: 2.2cqh;
+  height: 2.2cqh;
+  background: #fffbe8;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: wand-twinkle 2.4s ease-in-out infinite;
+}
+.wand-fx__mote {
+  position: absolute;
+  left: -0.35cqh;
+  top: -0.35cqh;
+  width: 0.7cqh;
+  height: 0.7cqh;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, #ffe7a3 45%, transparent 70%);
+  opacity: 0;
+  animation: wand-mote 2.6s ease-out infinite;
+}
+.wand-fx__mote--1 { --mx: -2.2cqh; }
+.wand-fx__mote--2 { --mx: 1.8cqh; animation-delay: 0.5s; }
+.wand-fx__mote--3 { --mx: -0.8cqh; animation-delay: 1.1s; }
+.wand-fx__mote--4 { --mx: 2.6cqh; animation-delay: 1.6s; }
+.wand-fx__mote--5 { --mx: 0.4cqh; animation-delay: 2.1s; }
+@keyframes wand-pulse { 0%, 100% { transform: scale(0.85); opacity: 0.75; } 50% { transform: scale(1.15); opacity: 1; } }
+@keyframes wand-twinkle { 0%, 100% { transform: rotate(0deg) scale(0.8); } 50% { transform: rotate(45deg) scale(1.15); } }
+@keyframes wand-mote { 0% { transform: translate(0, 0) scale(0.6); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--mx), -7cqh) scale(0.2); opacity: 0; } }
+/* Cheering: the star blazes. */
+.sprite--willa[data-wand$='happy'] .wand-fx__glow { left: -4.2cqh; top: -4.2cqh; width: 8.4cqh; height: 8.4cqh; animation-duration: 0.9s; }
+.sprite--willa[data-wand$='happy'] .wand-fx__mote { animation-duration: 1.4s; }
+/* Oops: the wand fizzles — no glow, little grey sparks. */
+.sprite--willa[data-wand$='oops'] .wand-fx__glow,
+.sprite--willa[data-wand$='oops'] .wand-fx__star { display: none; }
+.sprite--willa[data-wand$='oops'] .wand-fx__mote { background: radial-gradient(circle, #e2dcef 0%, #8f86a6 50%, transparent 70%); animation-duration: 1.8s; }
+@media (prefers-reduced-motion: reduce) {
+  .wand-fx * { animation: none !important; }
+  .wand-fx__mote { display: none; }
+}
