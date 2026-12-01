@@ -1345,3 +1345,7 @@
 }
 /* The coin stack sits on the counter front, clear of the jug's brass base. */
 .work__coins { top: calc(100% + 3.4cqh); }
+
+/* The next customer's jug waits out of sight until they arrive, then pops onto the counter. */
+.work { transition: opacity 420ms ease, scale 520ms var(--ease-spring); }
+.work.is-awaiting { opacity: 0; scale: 0.9; pointer-events: none; }

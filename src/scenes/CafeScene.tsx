@@ -297,7 +297,9 @@ export function CafeScene() {
           )}
 
           {/* The work area: equation above the jug(s), coins on the counter in front of them. */}
-          <div className={`work${twoVessels ? ' work--two' : ''}`}>
+          {/* A new customer's jug (and any potion already in it) appears only once they have walked
+              in with it — never before (it used to show the next order's potion during the swap). */}
+          <div className={`work${twoVessels ? ' work--two' : ''}${mood === 'arriving' && state.orderIndex > 0 ? ' is-awaiting' : ''}`}>
             <div className="work__recipe">
               <RecipeStrip equation={selectEquation(state)} tone={tone} emptyText="The jug is empty." />
             </div>
@@ -310,7 +312,9 @@ export function CafeScene() {
               tone={tone}
               showSecondVessel={twoVessels}
               targetUnits={state.phase === 'feedback' ? order.targetUnits : null}
-              pouring={state.phase === 'pouring'}
+              // Only a real pour (a portion added or removed) makes the jug wait for the stream;
+              // Undo also passes through the pouring phase but changes the level right away.
+              pouring={pourTrigger !== null}
               layers={layers}
               blend={blend}
             />

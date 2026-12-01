@@ -11,13 +11,14 @@ import { preloadLines } from '../audio/vo';
 import { GameProvider, useGame } from '../game/GameContext';
 import { CafeScene } from '../scenes/CafeScene';
 import { TitleScene } from '../scenes/TitleScene';
+// The tutorial is part of the main bundle: the intro hands over to it with no loading frame
+// (a lazy screen shows the full-screen fallback for a moment, which flashed).
+import TutorialScene from '../scenes/TutorialScene';
 import { Overlays } from './Overlays';
 
-// The 3D intro and tutorial are split out so the title screen appears quickly.
+// The 3D intro is split out so the title screen appears quickly.
 const loadIntro = () => import('../scenes/IntroScene');
-const loadTutorial = () => import('../scenes/TutorialScene');
 const IntroScene = lazy(loadIntro);
-const TutorialScene = lazy(loadTutorial);
 const ResultsScene = lazy(() => import('../scenes/ResultsScene'));
 
 /** While the title shows, fetch the intro and tutorial code in the background: Play starts at once. */
@@ -28,7 +29,6 @@ function usePrefetchScenes() {
     if (state.phase !== 'title') return undefined;
     const id = window.setTimeout(() => {
       void loadIntro();
-      void loadTutorial();
     }, 1500);
     return () => window.clearTimeout(id);
   }, [state.phase]);

@@ -56,6 +56,8 @@ export default function TutorialScene() {
     setSeenLen(p.history.length);
     const last = p.history[p.history.length - 1];
     const card = last ? p.cards.find((c) => c.id === last.cardId) : undefined;
+    // Undo (the history shrank): no bottle pours, so the jug changes right away.
+    if (!grew) setPouring(false);
     if (grew && last && card) {
       setPour({ seq: Date.now(), op: last.op, cardTestId: `card-${card.label}`, fromUnits: p.previousUnits ?? 0, toUnits: p.units, denominator: p.order.denominator, color: card.color });
       setPouring(true);

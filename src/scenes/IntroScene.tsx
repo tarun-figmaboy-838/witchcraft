@@ -27,7 +27,6 @@ import { IntroWorld } from './intro/IntroWorld';
 import type { IntroClock } from './intro/IntroWorld';
 import { CafeWorld } from './world/CafeWorld';
 import { TourView, preloadTour } from './intro/TourView';
-import { magicBurst } from '../components/MagicFx';
 
 class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
   override state = { failed: false };
@@ -149,14 +148,10 @@ export default function IntroScene() {
   const touring = inPartB && b < HOUSE_TOUR && !threeFailed;
   // Willa materialises with magic as the house tour fades out (she is hidden behind the tour).
   const willaHidden = touring && b < HOUSE_TOUR - 0.15;
-  const willaRevealing = inPartB && !threeFailed && b >= HOUSE_TOUR - 0.15 && b < HOUSE_TOUR + 2.4;
+  const willaRevealing = inPartB && !threeFailed && b >= HOUSE_TOUR - 0.15 && b < HOUSE_TOUR + 3.4;
+  // A soft chime as the glittery puff of magic appears (the puff and her fade-in are CSS).
   useEffect(() => {
-    if (!willaRevealing) return undefined;
-    const id = window.setTimeout(() => {
-      const w = document.querySelector('.intro__stage .willa')?.getBoundingClientRect();
-      if (w && w.width > 0) magicBurst(w.left + w.width / 2, w.top + w.height * 0.42, '#d9c2ff');
-    }, 40);
-    return () => window.clearTimeout(id);
+    if (willaRevealing) audio.play('sparkle');
   }, [willaRevealing]);
 
   // Willa's voice-over for each line (the speech bubble always shows the words too).

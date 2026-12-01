@@ -523,23 +523,59 @@
 .intro__canvas { opacity: 0; transition: opacity 900ms ease; }
 .intro:has(.letterbox.is-on) .intro__canvas { opacity: 1; }
 
-/* After the house tour, in sequence: the counter is there (no Willa) → a sparkle burst (MagicFx)
-   → a glow blooms → Willa brightens in and settles. */
+/* After the house tour: the counter is there, then a slow, soft puff of glittery magic smoke
+   swells where Willa stands — and she appears from inside it as it drifts up and fades. */
 .intro__stage.is-touring .willa { opacity: 0; }
-.intro__stage.is-revealing .willa { animation: willa-appear 1300ms cubic-bezier(0.2, 0.7, 0.3, 1) 650ms both; }
+.intro__stage.is-revealing .willa { animation: willa-appear 2000ms ease-out 450ms both; }
+.intro__stage.is-revealing .willa::before,
 .intro__stage.is-revealing .willa::after {
   content: '';
   position: absolute;
-  inset: 6% 4% 30%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(225, 205, 255, 0.6), rgba(180, 140, 255, 0.3) 55%, transparent);
+  left: -30%;
+  right: -30%;
+  top: -12%;
+  bottom: 8%;
   pointer-events: none;
-  animation: willa-glow 1500ms ease-out 450ms both;
+  z-index: 3;
+}
+/* The smoke: soft overlapping lavender / pink clouds. */
+.intro__stage.is-revealing .willa::before {
+  background:
+    radial-gradient(28% 24% at 38% 58%, rgba(226, 206, 255, 0.9), transparent 72%),
+    radial-gradient(26% 22% at 62% 50%, rgba(255, 214, 244, 0.85), transparent 72%),
+    radial-gradient(32% 26% at 50% 72%, rgba(206, 184, 255, 0.85), transparent 74%),
+    radial-gradient(22% 20% at 47% 36%, rgba(255, 250, 255, 0.85), transparent 72%),
+    radial-gradient(24% 20% at 30% 40%, rgba(214, 196, 255, 0.7), transparent 72%),
+    radial-gradient(24% 20% at 70% 66%, rgba(236, 210, 255, 0.75), transparent 72%);
+  filter: blur(1.2cqh);
+  animation: magic-puff 2600ms ease-out both;
+}
+/* The glitter inside the puff: twinkling sparkles that rise with the smoke. */
+.intro__stage.is-revealing .willa::after {
+  background: var(--img-glitter) 0 0 / 11cqh 11cqh repeat;
+  -webkit-mask: radial-gradient(42% 46% at 50% 55%, #000 30%, transparent 75%);
+  mask: radial-gradient(42% 46% at 50% 55%, #000 30%, transparent 75%);
+  animation: magic-glitter 2600ms ease-out both;
+}
+@keyframes magic-puff {
+  0% { opacity: 0; transform: scale(0.55) translateY(4%); }
+  22% { opacity: 1; transform: scale(0.95) translateY(1%); }
+  60% { opacity: 0.85; transform: scale(1.12) translateY(-4%); }
+  100% { opacity: 0; transform: scale(1.3) translateY(-12%); }
+}
+@keyframes magic-glitter {
+  0% { opacity: 0; transform: scale(0.6); background-position: 0 0; }
+  25% { opacity: 1; }
+  70% { opacity: 0.8; }
+  100% { opacity: 0; transform: scale(1.25) translateY(-10%); background-position: 0 -18cqh; }
 }
 @keyframes willa-appear {
-  0% { opacity: 0; transform: scale(0.88) translateY(2cqh); filter: brightness(1.5) saturate(0.85) drop-shadow(0 0 2cqh rgba(200, 170, 255, 0.9)); }
-  45% { opacity: 1; filter: brightness(1.2) drop-shadow(0 0 1.4cqh rgba(200, 170, 255, 0.7)); }
+  0% { opacity: 0; transform: scale(0.96); filter: brightness(1.25) drop-shadow(0 0 1.6cqh rgba(210, 180, 255, 0.85)); }
+  70% { opacity: 1; transform: none; filter: brightness(1.1) drop-shadow(0 0 1cqh rgba(210, 180, 255, 0.6)); }
   100% { opacity: 1; transform: none; filter: none; }
 }
-@keyframes willa-glow { 0% { opacity: 0; transform: scale(0.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.5); } }
-@media (prefers-reduced-motion: reduce) { .intro__stage.is-revealing .willa, .intro__stage.is-revealing .willa::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .intro__stage.is-revealing .willa { animation: none; }
+  .intro__stage.is-revealing .willa::before,
+  .intro__stage.is-revealing .willa::after { display: none; }
+}
