@@ -54,7 +54,9 @@ interface Props {
 }
 
 const POSE_NAMES = ALL_POSES;
-const FADE_MS = 160;
+/** Pose changes swap instantly (blending two different paintings looks like a ghosted double
+ * exposure); the squash-and-pop on every pose change sells the swap. */
+const FADE_MS = 1;
 
 const imageCache = new Map<string, Promise<HTMLImageElement | null>>();
 function loadImage(url: string): Promise<HTMLImageElement | null> {
