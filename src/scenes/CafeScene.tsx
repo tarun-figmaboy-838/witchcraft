@@ -245,7 +245,8 @@ export function CafeScene() {
           customer={order.customerId}
           customerKey={order.id}
           customerExpression={EXPRESSION[mood]}
-          customerMotion={paying && state.phase === 'reward' ? 'pay' : MOTION[mood]}
+          // The first customer is already at the counter (from the intro/tutorial): no second walk-in.
+          customerMotion={paying && state.phase === 'reward' ? 'pay' : mood === 'arriving' && state.orderIndex === 0 ? 'idle' : MOTION[mood]}
           customerArriving={mood === 'arriving' && state.orderIndex > 0}
           customerLabel={`${customer.description}${mood === 'mishap' ? `. ${customer.mishapCaption}` : mood === 'success' ? `. ${customer.successCaption}` : ''}`}
           willaExpression={mood === 'mishap' ? 'oops' : mood === 'success' ? 'happy' : 'idle'}
