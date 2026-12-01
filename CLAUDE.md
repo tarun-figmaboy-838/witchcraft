@@ -35,14 +35,16 @@ Setup and commands are in [README.md](README.md); current status and next steps 
 - Animate `transform`/`opacity` only; static `filter` is fine for lighting.
 - All on-screen art is painted (Figma AI) and listed in `public/assets/art/manifest.json`. Don't add
   flat vector art or flattened scene screenshots; add separate layers through the pipeline.
-  Fog and light are painted on black and screen/additive blended, never CSS gradient blobs.
-- Characters: never swap whole frames for motion or talking (different drawings make the
-  character "change"). The rig bends one painting; only the mouth patch changes for speech.
-  New character art = one sheet with all four poses painted together (see docs/ASSETS.md).
+  Fog and light are painted, stored as colour + transparency (`glow-alpha.mjs`) and screen/additive
+  blended — never CSS gradient blobs, never black boxes.
+- Characters: one pose sheet per character, every pose painted together (idle, talk, happy, oops,
+  walk-a/b, drink, pay, back-a/b; Willa also has side-* poses). The rig bends the current painting;
+  talking only changes the mouth patch; pose changes swap instantly with a squash-pop (no
+  cross-fade ghosting). See docs/ASSETS.md.
 - Every interactive control: real `<button>`, visible focus, ≥ 48 px target, label contrast ≥ 4.5:1
   (add new pairs to `tests/unit/contrast.test.ts`).
 
 ## Before handing over
 
-Run `npm run validate` (and `npm run test:e2e` after a build), then update
-`docs/IMPLEMENTATION_HANDOFF.md` and `docs/QA_REPORT.md` with what was actually executed.
+Run `npm run validate` (and `npm run test:e2e` after a build), then update the Verification
+section of `docs/IMPLEMENTATION_HANDOFF.md` with what was actually executed.

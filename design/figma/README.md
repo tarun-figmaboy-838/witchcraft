@@ -6,7 +6,7 @@ The Figma file mirrors the game as it is built in this repo. **The code is the s
 (`src/styles/tokens.css`, `src/styles/ui.css`, `src/styles/cafe.css`, `src/styles/screens.css`,
 `src/components/*.tsx`, `public/assets/art/manifest.json`). If the two disagree, the code wins.
 
-Snapshot: the file reflects the code as of **30 Nov 2026, about 20:30**. The game was being edited
+Snapshot: the Tokens, Components and Screens pages reflect the code as of **30 Nov 2026, about 20:30**. The game was being edited
 while the file was built, so anything changed after that time is not in Figma (see
 [Limitations](#limitations)).
 
@@ -14,7 +14,6 @@ while the file was built, so anything changed after that time is not in Figma (s
 
 | Page | Node id | Contents |
 |---|---|---|
-| Art library | `0:1` | Board **Art library** (`14:5`): every Figma-AI source image, renamed and labelled in four groups (Characters, Café interior, Sky & forest, UI & props), with its `design/art/source/` file and the runtime sprites made from it. Board **Runtime sprites** (`15:2`): one named rectangle per processed sprite in `public/assets/art/`, named by path, e.g. `ui/buttons/gold`. Nothing was deleted. |
 | Tokens | `13:2` | Local variables (Color, Spacing, Radius), text styles, and the specimen board **Tokens / Foundations** (`16:130`): colour swatches bound to the variables, plus spacing, radius, type ramp, motion and elevation. |
 | Components | `13:3` | One section per component (sets with variants and properties) and the shared icons. |
 | Screens | `13:4` | 11 frames, each 1920 × 1080, built from separate art layers and component instances, with an annotation card under each frame. |
@@ -107,87 +106,12 @@ Layout follows the CSS. The café world is a 16:9 box, 1920 × 1080 at 1080p, wh
 It is anchored to the counter, sits below the 67px top bar, and in landscape the controls ride the
 counter front. Characters are sized from `WORLD_HEIGHT_M` and their feet anchor from the manifest.
 
-## Art → runtime mapping (Art library, page `0:1`)
+## Art
 
-Frames are the original Figma-AI images. Runtime paths are under `public/assets/art/`. An asterisk
-(*) marks frames listed in `manifest.json` whose files were missing while the art pipeline was being
-re-run during the sync. Those sprites are not on the Runtime sprites board yet.
-
-**Characters**
-
-| Frame (node id) | Name | Source (`design/art/source/`) | Runtime (`public/assets/art/`) |
-|---|---|---|---|
-| `1:5` | Character sheet / Willa | `sheet-willa.png` | `characters/willa/{idle,talk,happy,oops}.webp` |
-| `1:4` | Character sheet / Gloop | `sheet-gloop.png` | `characters/gloop/{idle,talk,happy,oops}.webp` |
-| `1:6` | Character sheet / Borka | `sheet-borka.png` | `characters/borka/{idle,talk,happy,oops}.webp` |
-| `2:2` | Character sheet / Mossy | `sheet-mossy.png` | `characters/mossy/{idle,talk,happy,oops}.webp` |
-| `2:3` | Character sheet / Nessa | `sheet-nessa.png` | `characters/nessa/{idle,talk,happy,oops}.webp` |
-| `2:4` | Character sheet / Zizi | `sheet-zizi.png` | `characters/zizi/{idle,talk,happy,oops}.webp` |
-| `2:5` | Character sheet / Pip | `sheet-pip.png` | `characters/pip/{idle,talk,happy,oops}.webp` |
-| `2:6` | Character sheet / Fennick | `sheet-fennick.png` | `characters/fennick/{idle,talk,happy,oops}.webp` |
-| `2:7` | Character sheet / Old Hoot | `sheet-oldHoot.png` | `characters/oldHoot/{idle,talk,happy,oops}.webp` |
-| `18:2` | Character moves / Gloop | `moves-gloop.png` | `characters/gloop/{walk-a,walk-b,drink,talk-b}.webp` * |
-| `18:27` | Character moves / Borka | `moves-borka.png` | `characters/borka/{walk-a,walk-b,drink,talk-b}.webp` * |
-| `18:28` | Character moves / Mossy | `moves-mossy.png` | `characters/mossy/{walk-a,walk-b,drink,talk-b}.webp` * |
-| `18:29` | Character moves / Nessa | `moves-nessa.png` | `characters/nessa/{walk-a,walk-b,drink,talk-b}.webp` * |
-| `18:30` | Character moves / Zizi | `moves-zizi.png` | `characters/zizi/{walk-a,walk-b,drink,talk-b}.webp` * |
-| `18:31` | Character moves / Pip | `moves-pip.png` | `characters/pip/{walk-a,walk-b,drink,talk-b}.webp` * |
-| `18:32` | Character moves / Fennick | `moves-fennick.png` | `characters/fennick/{walk-a,walk-b,drink,talk-b}.webp` * |
-| `18:33` | Character moves / Old Hoot | `moves-oldHoot.png` | `characters/oldHoot/{walk-a,walk-b,drink,talk-b}.webp` * |
-| `18:34` | Character moves / Willa | `moves-willa.png` | `characters/willa/{walk-a,walk-b,cast,talk-b}.webp` * |
-| `2:19` | Character backs (intro walk-in) | `sheet-backs.png` | `characters/backs/{gloop,borka,mossy,borka-ring}.webp` |
-| `18:62` | Character backs walk cycle | `backs-walk.png` | `characters/backs/{gloop,borka,mossy}-walk-{a,b}.webp` |
-| `8:2` | Creatures (bats, crows, owls, cat, pumpkin, cobweb, spider) | `creatures.png` | `fx/{bat-up,bat-down,crow-up,crow-down,owl-fly,owl-perch,cat,pumpkin,cobweb,spider}.webp` |
-| `3:2` | Character sheet / Bluebird (unused draft) | — (exists only in Figma) | not used |
-
-**Café interior**
-
-| Frame (node id) | Name | Source (`design/art/source/`) | Runtime (`public/assets/art/`) |
-|---|---|---|---|
-| `2:8` | Interior wall (keyed openings) | `interior-wall.png` | `scene/interior-wall.webp` |
-| `2:9` | Window view | `window-view.png` | not used (pruned) |
-| `1:3` | Counter | `counter.png` | `scene/counter.webp` |
-| `2:11` | Interior props (lantern, shelf, cauldron, candles) | `props-interior.png` | `scene/{lantern,shelf,cauldron,candles}.webp` |
-| `2:10` | Door | `door.png` | `scene/door.webp` |
-| `1:7` | Potion cabinet | `cabinet.png` | not used (pruned) |
-| `1:2` | Reference / Café interior (combined) | `reference-cafe-interior-combined.png` | reference only |
-
-**Sky & forest**
-
-| Frame (node id) | Name | Source (`design/art/source/`) | Runtime (`public/assets/art/`) |
-|---|---|---|---|
-| `11:2` | Aerial forest | `aerial-forest.png` | `forest/aerial.webp` |
-| `2:18` | Café exterior | `cafe-exterior.png` | `forest/cafe-exterior.webp` |
-| `2:20` | Moon | `moon.png` | `sky/moon.webp` |
-| `2:21` | Clouds | `clouds.png` | `sky/cloud-{a,b,c,d}.webp` |
-| `2:16` | Trees (pine, twisted, dead) | `trees.png` | `forest/{pine-a,twisted-a,pine-b,dead-a}.webp` |
-| `2:22` | Path pieces (lantern post, mushrooms, bush, stones, signpost) | `path-pieces.png` | `forest/{lantern-post,mushrooms,bush,stones}.webp` (signpost not shipped) |
-| `6:2` | Title foreground ground | `title-ground.png` | `forest/ground-front.webp` |
-| `2:15` | Far forest band | `forest-far.png` | `forest/far.webp` |
-| `2:17` | Forest floor texture | `forest-floor.png` | `forest/floor.webp` |
-| `16:128` | Sky panorama (intro sky dome) | `sky-panorama.png` | `sky/panorama.webp` |
-| `16:129` | Ground tile (intro path texture) | `ground-tile.png` | `forest/ground-tile.webp` |
-| `2:14` | Reference / Night sky (combined) | `reference-sky-combined.png` | reference only |
-
-**UI & props**
-
-| Frame (node id) | Name | Source (`design/art/source/`) | Runtime (`public/assets/art/`) |
-|---|---|---|---|
-| `10:2` | Title logo | `title-logo-witchy.png` | `ui/title-logo.webp` |
-| `9:2` | Title logo (alternate, unused) | `title-logo.png` | not used |
-| `5:2` | Title plaque | `title-plaque.png` | not used (pruned) |
-| `7:2` | Button kit | `buttons.png` | `ui/buttons/{gold,teal,rose,parchment,plum,round-plum,tile}.webp` |
-| `8:3` | Play button | `play-button.png` | `ui/play-button.webp` |
-| `6:3` | Ghost hand | `ghost-hand.png` | `ui/ghost-hand.webp` |
-| `2:13` | UI items (coin, flask, label) | `ui-items.png` | `ui/{coin,flask}.webp` (label not shipped) |
-| `2:12` | Measuring jug glass | `jug-glass.png` | `ui/jug-glass.webp` |
-| `3:3` | Intro props (scoop, scoop popped, bell, sign) | `props-intro.png` | `props/{scoop,scoop-popped,bell,sign,bell-bracket,bell-swing}.webp` |
-| `17:2` | Potion card (front / back) | `portion-cards.png` | `ui/card-front.webp` (back not shipped) |
-
-**Runtime sprites** (board `15:2`) holds 104 sprite rectangles, each named with its path without
-`.webp`: for example `ui/buttons/gold` (`15:343`), `ui/jug-glass` (`15:383`), `ui/card-front`
-(`18:24`) and `characters/backs/gloop-walk-a` (`33:11`). Components and screens reuse these image
-fills.
+The **Art library** page (raw Figma-AI images and two catalogs of the original cast) was removed on
+1 Dec 2026: it showed art the game no longer uses. Every source image the game uses is kept in
+`design/art/source/` and processed by the pipeline (`design/art/README.md`); the runtime art and its
+manifest are in `public/assets/art/`.
 
 ## Limitations
 
@@ -200,8 +124,7 @@ fills.
   - Landscape "controls on the counter" layout and the room scrim.
   - New sprites: card-front, panorama, ground-tile, bell-bracket, bell-swing, back-walk frames.
 - **Character move frames.** `walk-a`, `walk-b`, `drink` / `cast` and `talk-b` are listed in the
-  manifest, but their files were absent at sync time, so they are not on the Runtime sprites board.
-  `ui/card-back.webp` was removed from the runtime; its rectangle is kept and labelled.
+  manifest, but their files were absent at sync time.
 - **WebP rendering.** Images uploaded as WebP through the Figma MCP did not render. Every runtime
   sprite was therefore converted losslessly to PNG (same pixels) before upload. Layer names still give
   the shipped `.webp` path.
