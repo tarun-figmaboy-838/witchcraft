@@ -225,7 +225,7 @@ export default function IntroScene() {
                   key={lineIndex}
                   speaker={WILLA.name}
                   speakerId="willa"
-                  anchor={settled ? 0.79 : 0.5}
+                  anchor=".willa"
                   tone={line.pose === 'oops' ? 'oops' : 'normal'}
                   className="bubble--willa-intro"
                   revealSeconds={lineSeconds(`intro-${lineIndex}`, line.text, state.settings.voice)}

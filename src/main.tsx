@@ -33,6 +33,8 @@ for (const [name, file] of [
   ['plaque', 'ui/plaque'],
   ['title-sign', 'ui/title-sign'],
   ['potion-texture', 'fx/potion-texture'],
+  ['wall', 'scene/interior-wall'],
+  ['glitter', 'fx/glitter'],
 ] as const) {
   document.documentElement.style.setProperty(`--img-${name}`, cssAssetUrl(`assets/art/${file}.webp`));
 }

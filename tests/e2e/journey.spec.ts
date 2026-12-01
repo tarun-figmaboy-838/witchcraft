@@ -104,18 +104,14 @@ test('own-jug order resets to its starting fill after a wrong serve', async ({ p
   await expect(page.getByTestId('vessel-0')).toHaveAttribute('data-units', '7');
 });
 
-test('a pending reward survives a reload and can only be claimed once', async ({ page }) => {
+test('a refresh always returns to the title banner', async ({ page }) => {
   await startGame(page);
   for (const step of SOLUTIONS[0]!) await pour(page, step);
   await tap(page.getByTestId('serve'));
   await expect(page.getByTestId('collect-coins')).toBeVisible();
   await page.reload();
-  // A game in progress resumes straight away after a reload.
-  await tap(page.getByTestId('collect-coins'));
-  await expect(page.getByTestId('coins')).toHaveAttribute('aria-label', '3 coins');
-  await page.reload();
-  await expect(page.getByTestId('coins')).toHaveAttribute('aria-label', '3 coins');
-  await expect(page.getByTestId('collect-coins')).toHaveCount(0);
+  await expect(page.getByTestId('title-screen')).toBeVisible();
+  await expect(page.getByTestId('start')).toBeVisible();
 });
 
 test('pause and Help keep the exact game state', async ({ page }) => {

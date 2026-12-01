@@ -707,6 +707,21 @@
       "src": "assets/art/forest/cafe-house.webp",
       "width": 953,
       "height": 1365
+    },
+    "fx/glitter": {
+      "src": "assets/art/fx/glitter.webp",
+      "width": 256,
+      "height": 256
+    },
+    "ui/potion-bottle-glass": {
+      "src": "assets/art/ui/potion-bottle-glass.webp",
+      "width": 840,
+      "height": 1172
+    },
+    "ui/potion-bottle-inside": {
+      "src": "assets/art/ui/potion-bottle-inside.webp",
+      "width": 840,
+      "height": 1172
     }
   }
 }

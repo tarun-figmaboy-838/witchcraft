@@ -6,7 +6,7 @@ import { createContext, useContext, useEffect, useMemo, useReducer, useRef, useS
 import type { Dispatch, ReactNode } from 'react';
 import { phaseDuration } from '../content/timings';
 import { gameReducer } from './reducer';
-import { getStorage, loadSave, stateFromSave, toSaveData, writeSave } from './save';
+import { getStorage, loadSave, toSaveData, writeSave } from './save';
 import type { GameAction, GameState } from './state';
 import { createInitialState } from './state';
 
@@ -22,15 +22,13 @@ interface GameContextValue {
 const GameContext = createContext<GameContextValue | null>(null);
 
 /**
- * A game in progress resumes straight away after a reload (at a safe phase); the title — where
- * Play always starts a new game from the intro — shows on first launch or from the menu.
+ * Every launch or refresh opens on the title banner (Play always starts a new game from the
+ * intro). Only the player's settings (sound, motion) carry over from the save.
  */
 function initState(): { state: GameState; hadSave: boolean } {
   const save = loadSave();
   if (!save) return { state: createInitialState(), hadSave: false };
-  const saved = stateFromSave(save);
-  const inProgress = saved.introSeen && !saved.completed.every(Boolean);
-  return { state: inProgress ? gameReducer(saved, { type: 'CONTINUE' }) : saved, hadSave: true };
+  return { state: createInitialState(save.settings), hadSave: true };
 }
 
 /**

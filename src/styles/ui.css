@@ -1114,3 +1114,6 @@
   border-image: var(--img-bubble) 80 190 100 80 fill / 2.2cqh 5.2cqh 2.75cqh 2.2cqh stretch;
   transform: scaleX(-1);
 }
+.chip-btn--skip { height: 48px; min-height: 48px; }
+/* Bottles hold the same glittering potion. */
+.pbottle__glitter { position: absolute; inset: 0; mask-size: contain; mask-repeat: no-repeat; mask-position: center; -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; pointer-events: none; background: var(--img-glitter) 0 0 / 40% auto repeat; mix-blend-mode: screen; opacity: 0.85; animation: glitter-rise 18s linear infinite; }

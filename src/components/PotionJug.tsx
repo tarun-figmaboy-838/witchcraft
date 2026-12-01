@@ -163,14 +163,16 @@ function Vessel({ index, denominator, units, cells, color, layers, tone, amountL
       <span className="vessel__glow" aria-hidden="true" />
       <div className="vessel__liquid-box" aria-hidden="true">
         <div className="vessel__liquid">
-          {local.map((l) => (
+          {local.map((l, li) => (
             <span
               key={l.key}
-              className="vessel__layer"
+              className={`vessel__layer${li === local.length - 1 ? ' is-top' : ''}`}
               style={{ ['--y0' as string]: y(l.from).toFixed(4), ['--y1' as string]: y(l.to).toFixed(4), ['--c' as string]: l.color } as CSSProperties}
             />
           ))}
           <span className="vessel__shade" />
+          <span className="vessel__glitter" />
+          <span className="vessel__glitter vessel__glitter--fine" />
           <span className="vessel__swirl" />
           <span className="vessel__surface" />
           {[1, 2, 3, 4, 5].map((b) => (

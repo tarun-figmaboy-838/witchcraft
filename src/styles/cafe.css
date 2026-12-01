@@ -1042,3 +1042,214 @@
 }
 /* Lantern glow (a sibling of the swinging lantern, positioned over it in world %). */
 .lantern-halo { left: 42.5%; top: 9.5%; width: 10.4%; height: 16.8%; translate: -50% -50%; }
+
+/* ================================================================ responsive pass (layout audit)
+ * Desktop: while the coins are out the controls step away, so the coins and Collect sit clearly
+ * on the counter under the jug; the level tag hides during the celebration (the board shows the
+ * sum); reaction bubbles sit higher (raised arms).
+ */
+.cafe[data-phase='reward'] .tray { opacity: 0; transform: translateY(40%); pointer-events: none; }
+.tray { transition: opacity 350ms ease, transform 350ms ease; }
+.work__coins { left: 50%; right: auto; top: calc(100% + 1cqh); bottom: auto; translate: -50% 0; }
+.cafe[data-phase='success'] .vessel__mark--level,
+.cafe[data-phase='reward'] .vessel__mark--level { opacity: 0; }
+.world .bubble.bubble--happy,
+.world .bubble.bubble--oops { margin-bottom: 7cqh; }
+
+/* Very wide screens (phones held sideways): fit the café to the height so nothing is cut off at
+   the top; the extra width shows the café wall, softly dimmed. */
+.world-frame::before {
+  content: '';
+  position: absolute;
+  inset: -4%;
+  background: var(--img-wall) center / cover no-repeat;
+  filter: blur(10px) brightness(0.42) saturate(0.8);
+}
+@container stage (min-aspect-ratio: 1.9) {
+  .world { width: 177.78cqh; }
+}
+/* Controls on the counter for every landscape screen; sized down on short ones. */
+@media (min-aspect-ratio: 6/5) {
+  .stage { display: block; }
+  .stage > .world-frame { position: absolute; inset: 0; }
+  .stage > .tray {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 4;
+    padding: 0 max(14px, 2vw) max(10px, env(safe-area-inset-bottom));
+    background: none;
+    border: 0;
+    box-shadow: none;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: nowrap;
+  }
+  .stage > .tray .tray__divider { display: none; }
+  .stage > .tray .portions { flex: 0 1 auto; order: 0; flex-basis: auto; }
+}
+@media (min-aspect-ratio: 6/5) and (max-height: 520px) {
+  .stage > .tray { gap: 8px; padding-bottom: 6px; }
+  .pcard { width: clamp(84px, 13vh + 30px, 130px); height: clamp(50px, 14vh, 80px); }
+  .pcard__num { font-size: clamp(18px, 5vh, 28px); }
+  .pcard__den { font-size: clamp(14px, 4vh, 22px); }
+  .pcard__bottle { height: 70%; }
+  .mode-switch__btn, .undo { --btn-h: clamp(44px, 11vh, 56px); font-size: 0.95rem; }
+  .serve { --btn-h: clamp(48px, 12.5vh, 64px); font-size: 1.1rem; }
+  .portions__list { gap: 8px; }
+}
+/* Portrait phones: one compact control row, a taller scene, a smaller jug. */
+@media (max-aspect-ratio: 4/5) {
+  .tray { flex-wrap: wrap; gap: 8px; padding: 8px 8px max(8px, env(safe-area-inset-bottom)); }
+  .tray .portions { order: -1; flex-basis: 100%; }
+  .portions__list { flex-wrap: nowrap; gap: 6px; justify-content: center; }
+  .pcard { width: calc((100vw - 40px) / 4); max-width: 104px; height: 64px; }
+  .pcard__num { font-size: 22px; }
+  .pcard__den { font-size: 17px; }
+  .pcard__face { gap: 4px; padding: 0 6px; }
+  .tray__actions, .mode-switch { flex: 1 1 auto; justify-content: center; }
+  .mode-switch__btn, .undo { --btn-h: 48px; font-size: 0.95rem; }
+  .serve { --btn-h: 52px; font-size: 1.05rem; }
+}
+@container stage (max-aspect-ratio: 0.9) {
+  .work { left: 60%; height: 46%; }
+  .work--two { left: 61%; height: 40%; }
+  .customer { left: 38%; }
+}
+/* Short landscape (phones sideways): one row of compact cards between the mode switch and the
+   actions, always below the counter top. */
+@media (min-aspect-ratio: 6/5) and (max-height: 520px) {
+  .portions__list { flex-wrap: nowrap; gap: 6px; }
+  .pcard { width: clamp(70px, 9.6vw, 110px); height: clamp(46px, 12.5vh, 70px); }
+  .pcard__face { gap: 4px; padding: 0 6px; }
+  .pcard__num { font-size: clamp(17px, 4.6vh, 26px); }
+  .pcard__den { font-size: clamp(13px, 3.6vh, 20px); }
+  .mode-switch { padding: 4px; gap: 4px; }
+}
+
+/* ================================================================ glittery magic potion (v3)
+ * Like a jewel-toned potion: deep colour, a glowing heart, dense fine glitter drifting up in two
+ * layers that twinkle; ingredient colours melt into each other (no hard lines inside the liquid —
+ * counting marks stay etched on the glass); the pour is one smooth glittering stream.
+ */
+.vessel__layer {
+  background-image:
+    radial-gradient(70% 60% at 50% 55%, rgba(255, 255, 255, 0.22), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 30%, rgba(20, 6, 50, 0.32));
+  filter: saturate(1.25);
+}
+/* Each colour runs a little under the next one, which fades in at its bottom: a soft blend. */
+.vessel__layer:not(.is-top) { height: calc((var(--y1) - var(--y0)) * 100cqh + 2.4cqh); }
+.vessel__layer + .vessel__layer { -webkit-mask-image: linear-gradient(to top, transparent 0, #000 2.4cqh); mask-image: linear-gradient(to top, transparent 0, #000 2.4cqh); box-shadow: none; }
+/* No part lines inside the potion. */
+.vessel__cell--filled:not(.is-top)::after,
+.vessel__cell--added:not(.is-top)::after,
+.vessel__cell--excess:not(.is-top)::after { display: none; }
+.vessel__cell--added { background: none; animation: part-pop 420ms var(--ease-spring) both; }
+.vessel__glitter {
+  position: absolute;
+  inset: -20% 0 0;
+  pointer-events: none;
+  background: var(--img-glitter) 0 0 / 9cqh 9cqh repeat;
+  mix-blend-mode: screen;
+  opacity: 0.95;
+  animation: glitter-rise 16s linear infinite, glitter-twinkle 2.6s ease-in-out infinite alternate;
+}
+.vessel__glitter--fine { background-size: 5.5cqh 5.5cqh; background-position: 2cqh 3cqh; opacity: 0.7; animation-duration: 24s, 3.4s; animation-direction: normal, alternate-reverse; }
+@keyframes glitter-rise { from { background-position-y: 0; } to { background-position-y: -90cqh; } }
+@keyframes glitter-twinkle { from { opacity: 0.55; } to { opacity: 1; } }
+.vessel__swirl { opacity: 0.35; }
+.vessel__fizz { display: none; }
+
+/* The pour: one smooth, tapered, glittering stream (no stripes), with a gentle wobble. */
+.pourfx__stream {
+  width: 16px;
+  margin-left: -8px;
+  border-radius: 8px 8px 999px 999px;
+  clip-path: polygon(0 0, 100% 0, 78% 100%, 22% 100%);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--potion) 55%, #1a0d33) 0%, var(--potion) 28%, color-mix(in srgb, var(--potion) 35%, white) 48%, var(--potion) 68%, color-mix(in srgb, var(--potion) 60%, #1a0d33) 100%);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--potion) 70%, transparent);
+  animation: stream-wobble 0.5s ease-in-out infinite alternate;
+}
+@keyframes stream-wobble { from { scale: 0.92 1; } to { scale: 1.06 1; } }
+.pourfx__flow {
+  inset: 0;
+  background: var(--img-glitter) 0 0 / 42px 42px repeat;
+  mix-blend-mode: screen;
+  animation: stream-glitter 0.45s linear infinite;
+}
+@keyframes stream-glitter { from { background-position-y: 0; } to { background-position-y: 42px; } }
+@media (prefers-reduced-motion: reduce) { .vessel__glitter, .pourfx__flow, .pourfx__stream { animation: none; } }
+
+/* ================================================================ jewel potion (v4)
+ * Like the reference glitter potion: a deep jewel colour (not pastel), a glowing heart, a bright
+ * surface, darker depths and edges, and dense glitter that drifts and twinkles. The pour is a
+ * curved, tapering stream (SVG, drawn per frame in PourFx) with sparkles riding down it.
+ */
+.vessel__layer {
+  background-color: color-mix(in srgb, var(--c) 74%, #24104f);
+  background-image: none;
+  filter: saturate(1.45);
+}
+.jugs--right .vessel__layer { background-color: color-mix(in srgb, var(--mix) 74%, #24104f); }
+.vessel__shade {
+  background:
+    radial-gradient(48% 38% at 50% 42%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.08) 55%, transparent 78%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0, rgba(255, 255, 255, 0.1) 1.6cqh, transparent 5cqh, transparent 52%, rgba(12, 4, 32, 0.5) 100%),
+    linear-gradient(90deg, rgba(12, 4, 32, 0.55) 0%, rgba(12, 4, 32, 0) 18%, rgba(255, 255, 255, 0.22) 27%, rgba(255, 255, 255, 0) 37%, rgba(255, 255, 255, 0) 74%, rgba(255, 255, 255, 0.1) 84%, rgba(12, 4, 32, 0.5) 100%);
+}
+.vessel__glitter { background-size: max(30cqh, 96px) max(30cqh, 96px); opacity: 1; }
+.vessel__glitter--fine { background-size: max(18cqh, 64px) max(18cqh, 64px); background-position: 31px 47px; opacity: 0.75; }
+
+.pourfx__arc { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--potion) 75%, transparent)); }
+.pourfx__arc-body { fill: color-mix(in srgb, var(--potion) 80%, #24104f); }
+.pourfx__arc-core { fill: none; stroke: color-mix(in srgb, var(--potion) 45%, white); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.7; }
+.pourfx__arc-spark { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 0.1 13; animation: arc-spark 0.38s linear infinite; }
+.pourfx__arc-spark--b { stroke: #fff3c4; stroke-width: 1.8; stroke-dasharray: 0.1 12.9; stroke-dashoffset: 6; animation-duration: 0.29s; translate: -2px 0; }
+@keyframes arc-spark { to { stroke-dashoffset: -26; } }
+@media (prefers-reduced-motion: reduce) { .pourfx__arc-spark { animation: none; } }
+/* The pour bottle pivots on its lip (22.5 % down the open-bottle art), so the stream leaves the mouth. */
+.pourfx__carrier { transform-origin: 50% 22.5%; }
+.vessel__glitter--fine { opacity: 0.5; }
+.vessel__layer { background-color: color-mix(in srgb, var(--c) 64%, #24104f); }
+.jugs--right .vessel__layer { background-color: color-mix(in srgb, var(--mix) 64%, #24104f); }
+
+/* ================================================================ rebuilt pour bottle
+ * Clear glass (ui/potion-bottle-glass) over a LIVE potion (masked to the bottle's inside) that
+ * PourFx keeps level with gravity (--tilt), sloshing, and draining or filling (--d).
+ */
+.pourfx__carrier { transform-origin: 50% 23.2%; }
+.pourfx__bottle { position: relative; display: block; width: 100%; aspect-ratio: 420 / 586; }
+.pourfx__glass { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pourfx__pool {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+}
+.pourfx__sea {
+  position: absolute;
+  left: -100%;
+  width: 300%;
+  height: 300%;
+  top: calc(var(--body-y) + var(--d, 0px));
+  transform-origin: 50% calc(-1 * var(--d, 0px));
+  rotate: var(--tilt, 0rad);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--potion) 40%, white) 0, color-mix(in srgb, var(--potion) 85%, #24104f) 3px, color-mix(in srgb, var(--potion) 64%, #24104f) 14%, color-mix(in srgb, var(--potion) 50%, #160838) 30%);
+}
+.pourfx__sea-glitter {
+  position: absolute;
+  inset: 0;
+  background: var(--img-glitter) 0 0 / 52px 52px repeat;
+  mix-blend-mode: screen;
+  animation: sea-glitter 9s linear infinite;
+}
+@keyframes sea-glitter { to { background-position: 0 -104px; } }
+.pourfx__arc.is-rising .pourfx__arc-spark { animation-direction: reverse; }
+@media (prefers-reduced-motion: reduce) { .pourfx__sea-glitter { animation: none; } }

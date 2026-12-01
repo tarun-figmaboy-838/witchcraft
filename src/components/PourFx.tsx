@@ -1,15 +1,19 @@
 /**
- * The pour: a potion bottle (same colour as the jug's potion) lifts off the tapped card, floats
- * over the beaker, tips and pours a stream in — or, for Remove, dips in and draws liquid up —
- * then fades back. Purely visual: the state change has already happened; this only shows it.
- * Positions are measured from the real card and jug on screen, so it works at any size.
+ * The pour. A glass potion bottle lifts off the tapped card, pops its cork, glides above the
+ * beaker and tips over the opening. The glittering potion leaves the neck in a natural thrown
+ * arc (thick at the mouth, thinning as it speeds up, landing closer as the level rises). Inside
+ * the bottle, the live liquid stays level with gravity as it tips, sloshes, and drains. Then the
+ * bottle lifts, tips back and flies off. For Remove, the bottle hangs upside-down above the rim
+ * and a magical stream rises from the surface into it while it fills. The bottle never passes
+ * in front of the glass.
+ * Purely visual: the state change has already happened. Positions come from the real card and
+ * jug on screen, so it works at any size.
  */
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import type { Operation } from '../game/types';
 import { audio } from '../audio/AudioEngine';
 import { layerUrl, useArt } from '../content/art';
-import { PotionBottle } from './PotionBottle';
 
 export interface PourTrigger {
   /** Changes every time a portion is applied. */
@@ -21,23 +25,48 @@ export interface PourTrigger {
   readonly fromUnits: number;
   readonly toUnits: number;
   readonly denominator: number;
-  /** The card's potion colour (each order mixes two potions). */
+  /** The card's potion colour. */
   readonly color?: string;
 }
 
-/** Whole pour: lift off the card, arc over the rim, tip, pour, tip back, fly off. */
-export const POUR_MS = 2800;
+/** Whole pour: lift off the card, glide over the rim, tip, pour, tip back, fly off. */
+export const POUR_MS = 3600;
 /** When the stream reaches the potion, and how long it runs (the jug level animates in this window). */
-export const STREAM_AT = 0.4;
-export const STREAM_FOR = 0.43;
+export const STREAM_AT = 0.38;
+export const STREAM_FOR = 0.44;
 
 /* Measured calibration of the glass sprite (see PotionJug): "1 cup" line and empty line. */
 const CUP_TOP = 0.13;
 const CUP_BOTTOM = 0.895;
+/* The pour-bottle art (420 × 586, see design/art/pipeline/make-pour-bottle.mjs), in bottle widths:
+   the lip (rotation pivot), the round body's centre and radius. */
+const MOUTH_Y = 136 / 420;
+const BODY_Y = 390 / 420;
+const BODY_R = 186 / 420;
+
+const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+const easeInOut = (x: number) => (x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2);
+
+/** Signed distance (in radii, + = below the centre) of a level surface holding `fill` of a round flask. */
+function surfaceOffset(fill: number): number {
+  const f = Math.max(0.001, Math.min(0.999, fill));
+  let lo = -1;
+  let hi = 1;
+  for (let k = 0; k < 30; k += 1) {
+    const d = (lo + hi) / 2;
+    const below = (Math.acos(d) - d * Math.sqrt(1 - d * d)) / Math.PI; // area fraction below the line
+    if (below > f) lo = d;
+    else hi = d;
+  }
+  return (lo + hi) / 2;
+}
 
 export function PourFx({ trigger, color }: { readonly trigger: PourTrigger | null; readonly color: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const cork = layerUrl(useArt(), 'ui/potion-cork');
+  const art = useArt();
+  const cork = layerUrl(art, 'ui/potion-cork');
+  const glass = layerUrl(art, 'ui/potion-bottle-glass');
+  const inside = layerUrl(art, 'ui/potion-bottle-inside');
 
   useEffect(() => {
     const root = rootRef.current;
@@ -57,27 +86,32 @@ export function PourFx({ trigger, color }: { readonly trigger: PourTrigger | nul
     const c = card.getBoundingClientRect();
     const j = jug.getBoundingClientRect();
     const bottle = root.querySelector<HTMLElement>('.pourfx__carrier')!;
-    const stream = root.querySelector<HTMLElement>('.pourfx__stream')!;
+    const sea = root.querySelector<HTMLElement>('.pourfx__sea')!;
     const splash = root.querySelector<HTMLElement>('.pourfx__splash')!;
-    const size = Math.max(72, Math.min(140, j.width * 0.85));
+    const svg = root.querySelector<SVGSVGElement>('.pourfx__arc')!;
+    const body = svg.querySelector<SVGPathElement>('.pourfx__arc-body')!;
+    const lines = svg.querySelectorAll<SVGPathElement>('.pourfx__arc-core, .pourfx__arc-spark');
+    const size = Math.max(72, Math.min(132, j.width * 0.8));
     bottle.style.width = `${size}px`;
+    svg.setAttribute('viewBox', `0 0 ${window.innerWidth} ${window.innerHeight}`);
+    svg.classList.toggle('is-rising', !add);
 
     const levelY = (units: number) => {
       const local = Math.max(0, Math.min(den, units - vesselIndex * den));
       return j.top + j.height * (CUP_BOTTOM - ((CUP_BOTTOM - CUP_TOP) * local) / den);
     };
     const fromY = levelY(fromUnits);
-    const toY = levelY(toUnits);
 
-    // Positions are of the bottle's MOUTH (the rotation pivot, like a real pour): the body swings
-    // up and back while the mouth stays just over the rim.
+    // Positions are of the bottle's MOUTH (the pivot): the body swings around it like a real pour.
     const from = { x: c.left + c.width / 2, y: c.top - size * 0.2 };
-    // Pour from the left part of the rim so the tipped bottle's body sits beside the jug (not over
-    // the equation board); scoop by dipping straight in.
-    const over = add ? { x: j.left + j.width * 0.3, y: j.top - size * 0.04 } : { x: j.left + j.width * 0.5, y: fromY + size * 0.05 };
-    const peak = { y: Math.min(from.y, j.top) - size * 1.25 };
-    const tilt = add ? 108 : 176;
-    const t = (x: number, y: number, r: number, s = 1) => `translate(${x - size / 2}px, ${y - size * 0.06}px) rotate(${r}deg) scale(${s})`;
+    // Add: mouth a little above the left of the opening, body tipped up beside the rim.
+    // Remove: upside-down, mouth just above the middle of the rim.
+    const over = add ? { x: j.left + j.width * 0.36, y: j.top - size * 0.36 } : { x: j.left + j.width * 0.5, y: j.top - size * 0.12 };
+    // Where the bottle hovers before tipping and after (above the rim, never in front of the glass).
+    const hover = add ? { x: over.x - size * 0.22, y: over.y - size * 0.8 } : { x: over.x, y: over.y - size * 0.55 };
+    const peak = { y: Math.min(from.y, j.top) - size * 1.4 };
+    const tilt = add ? 108 : 180;
+    const t = (x: number, y: number, r: number, s = 1) => `translate(${x - size / 2}px, ${y - size * MOUTH_Y}px) rotate(${r}deg) scale(${s})`;
     const s0 = STREAM_AT;
     const s1 = STREAM_AT + STREAM_FOR;
 
@@ -85,63 +119,154 @@ export function PourFx({ trigger, color }: { readonly trigger: PourTrigger | nul
       bottle.animate(
         [
           { transform: t(from.x, from.y, 0, 0.5), opacity: 0, offset: 0 },
-          { transform: t(from.x, from.y - size * 0.5, -6, 0.85), opacity: 1, offset: 0.08, easing: 'cubic-bezier(.3,.6,.4,1)' },
+          { transform: t(from.x, from.y - size * 0.5, -6, 0.85), opacity: 1, offset: 0.07, easing: 'cubic-bezier(.3,.6,.4,1)' },
           // Straight up first, then across above the rim — never in front of the glass.
-          { transform: t(from.x, peak.y, 0, 0.9), opacity: 1, offset: 0.18, easing: 'cubic-bezier(.4,0,.5,1)' },
-          { transform: t((from.x + over.x) / 2, peak.y - size * 0.1, 6, 0.95), opacity: 1, offset: 0.24, easing: 'linear' },
-          { transform: t(over.x, over.y, add ? 18 : 0, 1), opacity: 1, offset: 0.3, easing: 'cubic-bezier(.3,.7,.3,1)' },
-          // Tip, wait for the first drop, pour, tip back.
-          { transform: t(over.x, over.y, tilt, 1), opacity: 1, offset: s0 - 0.02, easing: 'cubic-bezier(.4,0,.3,1)' },
-          { transform: t(over.x, over.y + (add ? 0 : size * 0.04), tilt + (add ? 8 : 0), 1), opacity: 1, offset: s1 },
-          { transform: t(over.x, over.y - size * 0.1, add ? 30 : -6, 1), opacity: 1, offset: s1 + 0.08, easing: 'cubic-bezier(.4,0,.3,1)' },
-          { transform: t(over.x + size * 0.8, over.y - size * 1.1, add ? 10 : -12, 0.6), opacity: 0, offset: 1 },
+          { transform: t(from.x, peak.y, 0, 0.92), opacity: 1, offset: 0.16, easing: 'cubic-bezier(.45,0,.55,1)' },
+          { transform: t(hover.x, hover.y, add ? 40 : 160, 1), opacity: 1, offset: 0.27, easing: 'cubic-bezier(.45,0,.55,1)' },
+          // Tip over the opening, pour, then lift and tip back.
+          { transform: t(over.x, over.y, tilt, 1), opacity: 1, offset: s0 - 0.03, easing: 'cubic-bezier(.45,0,.4,1)' },
+          { transform: t(over.x, over.y, tilt + (add ? 8 : 0), 1), opacity: 1, offset: s1, easing: 'cubic-bezier(.45,0,.4,1)' },
+          { transform: t(hover.x, hover.y, add ? 30 : 170, 1), opacity: 1, offset: s1 + 0.09, easing: 'cubic-bezier(.45,0,.55,1)' },
+          { transform: t(hover.x + size * 0.9, hover.y - size * 0.8, add ? 8 : 150, 0.6), opacity: 0, offset: 1 },
         ],
         { duration: POUR_MS, fill: 'forwards' },
       ),
     ];
 
-    // The stream: from the bottle's lip down to the (moving) surface for Add; up from the
-    // surface into the bottle's mouth for Remove. Its length follows the level as it changes.
-    const lipX = over.x;
-    const lipY = add ? over.y + 2 : over.y;
-    stream.style.left = `${lipX}px`;
-    stream.style.top = `${lipY}px`;
-    stream.classList.toggle('is-rising', !add);
-    stream.style.display = add ? '' : 'none';
-    const len = (y: number) => Math.max(8, y - lipY);
-    const h0 = len(fromY);
-    const h1 = len(toY);
-    stream.style.height = `${Math.max(h0, h1)}px`;
-    const sc = (h: number) => (h / Math.max(h0, h1)).toFixed(4);
-    anims.push(
-      stream.animate(
-        [
-          { transform: 'scaleY(0)', opacity: 0, offset: 0 },
-          { transform: 'scaleY(0)', opacity: 0, offset: s0 - 0.04 },
-          { transform: `scaleY(${sc(h0)})`, opacity: 1, offset: s0 + 0.02 },
-          { transform: `scaleY(${sc(h1)})`, opacity: 1, offset: s1 - 0.02 },
-          { transform: `scaleY(${sc(h1)}) translateY(${add ? 6 : -6}%)`, opacity: 0, offset: s1 + 0.05 },
-          { transform: 'scaleY(0)', opacity: 0, offset: 1 },
-        ],
-        { duration: POUR_MS, fill: 'forwards' },
-      ),
-    );
-    // Splash ring + droplets where the stream meets the potion (rides the rising surface).
-    splash.style.left = `${lipX}px`;
-    splash.style.width = `${j.width * 0.5}px`;
+    // Splash ring + droplets where the stream meets the potion (rides the moving surface).
     anims.push(
       splash.animate(
         [
-          { top: `${fromY}px`, opacity: 0, offset: 0 },
-          { top: `${fromY}px`, opacity: 0, offset: s0 },
-          { top: `${fromY}px`, opacity: 1, offset: s0 + 0.04 },
-          { top: `${toY}px`, opacity: 1, offset: s1 - 0.02 },
-          { top: `${toY}px`, opacity: 0, offset: s1 + 0.06 },
-          { top: `${toY}px`, opacity: 0, offset: 1 },
+          { opacity: 0, offset: 0 },
+          { opacity: 0, offset: s0 },
+          { opacity: 1, offset: s0 + 0.03 },
+          { opacity: 1, offset: s1 - 0.02 },
+          { opacity: 0, offset: s1 + 0.05 },
+          { opacity: 0, offset: 1 },
         ],
         { duration: POUR_MS, fill: 'forwards' },
       ),
     );
+    splash.style.left = `${over.x}px`;
+    splash.style.top = `${fromY}px`;
+
+    // ---- The live liquid and the stream, drawn every frame -----------------------------------
+    // The middle of the jug's surface ellipse right now (empty jug: its floor).
+    const liquidEl = jug.querySelector<HTMLElement>('.vessel__liquid');
+    const surfaceEl = jug.querySelector<HTMLElement>('.vessel__surface');
+    const liveSurface = () => {
+      const lr = liquidEl?.getBoundingClientRect();
+      if (!lr) return fromY;
+      if (lr.height < 1) return lr.bottom;
+      const sr = surfaceEl?.getBoundingClientRect();
+      return sr && sr.height > 0 ? sr.top + sr.height / 2 : lr.top + 2;
+    };
+    const tOn = POUR_MS * s0 - 300; // liquid starts to flow as the bottle passes level
+    const tOff = POUR_MS * s1 - 40; // flow stops as the bottle starts to tip back
+    const FALL = 320; // ms for liquid to fall from the mouth to the first surface
+    const fill0 = add ? 0.84 : 0.1;
+    const fill1 = add ? 0.3 : 0.62;
+    const w0 = size * 0.19;
+    const t0 = performance.now();
+    let raf = 0;
+    let prevAngle = 0;
+    let prevOmega = 0;
+    let slosh = 0;
+    let sloshV = 0;
+    let prevNow = t0;
+
+    const draw = () => {
+      const now = performance.now();
+      const el = now - t0;
+      const dt = Math.max(1, now - prevNow) / 1000;
+      prevNow = now;
+      const p = el / POUR_MS;
+
+      // Bottle angle (from the running animation) → the liquid stays level, with a damped slosh.
+      const m = new DOMMatrixReadOnly(getComputedStyle(bottle).transform);
+      const angle = Math.atan2(m.b, m.a);
+      const omega = (angle - prevAngle) / dt;
+      const alpha = (omega - prevOmega) / dt;
+      prevAngle = angle;
+      prevOmega = omega;
+      sloshV += (-90 * slosh - 5 * sloshV - 0.012 * alpha) * dt;
+      slosh = Math.max(-0.4, Math.min(0.4, slosh + sloshV * dt));
+      const fill = fill0 + (fill1 - fill0) * easeInOut(clamp01((el - tOn) / (tOff - tOn)));
+      const d = surfaceOffset(fill) * BODY_R * size;
+      sea.style.setProperty('--d', `${d.toFixed(1)}px`);
+      sea.style.setProperty('--tilt', `${(-angle + slosh + Math.sin(now / 160) * 0.025).toFixed(4)}rad`);
+
+      // The jug's live surface (read from the jug itself, so the stream always lands on it).
+      const surfaceY = liveSurface();
+      splash.style.top = `${surfaceY}px`;
+      const head = (el - tOn) / FALL;
+      const tail = (el - tOff) / FALL;
+      const pts: { x: number; y: number; w: number }[] = [];
+      if (head > 0 && tail < 1.6) {
+        const N = 26;
+        if (add) {
+          // A thrown arc: the potion spills over the LOWER half of the open mouth, leaves along
+          // the neck and falls under gravity to the surface (the root starts just inside the neck).
+          const dir = { x: Math.sin(angle), y: -Math.cos(angle) };
+          const lipDown = Math.sin(angle) >= 0 ? { x: Math.cos(angle), y: Math.sin(angle) } : { x: -Math.cos(angle), y: -Math.sin(angle) };
+          const o = { x: over.x + lipDown.x * size * 0.1, y: over.y + lipDown.y * size * 0.1 };
+          const A = j.width * 0.2;
+          const vx = A;
+          const vy = (dir.y / Math.max(0.2, dir.x)) * A;
+          const H0 = fromY - o.y;
+          const g = 2 * (H0 - vy);
+          const H = surfaceY + 3 - o.y;
+          const tauEnd = (-vy + Math.sqrt(vy * vy + 2 * g * H)) / g;
+          const a = Math.min(tauEnd, Math.max(0, tail) * tauEnd);
+          const b = Math.min(tauEnd, head * tauEnd);
+          const speed0 = Math.hypot(vx, vy);
+          if (a <= 0) pts.push({ x: o.x - dir.x * size * 0.07, y: o.y - dir.y * size * 0.07, w: w0 * 1.05 });
+          for (let k = 0; k <= N; k += 1) {
+            const tau = a + ((b - a) * k) / N;
+            const sp = Math.hypot(vx, vy + g * tau);
+            pts.push({ x: o.x + vx * tau, y: o.y + vy * tau + (g * tau * tau) / 2, w: w0 * Math.max(0.5, Math.sqrt(speed0 / sp)) });
+          }
+          splash.style.left = `${o.x + vx * tauEnd}px`;
+        } else {
+          // Remove: a magical stream rises from the surface into the upside-down mouth.
+          const a = clamp01(tail);
+          const b = clamp01(head);
+          for (let k = 0; k <= N; k += 1) {
+            const u = a + ((b - a) * k) / N; // 0 = surface, 1 = mouth
+            const sway = Math.sin(now / 140 + u * 6) * 2.5 * (1 - u);
+            pts.push({ x: over.x + sway, y: surfaceY + 3 + (over.y - surfaceY - 3) * u, w: w0 * (0.5 + 0.3 * u) });
+          }
+        }
+      }
+      if (pts.length > 1) {
+        const wob = 1 + Math.sin(now / 75) * 0.05;
+        const left: string[] = [];
+        const right: string[] = [];
+        const mid: string[] = [];
+        for (let k = 0; k < pts.length; k += 1) {
+          const q = pts[k]!;
+          const r = pts[Math.min(pts.length - 1, k + 1)]!;
+          const l = pts[Math.max(0, k - 1)]!;
+          const dx = r.x - l.x;
+          const dy = r.y - l.y || 0.001;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len;
+          const ny = dx / len;
+          const hw = (q.w * wob) / 2;
+          left.push(`${(q.x + nx * hw).toFixed(1)},${(q.y + ny * hw).toFixed(1)}`);
+          right.unshift(`${(q.x - nx * hw).toFixed(1)},${(q.y - ny * hw).toFixed(1)}`);
+          mid.push(`${(q.x + nx * hw * 0.3).toFixed(1)},${(q.y + ny * hw * 0.3).toFixed(1)}`);
+        }
+        body.setAttribute('d', `M${left.join(' L')} L${right.join(' L')} Z`);
+        lines.forEach((ln) => ln.setAttribute('d', `M${mid.join(' L')}`));
+      } else {
+        body.setAttribute('d', '');
+        lines.forEach((ln) => ln.setAttribute('d', ''));
+      }
+      if (p < 1) raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+
     // Pop! The cork flies off as the bottle lifts (put back for the next pour).
     const corkEl = root.querySelector<HTMLElement>('.pourfx__cork');
     if (corkEl) {
@@ -149,32 +274,31 @@ export function PourFx({ trigger, color }: { readonly trigger: PourTrigger | nul
         corkEl.animate(
           [
             { transform: 'translate(0, 0) rotate(0deg)', opacity: 1, offset: 0 },
-            { transform: 'translate(0, 0) rotate(0deg)', opacity: 1, offset: 0.1 },
-            { transform: `translate(${size * 0.5}px, ${-size * 1.1}px) rotate(160deg)`, opacity: 1, offset: 0.2 },
-            { transform: `translate(${size * 0.9}px, ${-size * 0.6}px) rotate(300deg)`, opacity: 0, offset: 0.3 },
+            { transform: 'translate(0, 0) rotate(0deg)', opacity: 1, offset: 0.09 },
+            { transform: `translate(${size * 0.5}px, ${-size * 1.1}px) rotate(160deg)`, opacity: 1, offset: 0.18 },
+            { transform: `translate(${size * 0.9}px, ${-size * 0.6}px) rotate(300deg)`, opacity: 0, offset: 0.27 },
             { transform: 'translate(0, 0)', opacity: 0, offset: 1 },
           ],
           { duration: POUR_MS, fill: 'forwards' },
         ),
       );
-      const timers = [
-        window.setTimeout(() => audio.play('pop'), POUR_MS * 0.11),
-        window.setTimeout(() => audio.play(add ? 'pourStream' : 'slurp'), POUR_MS * STREAM_AT),
-        window.setTimeout(() => audio.play('splash'), POUR_MS * (STREAM_AT + 0.05)),
-      ];
-      return () => {
-        timers.forEach((id) => window.clearTimeout(id));
-        anims.forEach((a) => a.cancel());
-      };
     }
-    return () => anims.forEach((a) => a.cancel());
+    const timers = [
+      window.setTimeout(() => audio.play('pop'), POUR_MS * 0.1),
+      window.setTimeout(() => audio.play(add ? 'pourStream' : 'slurp'), tOn + FALL * 0.6),
+      window.setTimeout(() => audio.play('splash'), tOn + FALL),
+    ];
+    return () => {
+      cancelAnimationFrame(raf);
+      timers.forEach((id) => window.clearTimeout(id));
+      anims.forEach((a) => a.cancel());
+    };
   }, [trigger]);
 
+  const potion = trigger?.color ?? color;
+  const mask = inside ? { maskImage: `url("${inside}")`, WebkitMaskImage: `url("${inside}")` } : undefined;
   return createPortal(
-    <div ref={rootRef} className="pourfx" aria-hidden="true" style={{ ['--potion' as string]: trigger?.color ?? color }}>
-      <div className="pourfx__stream">
-        <span className="pourfx__flow" />
-      </div>
+    <div ref={rootRef} className="pourfx" aria-hidden="true" style={{ ['--potion' as string]: potion }}>
       <div className="pourfx__splash">
         <span className="pourfx__ring" />
         <span className="pourfx__drop pourfx__drop--1" />
@@ -182,9 +306,24 @@ export function PourFx({ trigger, color }: { readonly trigger: PourTrigger | nul
         <span className="pourfx__drop pourfx__drop--3" />
       </div>
       <div className="pourfx__carrier">
-        <PotionBottle color={trigger?.color ?? color} className="pourfx__bottle" open />
+        <span className="pourfx__bottle">
+          {/* The live potion inside (level with gravity), seen through the glass. */}
+          <span className="pourfx__pool" style={mask}>
+            <span className="pourfx__sea" style={{ ['--body-y' as string]: `${(BODY_Y / (586 / 420)) * 100}%` }}>
+              <span className="pourfx__sea-glitter" />
+            </span>
+          </span>
+          {glass && <img className="pourfx__glass" src={glass} alt="" draggable={false} />}
+        </span>
         {cork && <img className="pourfx__cork" src={cork} alt="" />}
       </div>
+      {/* The stream is drawn over the bottle: it spills out of the open mouth, over the lip. */}
+      <svg className="pourfx__arc" preserveAspectRatio="none">
+        <path className="pourfx__arc-body" d="" />
+        <path className="pourfx__arc-core" d="" />
+        <path className="pourfx__arc-spark" d="" />
+        <path className="pourfx__arc-spark pourfx__arc-spark--b" d="" />
+      </svg>
     </div>,
     document.body,
   );

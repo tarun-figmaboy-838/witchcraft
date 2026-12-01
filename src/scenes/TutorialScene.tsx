@@ -109,7 +109,7 @@ export default function TutorialScene() {
           doorSign="OPEN"
         >
           {/* No Next button: the words appear in time with Willa's voice and the step moves on by itself. */}
-          <SpeechBubble key={p.line} speaker="Willa" speakerId="willa" revealSeconds={lineSeconds_} anchor={0.79} tone={p.result?.correct ? 'happy' : 'normal'} className="bubble--willa">
+          <SpeechBubble key={p.line} speaker="Willa" speakerId="willa" revealSeconds={lineSeconds_} anchor=".willa" tone={p.result?.correct ? 'happy' : 'normal'} className="bubble--willa">
             {p.line}
           </SpeechBubble>
           {/* Same work area as the game: equation above the jug. */}

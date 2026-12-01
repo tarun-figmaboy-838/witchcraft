@@ -257,7 +257,7 @@ export function CafeScene() {
               revealSeconds={bubbleText ? lineSeconds(bubbleVoiceId, bubbleText, state.settings.voice) : undefined}
               amount={showAmount ? request.amount : null}
               tone={mood === 'success' ? 'happy' : mood === 'mishap' ? 'oops' : 'normal'}
-              anchor={0.27}
+              anchor=".customer"
               className={`bubble--${order.customerId}${compact ? ' bubble--compact' : ''}`}
             >
               {bubbleText}

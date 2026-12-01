@@ -122,10 +122,11 @@ interface BubbleProps {
   /** Reveal the line over this many seconds (synced with its voice clip), one sentence at a time. */
   readonly revealSeconds?: number;
   /**
-   * Where the speaker stands (share of the world width). The bubble then fits itself into the free
-   * space beside the jug — tail pointing at the speaker, never over the jug, the board or the edge.
+   * Where the speaker stands (share of the world width), or a selector of the speaker element whose
+   * position is read. The bubble then fits itself into the free space beside the jug — tail at the
+   * speaker, never over the jug, the board or the screen edge.
    */
-  readonly anchor?: number;
+  readonly anchor?: number | string;
   readonly amount?: string | null;
   readonly children: ReactNode;
   readonly tone?: 'normal' | 'happy' | 'oops';
@@ -166,14 +167,38 @@ function fitBubble(el: HTMLElement, anchor: number) {
   }
   const roomLeftTail = Math.min((hi - x) / TAIL, (x - lo) / (1 - TAIL));
   const roomRightTail = Math.min((x - lo) / TAIL, (hi - x) / (1 - TAIL));
-  const tailLeft = roomLeftTail > roomRightTail;
-  const max = Math.max(160, Math.floor(Math.max(roomLeftTail, roomRightTail)));
+  const side = Math.max(roomLeftTail, roomRightTail);
+  if (side >= 200) {
+    // Beside the jug, above the speaker's head (vertical position from CSS).
+    const tailLeft = roomLeftTail > roomRightTail;
+    el.classList.toggle('bubble--tail-left', tailLeft);
+    el.style.top = '';
+    el.style.bottom = '';
+    el.style.left = `${anchor * 100}%`;
+    el.style.right = 'auto';
+    el.style.maxWidth = `${Math.floor(side)}px`;
+    el.style.translate = `${tailLeft ? -(1 - TAIL) * 100 : -TAIL * 100}% 0`;
+    el.style.transformOrigin = `${tailLeft ? (1 - TAIL) * 100 : TAIL * 100}% 100%`;
+    return;
+  }
+  // No room beside the jug (narrow screens): a clear band at the top of the scene, under the HUD
+  // and above the jug's board, tail toward the speaker.
+  const fullLo = Math.max(fr.left, wr.left) + pad;
+  const fullHi = Math.min(fr.right, wr.right) - pad;
+  const hud = document.querySelector('.topbar')?.getBoundingClientRect();
+  const topY = Math.max(fr.top, wr.top) + Math.max(8, hud ? hud.bottom - Math.max(fr.top, wr.top) + 6 : 8);
+  const width = Math.min(fullHi - fullLo, 460);
+  const tailLeft = x < (fullLo + fullHi) / 2;
+  const tailX = tailLeft ? 1 - TAIL : TAIL;
+  const left = Math.min(fullHi - width, Math.max(fullLo, x - tailX * width));
   el.classList.toggle('bubble--tail-left', tailLeft);
-  el.style.left = `${anchor * 100}%`;
+  el.style.left = `${left - wr.left}px`;
   el.style.right = 'auto';
-  el.style.maxWidth = `${max}px`;
-  el.style.translate = `${tailLeft ? -(1 - TAIL) * 100 : -TAIL * 100}% 0`;
-  el.style.transformOrigin = `${tailLeft ? (1 - TAIL) * 100 : TAIL * 100}% 100%`;
+  el.style.top = `${topY - wr.top}px`;
+  el.style.bottom = 'auto';
+  el.style.maxWidth = `${Math.floor(width)}px`;
+  el.style.translate = '0 0';
+  el.style.transformOrigin = `${tailX * 100}% 100%`;
 }
 
 export function SpeechBubble({ speaker, speakerId, amount, children, tone = 'normal', className, style, revealSeconds, anchor }: BubbleProps) {
@@ -204,7 +229,15 @@ export function SpeechBubble({ speaker, speakerId, amount, children, tone = 'nor
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || anchor === undefined) return undefined;
-    const run = () => fitBubble(el, anchor);
+    const run = () => {
+      let a = typeof anchor === 'number' ? anchor : 0.5;
+      if (typeof anchor === 'string') {
+        const world = el.closest('.world') as HTMLElement | null;
+        const who = world?.querySelector(anchor) as HTMLElement | null;
+        if (world && who) a = who.offsetLeft / world.clientWidth;
+      }
+      fitBubble(el, a);
+    };
     run();
     const ro = new ResizeObserver(run);
     const world = el.closest('.world');

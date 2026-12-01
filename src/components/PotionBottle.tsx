@@ -20,6 +20,7 @@ export function PotionBottle({ color, className, style, open = false }: { readon
           <img className="pbottle__art" src={bottle} alt="" draggable={false} />
           {liquid && <span className="pbottle__tint" style={{ maskImage: `url("${liquid}")`, WebkitMaskImage: `url("${liquid}")` }} />}
           {liquid && <span className="pbottle__glow" style={{ maskImage: `url("${liquid}")`, WebkitMaskImage: `url("${liquid}")` }} />}
+          {liquid && <span className="pbottle__glitter" style={{ maskImage: `url("${liquid}")`, WebkitMaskImage: `url("${liquid}")` }} />}
         </>
       ) : (
         <span className="pbottle__fallback" />

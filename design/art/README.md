@@ -8,3 +8,12 @@
   without them.
 
 Rebuild: `npm run assets:art` (needs `source/`), `npm run assets:sprites` (needs `npm run dev`).
+
+## Generated effect art
+
+- `node design/art/pipeline/make-glitter.mjs` — the seamless glitter tile (`fx/glitter.webp`) used
+  inside the potions, the pour stream and the bottles.
+- `node design/art/pipeline/make-pour-bottle.mjs` — the pour bottle: `ui/potion-bottle-glass.webp`
+  (clean toon glass drawn at 2×: ink outline, rolled lip with the open mouth, smooth highlights) and
+  `ui/potion-bottle-inside.webp` (its interior mask). The game draws the live potion behind the
+  glass. That potion stays level as the bottle tips, sloshes, and drains or fills.
