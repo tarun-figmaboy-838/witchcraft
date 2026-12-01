@@ -25,9 +25,8 @@ for (const name of ['gold', 'teal', 'rose', 'parchment', 'plum', 'round-plum', '
 }
 document.documentElement.style.setProperty('--img-btn-play', cssAssetUrl('assets/art/ui/play-button.webp'));
 document.documentElement.style.setProperty('--img-card-front', cssAssetUrl('assets/art/ui/card-front.webp'));
-// Painted UI kit (Figma AI): bubble, equation board, tags, coin plaque, potion texture.
+// Painted UI kit (Figma AI): equation board, tags, coin plaque, potion texture.
 for (const [name, file] of [
-  ['bubble', 'ui/speech-bubble'],
   ['board', 'ui/board'],
   ['tag', 'ui/tag'],
   ['plaque', 'ui/plaque'],

@@ -588,11 +588,6 @@
       "width": 342,
       "height": 149
     },
-    "ui/speech-bubble": {
-      "src": "assets/art/ui/speech-bubble.webp",
-      "width": 900,
-      "height": 447
-    },
     "fx/potion-texture": {
       "src": "assets/art/fx/potion-texture.webp",
       "width": 512,

@@ -90,6 +90,7 @@ export function PourFx({ trigger, color }: { readonly trigger: PourTrigger | nul
     const splash = root.querySelector<HTMLElement>('.pourfx__splash')!;
     const svg = root.querySelector<SVGSVGElement>('.pourfx__arc')!;
     const body = svg.querySelector<SVGPathElement>('.pourfx__arc-body')!;
+    const glow = svg.querySelector<SVGPathElement>('.pourfx__arc-glow')!;
     const lines = svg.querySelectorAll<SVGPathElement>('.pourfx__arc-core, .pourfx__arc-spark');
     const size = Math.max(72, Math.min(132, j.width * 0.8));
     bottle.style.width = `${size}px`;
@@ -191,13 +192,13 @@ export function PourFx({ trigger, color }: { readonly trigger: PourTrigger | nul
       prevOmega = omega;
       sloshV += (-90 * slosh - 5 * sloshV - 0.012 * alpha) * dt;
       slosh = Math.max(-0.4, Math.min(0.4, slosh + sloshV * dt));
+      // The jug's live surface (read from the jug itself, so the stream always lands on it).
+      // All reads happen before any write, so the browser never re-lays out mid-frame.
+      const surfaceY = liveSurface();
       const fill = fill0 + (fill1 - fill0) * easeInOut(clamp01((el - tOn) / (tOff - tOn)));
       const d = surfaceOffset(fill) * BODY_R * size;
       sea.style.setProperty('--d', `${d.toFixed(1)}px`);
       sea.style.setProperty('--tilt', `${(-angle + slosh + Math.sin(now / 160) * 0.025).toFixed(4)}rad`);
-
-      // The jug's live surface (read from the jug itself, so the stream always lands on it).
-      const surfaceY = liveSurface();
       splash.style.top = `${surfaceY}px`;
       const head = (el - tOn) / FALL;
       const tail = (el - tOff) / FALL;
@@ -257,10 +258,13 @@ export function PourFx({ trigger, color }: { readonly trigger: PourTrigger | nul
           right.unshift(`${(q.x - nx * hw).toFixed(1)},${(q.y - ny * hw).toFixed(1)}`);
           mid.push(`${(q.x + nx * hw * 0.3).toFixed(1)},${(q.y + ny * hw * 0.3).toFixed(1)}`);
         }
-        body.setAttribute('d', `M${left.join(' L')} L${right.join(' L')} Z`);
+        const shape = `M${left.join(' L')} L${right.join(' L')} Z`;
+        body.setAttribute('d', shape);
+        glow.setAttribute('d', shape);
         lines.forEach((ln) => ln.setAttribute('d', `M${mid.join(' L')}`));
       } else {
         body.setAttribute('d', '');
+        glow.setAttribute('d', '');
         lines.forEach((ln) => ln.setAttribute('d', ''));
       }
       if (p < 1) raf = requestAnimationFrame(draw);
@@ -319,6 +323,7 @@ export function PourFx({ trigger, color }: { readonly trigger: PourTrigger | nul
       </div>
       {/* The stream is drawn over the bottle: it spills out of the open mouth, over the lip. */}
       <svg className="pourfx__arc" preserveAspectRatio="none">
+        <path className="pourfx__arc-glow" d="" />
         <path className="pourfx__arc-body" d="" />
         <path className="pourfx__arc-core" d="" />
         <path className="pourfx__arc-spark" d="" />

@@ -1176,3 +1176,14 @@
 @keyframes sea-glitter { to { background-position: 0 -104px; } }
 .pourfx__arc.is-rising .pourfx__arc-spark { animation-direction: reverse; }
 @media (prefers-reduced-motion: reduce) { .pourfx__sea-glitter { animation: none; } }
+
+/* ================================================================ performance (pour + glitter)
+ * No filter on the full-screen stream layer (a soft glow path instead); the jug's glitter slides
+ * with a GPU transform (no per-frame repaint of the potion).
+ */
+.pourfx__arc { filter: none; }
+.pourfx__arc-glow { fill: none; stroke: color-mix(in srgb, var(--potion) 70%, white); stroke-width: 9; stroke-linejoin: round; opacity: 0.28; }
+.vessel__glitter { --tile: max(30cqh, 96px); inset: 0 0 auto; height: calc(100% + var(--tile)); background-size: var(--tile) var(--tile); background-position: 0 0; will-change: transform; animation: glitter-drift 5.4s linear infinite, glitter-twinkle 2.6s ease-in-out infinite alternate; }
+.vessel__glitter--fine { --tile: max(18cqh, 64px); background-position: 31px 47px; animation-duration: 4.8s, 3.4s; animation-direction: normal, alternate-reverse; }
+@keyframes glitter-drift { from { transform: translateY(0); } to { transform: translateY(calc(-1 * var(--tile))); } }
+@media (prefers-reduced-motion: reduce) { .vessel__glitter { animation: none; } }

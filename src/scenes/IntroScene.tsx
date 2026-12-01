@@ -73,7 +73,8 @@ export default function IntroScene() {
     let last = performance.now();
     let lastBucket = -1;
     const loop = (now: number) => {
-      const dt = Math.min(0.1, (now - last) / 1000);
+      // Real time down to ~4 fps, so the story stays in sync with the voice-over on slow devices.
+      const dt = Math.min(0.25, (now - last) / 1000);
       last = now;
       const canRun = (ready || threeFailed || clock.current.t >= PART_B_START) && !paused;
       if (canRun) clock.current.t += dt;

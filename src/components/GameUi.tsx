@@ -177,8 +177,23 @@ function fitBubble(el: HTMLElement, anchor: number) {
     el.style.left = `${anchor * 100}%`;
     el.style.right = 'auto';
     el.style.maxWidth = `${Math.floor(side)}px`;
-    el.style.translate = `${tailLeft ? -(1 - TAIL) * 100 : -TAIL * 100}% 0`;
+    const xShift = `${tailLeft ? -(1 - TAIL) * 100 : -TAIL * 100}%`;
+    el.style.translate = `${xShift} 0`;
     el.style.transformOrigin = `${tailLeft ? (1 - TAIL) * 100 : TAIL * 100}% 100%`;
+    // Never above the top of the scene or under a top bar: measure the bubble's layout box (not
+    // its pop-in scale; the world may be zoomed, e.g. the intro) and push it down if needed.
+    const parent = el.offsetParent as HTMLElement | null;
+    if (parent && parent.offsetHeight > 0) {
+      const pr = parent.getBoundingClientRect();
+      const zoom = pr.height / parent.offsetHeight || 1;
+      const top = pr.top + el.offsetTop * zoom;
+      let minTop = Math.max(fr.top, 0) + 8;
+      for (const bar of document.querySelectorAll('.topbar, .intro-ui-topbar, .letterbox.is-on')) {
+        const b = bar.getBoundingClientRect();
+        if (b.height > 0 && b.top <= minTop) minTop = Math.max(minTop, b.bottom + 8);
+      }
+      if (top < minTop) el.style.translate = `${xShift} ${Math.ceil((minTop - top) / zoom)}px`;
+    }
     return;
   }
   // No room beside the jug (narrow screens): a clear band at the top of the scene, under the HUD
@@ -244,10 +259,12 @@ export function SpeechBubble({ speaker, speakerId, amount, children, tone = 'nor
     if (world) ro.observe(world);
     window.addEventListener('resize', run);
     const late = window.setTimeout(run, 400);
+    const settle = window.setTimeout(run, 1200);
     return () => {
       ro.disconnect();
       window.removeEventListener('resize', run);
       window.clearTimeout(late);
+      window.clearTimeout(settle);
     };
   }, [anchor, chunk, text, amount]);
 

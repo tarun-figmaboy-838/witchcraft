@@ -114,7 +114,6 @@
   max-width: 33%;
   transform-origin: 100% 30%;
 }
-.bubble--willa::after { display: none; }
 .round-btn--hint { background: linear-gradient(180deg, var(--teal-top), var(--teal-bottom)); box-shadow: 0 4px 0 var(--teal-lip), 0 6px 12px rgba(16, 10, 36, 0.45); }
 .round-btn:disabled { opacity: 0.45; filter: grayscale(0.5); }
 .chip-btn--skip { height: 40px; background: linear-gradient(180deg, var(--parch-top), var(--parch-bottom)); color: var(--c-ink); text-shadow: none; box-shadow: 0 4px 0 var(--parch-lip); }
@@ -282,7 +281,7 @@
 .bubble.bubble--willa-intro { left: 50%; bottom: 81%; }
 /* Tutorial: Willa's bubble is taller (text + Next), so it hangs from the top and ends at her hat. */
 .bubble.bubble--willa { top: 2.5%; bottom: auto; left: 86%; max-width: 27%; }
-.bubble.bubble--willa { top: 9%; width: 26%; max-width: 26%; }
+.bubble.bubble--willa { top: 9%; max-width: 26%; }
 .bubble.bubble--willa-intro { width: max-content; max-width: 32%; }
 /* 360° house tour (TourView): a full-screen WebGL canvas. */
 .tour__canvas { position: absolute !important; inset: 0; }
@@ -501,3 +500,10 @@
 .title-house__name { line-height: 0.98; top: 45%; height: 10%; }
 /* The painted plank tilts ~2° clockwise (measured on its brass edges): the name follows it. */
 .title-house__name { left: 23.3%; width: 55.6%; top: 45.4%; height: 9.2%; rotate: 2deg; transform-origin: 50% 50%; }
+
+/* Speech bubbles hug their words (up to the max width) — short lines get small bubbles. */
+.bubble.bubble--willa { width: max-content; }
+
+/* The magic scoop floats BESIDE Willa (her free-hand side), never over her body. */
+.intro-scoop { left: 31%; bottom: 38%; width: 10%; }
+@container stage (max-aspect-ratio: 0.9) { .intro-scoop { left: 30%; bottom: 44%; width: 14%; } }
