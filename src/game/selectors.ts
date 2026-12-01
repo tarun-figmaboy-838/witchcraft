@@ -1,10 +1,9 @@
 /**
  * Derived values for the UI. Pure functions of GameState — nothing here is stored.
  */
-import { CUSTOMERS } from '../content/characters';
 import { INSTRUCTIONS, REQUESTED_HINTS, SECOND_MISS_HINTS } from '../content/dialogue';
 import { COINS_PER_ORDER, ORDERS, getOrder } from '../content/orders';
-import { buildEquation, currentUnits, findCard, findSolution, formatAmount, formatFraction, isCardUsed, splitIntoVessels } from './rules';
+import { buildEquation, currentUnits, findCard, findSolution, formatAmount, formatFraction, isCardUsed } from './rules';
 import type { GameState } from './state';
 import type { OrderDefinition, PortionAction, PortionCard } from './types';
 
@@ -17,8 +16,6 @@ export const selectCoins = (state: GameState): number =>
 export const selectCompletedCount = (state: GameState): number => state.completed.filter(Boolean).length;
 
 export const selectUnits = (state: GameState): number => currentUnits(selectOrder(state), state.history);
-
-export const selectVessels = (state: GameState) => splitIntoVessels(selectUnits(state), selectOrder(state).denominator);
 
 export const selectEquation = (state: GameState) => buildEquation(selectOrder(state), state.history);
 
@@ -125,8 +122,6 @@ export function selectCustomerMood(state: GameState): CustomerMood {
       return 'away';
   }
 }
-
-export const selectCustomer = (state: GameState) => CUSTOMERS[selectOrder(state).customerId];
 
 /** Target and result in words, for the wrong-serve explanation. */
 export function selectServeSummary(state: GameState) {

@@ -64,15 +64,12 @@ const JOBS = [
   },
   { kind: 'layer', src: 'willa-title.png', keys: ['magenta'], out: 'characters/willa-title', maxWidth: 700 },
   // Painted UI kit (Figma AI): title signboard, tags/boards, speech bubble, potion texture.
-  { kind: 'layer', src: 'title-sign.png', keys: ['green'], out: 'ui/title-sign', maxWidth: 1400, despill: true },
   { kind: 'objects', src: 'ui-tags.png', keys: ['green'], dir: 'ui', names: ['tag', 'board', 'plaque'], despill: true, ink: '#3a2412' },
   { kind: 'layer', src: 'speech-bubble.png', keys: ['green'], out: 'ui/speech-bubble', maxWidth: 900, despill: true, ink: '#3b2652' },
   { kind: 'opaque', src: 'potion-texture.png', out: 'fx/potion-texture', maxWidth: 512, quality: 80 },
-  // One comic potion bottle, tinted per card at runtime (PotionBottle.tsx) through its liquid mask;
-  // the uncorked version + cork are for pours.
+  // The painted bottle + its liquid mask: tinted for the characters' drinking pose (tintedBottleCanvas).
   { kind: 'layer', src: 'potion-bottle-toon.png', keys: ['green'], out: 'ui/potion-bottle', maxWidth: 420, flood: true, ink: '#24163a' },
   { kind: 'mask', from: 'ui/potion-bottle', out: 'ui/potion-bottle-liquid', src: 'potion-bottle-toon.png', top: 0.47 },
-  { kind: 'uncork', from: 'ui/potion-bottle', open: 'ui/potion-bottle-open', cork: 'ui/potion-cork', src: 'potion-bottle-toon.png', corkBottom: 0.225 },
   // Painted light and fog on black (composited with screen / additive blending: no edges).
   {
     kind: 'light',
@@ -89,7 +86,6 @@ const JOBS = [
   { kind: 'light', src: 'fx-motes.png', dir: 'fx', boxes: { motes: [190, 205, 860, 800] } },
   // The witch-house café (title + intro), what you see through its open door, and its painted
   // interior panorama for the house tour.
-  { kind: 'layer', src: 'cafe-house.png', keys: ['green'], out: 'forest/cafe-house', maxWidth: 1024, flood: true },
   { kind: 'opaque', src: 'tour-interior.png', out: 'tour/interior', maxWidth: 1536, quality: 84 },
   { kind: 'opaque', src: 'cafe-pano.png', out: 'tour/pano', maxWidth: 1536, quality: 86 },
   // Title banner (bright reference style): the scene for wide and tall screens, and the blank
@@ -98,14 +94,11 @@ const JOBS = [
   { kind: 'opaque', src: 'banner-tall.png', out: 'title/banner-tall', maxWidth: 864, quality: 86 },
   { kind: 'layer', src: 'banner-logo.png', keys: ['green'], out: 'title/logo', maxWidth: 1536, flood: true },
   { kind: 'layer', src: 'banner-platform.png', keys: ['green'], out: 'title/platform', maxWidth: 1024, flood: true },
-  { kind: 'objects', src: 'creatures.png', keys: ['green'], dir: 'fx', names: ['bat-up', 'bat-down', 'crow-up', 'crow-down', 'owl-fly', 'owl-perch', 'cat', 'pumpkin', '_cobweb', '_spider'], components: true },
   // Comic, chunky toy buttons (9-sliced at runtime): five pills of one size + two round buttons.
   { kind: 'objects', src: 'buttons-toon.png', keys: ['green'], dir: 'ui/buttons', names: ['gold', 'teal', 'rose', 'parchment', 'plum', 'round-plum', 'round-teal'], rowsFirst: true, flood: true, ink: '#24163a' },
   { kind: 'layer', src: 'play-button.png', keys: ['green'], out: 'ui/play-button', maxWidth: 360 },
   { kind: 'layer', src: 'card-toon.png', keys: ['green'], out: 'ui/card-front', maxWidth: 560, flood: true, ink: '#24163a' },
   { kind: 'layer', src: 'ghost-hand.png', keys: ['green'], out: 'ui/ghost-hand', maxWidth: 360, glass: true },
-  { kind: 'layer', src: 'title-ground.png', keys: ['magenta'], out: 'forest/ground-front', maxWidth: 1920, hard: true },
-  { kind: 'layer', src: 'title-logo-witchy.png', keys: ['green'], out: 'ui/title-logo', maxWidth: 1400, glass: true },
   { kind: 'objects', src: 'props-intro.png', keys: ['green'], dir: 'props', names: ['scoop', 'scoop-popped', 'bell', 'sign'] },
   // The bell sprite includes its iron bracket: split so only the bell swings.
   {
@@ -837,19 +830,6 @@ async function run() {
     if (job.kind === 'split') {
       await splitLayer(job, manifest);
       console.log(`✓ split ${job.from}`);
-      continue;
-    }
-    if (job.kind === 'uncork') {
-      const file = path.join(OUT, `${job.from}.webp`);
-      const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-      const cut = Math.round(info.height * job.corkBottom);
-      const open = Buffer.from(data);
-      open.fill(0, 0, cut * info.width * 4);
-      await sharp(open, { raw: { width: info.width, height: info.height, channels: 4 } }).webp({ quality: 90, alphaQuality: 100 }).toFile(path.join(OUT, `${job.open}.webp`));
-      manifest.layers[job.open] = { src: `assets/art/${job.open}.webp`, width: info.width, height: info.height };
-      await sharp(file).extract({ left: 0, top: 0, width: info.width, height: cut }).webp({ quality: 90, alphaQuality: 100 }).toFile(path.join(OUT, `${job.cork}.webp`));
-      manifest.layers[job.cork] = { src: `assets/art/${job.cork}.webp`, width: info.width, height: cut };
-      console.log(`✓ uncork ${job.open}`);
       continue;
     }
     if (job.kind === 'mask') {

@@ -2,7 +2,7 @@
  * React wiring for the game: one reducer, one context, plus two side effects that belong to
  * the state itself — the phase director (timed phases) and saving.
  */
-import { createContext, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useReducer, useRef } from 'react';
 import type { Dispatch, ReactNode } from 'react';
 import { phaseDuration } from '../content/timings';
 import { gameReducer } from './reducer';
@@ -13,10 +13,6 @@ import { createInitialState } from './state';
 interface GameContextValue {
   readonly state: GameState;
   readonly dispatch: Dispatch<GameAction>;
-  /** True when a save with progress existed at startup (shows Continue on the title). */
-  readonly hadSaveAtStart: boolean;
-  /** False when localStorage is blocked; the game still plays, it just cannot resume. */
-  readonly storageAvailable: boolean;
 }
 
 const GameContext = createContext<GameContextValue | null>(null);
@@ -25,10 +21,8 @@ const GameContext = createContext<GameContextValue | null>(null);
  * Every launch or refresh opens on the title banner (Play always starts a new game from the
  * intro). Only the player's settings (sound, motion) carry over from the save.
  */
-function initState(): { state: GameState; hadSave: boolean } {
-  const save = loadSave();
-  if (!save) return { state: createInitialState(), hadSave: false };
-  return { state: createInitialState(save.settings), hadSave: true };
+function initState(): GameState {
+  return createInitialState(loadSave()?.settings);
 }
 
 /**
@@ -72,8 +66,7 @@ function useAutosave(state: GameState, enabled: boolean) {
 }
 
 export function GameProvider({ children }: { readonly children: ReactNode }) {
-  const [boot] = useState(initState);
-  const [state, dispatch] = useReducer(gameReducer, boot.state);
+  const [state, dispatch] = useReducer(gameReducer, undefined, initState);
   const storageAvailable = useMemo(() => getStorage() !== null, []);
 
   usePhaseDirector(state, dispatch);
@@ -84,10 +77,7 @@ export function GameProvider({ children }: { readonly children: ReactNode }) {
     document.documentElement.classList.toggle('reduced-motion', state.settings.reducedMotion);
   }, [state.settings.reducedMotion]);
 
-  const value = useMemo(
-    () => ({ state, dispatch, hadSaveAtStart: boot.hadSave, storageAvailable }),
-    [state, boot.hadSave, storageAvailable],
-  );
+  const value = useMemo(() => ({ state, dispatch }), [state]);
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
 }
 

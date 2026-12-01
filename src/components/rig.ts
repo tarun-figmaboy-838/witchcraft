@@ -172,11 +172,6 @@ export function poseOffsets({ motion, t, since, style, talking, reduced, popIn, 
   return result;
 }
 
-/** The three coins tossed when paying: progress 0 → 1 of each, by seconds since paying began. */
-export function payCoins(since: number): number[] {
-  return [0.3, 0.52, 0.74].map((start) => Math.min(1, Math.max(0, (since - start) / 0.55)));
-}
-
 /** A natural talking rhythm when no voice audio is playing (syllables with phrase pauses). */
 export function syllableOpenness(t: number): number {
   const phrase = Math.sin(TAU * 0.45 * t) > -0.6 ? 1 : 0;

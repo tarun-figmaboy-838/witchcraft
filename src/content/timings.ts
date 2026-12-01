@@ -28,9 +28,6 @@ export function phaseDuration(phase: Phase, reducedMotion: boolean): number | nu
   return reducedMotion ? timing.reduced : timing.normal;
 }
 
-/** Minimum time a wrong-serve explanation is shown before "Try again" accepts input. */
-export const FEEDBACK_MIN_READ_MS = 900;
-
 /**
  * The customer must be standing at the counter before they speak: the speech bubble and the
  * order's voice line wait this long after a new order starts (walk-in ≈ 2.4 s; the first customer

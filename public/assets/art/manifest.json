@@ -318,31 +318,6 @@
     }
   },
   "layers": {
-    "fx/bat-up": {
-      "src": "assets/art/fx/bat-up.webp",
-      "width": 237,
-      "height": 227
-    },
-    "fx/bat-down": {
-      "src": "assets/art/fx/bat-down.webp",
-      "width": 229,
-      "height": 241
-    },
-    "fx/crow-up": {
-      "src": "assets/art/fx/crow-up.webp",
-      "width": 256,
-      "height": 252
-    },
-    "fx/crow-down": {
-      "src": "assets/art/fx/crow-down.webp",
-      "width": 262,
-      "height": 215
-    },
-    "fx/owl-fly": {
-      "src": "assets/art/fx/owl-fly.webp",
-      "width": 366,
-      "height": 273
-    },
     "ui/buttons/gold": {
       "src": "assets/art/ui/buttons/gold.webp",
       "width": 424,
@@ -632,11 +607,6 @@
       "src": "assets/art/ui/potion-bottle-liquid.webp",
       "width": 420,
       "height": 586
-    },
-    "ui/potion-cork": {
-      "src": "assets/art/ui/potion-cork.webp",
-      "width": 420,
-      "height": 132
     },
     "ui/buttons/round-teal": {
       "src": "assets/art/ui/buttons/round-teal.webp",

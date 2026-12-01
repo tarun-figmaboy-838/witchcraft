@@ -115,7 +115,3 @@ export const CUSTOMERS: Readonly<Record<CustomerId, CustomerProfile>> = {
   },
 };
 
-export function getCharacterProfile(id: CharacterId): CharacterProfile {
-  if (id === 'willa') return WILLA;
-  return CUSTOMERS[id];
-}

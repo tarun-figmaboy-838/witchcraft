@@ -84,7 +84,6 @@ export interface GameState {
 
 export type GameAction =
   | { readonly type: 'NEW_GAME' }
-  | { readonly type: 'CONTINUE' }
   | { readonly type: 'REPLAY_INTRO' }
   | { readonly type: 'INTRO_FINISHED' }
   | { readonly type: 'TUTORIAL_FINISHED' }

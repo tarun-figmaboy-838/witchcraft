@@ -377,9 +377,9 @@ function signTexture() {
   ctx.fillStyle = '#ffe2a0';
   ctx.shadowColor = 'rgba(0,0,0,0.7)';
   ctx.shadowBlur = 10;
-  ctx.fillText('Potions', 512, 190);
+  ctx.fillText('Willa’s', 512, 190);
   ctx.font = '700 96px "Cinzel Decorative", Cinzel, Georgia, serif';
-  ctx.fillText('& Portions', 512, 330);
+  ctx.fillText('Potion Café', 512, 330);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;

@@ -1,4 +1,4 @@
-# Potions & Portions: Rush Hour!
+# Willa’s Potion Café
 
 A browser game for Grade 7 practice of **adding and subtracting like fractions**. The player
 measures potions at Willa Wisteria's midnight café — her automatic magic has the hiccups, so every

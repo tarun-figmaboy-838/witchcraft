@@ -54,25 +54,28 @@
 | `scene/counter`, `scene/shelf`, `scene/lantern`, `scene/cauldron`, `scene/candles` | Room layers |
 | `sky/moon`, `sky/cloud-a…d` | Sky (title, windows, intro) |
 | `forest/far`, `forest/pine-a`, `forest/pine-b`, `forest/twisted-a`, `forest/dead-a` | Trees |
-| `forest/floor`, `forest/aerial`, `forest/ground-front` | Path texture, intro top view, title ground |
+| `forest/floor`, `forest/aerial`, `forest/ground-tile` | Path texture, intro top view |
 | `forest/cafe-exterior`, `forest/lantern-post`, `forest/mushrooms`, `forest/bush`, `forest/stones` | Exterior |
-| `props/scoop`, `props/scoop-popped`, `props/bell`, `props/sign` | Intro props |
-| `fx/bat-*`, `fx/crow-*`, `fx/owl-*`, `fx/cat`, `fx/pumpkin`, `fx/cobweb`, `fx/spider` | Night life |
+| `props/scoop`, `props/scoop-popped`, `props/bell-bracket`, `props/bell-swing`, `props/sign` | Intro props |
+| `title/banner-wide`, `title/banner-tall` | Title banner scene (landscape / phones): the witch-hat café, moon, path and props |
+| `title/logo`, `title/platform` | Title logo plate (blank — the name is real SVG text on its curves) and Willa's platform |
+| `characters/willa-title` | Willa on the title banner |
 | `ui/jug-glass`, `ui/coin`, `ui/flask`, `ui/ghost-hand`, `ui/play-button` | UI |
 | `ui/buttons/{gold,teal,rose,parchment,plum}` (424×159 pills, 80 px caps), `ui/buttons/round-{plum,teal}` | Comic toy buttons. Drawn as two cap pseudo-elements + a clipped middle band (no 9-slice seams), see "seamless painted pills" in `ui.css` |
 | `ui/card-front` | Bubbly portion-card frame |
-| `ui/potion-bottle`, `ui/potion-bottle-open`, `ui/potion-cork`, `ui/potion-bottle-liquid` | Comic potion bottle (chubby, short neck, big cork), its uncorked version + cork for pours, and the liquid mask used to tint it per card |
-| `ui/title-signpost` | Signpost the title sign hangs from |
-| `ui/title-sign`, `ui/board`, `ui/tag`, `ui/plaque`, `ui/speech-bubble` | Painted UI kit (9-slice): title sign on the café, equation board, amount tags, coin counter, speech bubble |
+| `ui/potion-bottle-glass`, `ui/potion-bottle-cork`, `ui/potion-bottle-inside` | Clean toon potion bottle (cards, Serve, the pour): glass, matching cork and the interior mask for the live potion (`make-pour-bottle.mjs`) |
+| `ui/potion-bottle`, `ui/potion-bottle-liquid` | Painted bottle + liquid mask, tinted for the characters' drinking pose |
+| `ui/board`, `ui/tag`, `ui/plaque` | Painted UI kit (9-slice): equation board, amount tags, coin counter (speech bubbles are pure CSS) |
 | `fx/potion-texture` | Swirl texture inside the potion (tinted by the potion colour) |
-| `fx/fog-a…d`, `fx/lamp-pool`, `fx/candle`, `fx/moonbeam`, `fx/magic-glow`, `fx/motes` | Painted fog and light on black, screen/additive blended (no cut-out edges) |
-| `tour/interior`, `tour/herbs`, `tour/lantern`, `tour/table`, `tour/books` | Intro house tour: café from the front door + near props for parallax |
+| `fx/fog-a…d`, `fx/lamp-pool`, `fx/candle`, `fx/moonbeam`, `fx/magic-glow`, `fx/motes` | Painted fog and light as colour + transparency (`glow-alpha.mjs`), screen/additive blended — no black boxes |
+| `fx/glitter` | Seamless glitter tile in the potions, pour stream and magic entrances (`make-glitter.mjs`) |
+| `tour/pano`, `tour/interior` | Intro house tour (half-cylinder walk-through) and the café seen through the open door |
 
 ## Fonts
 
 From `@fontsource` (SIL Open Font License 1.1): Cinzel Decorative (titles), Cinzel (headings),
 Cormorant Garamond (storytelling), MedievalSharp (magical labels), IM Fell English (spellbook),
-Nunito (gameplay text) — the type roles of the visual research reference.
+Nunito (gameplay text), Lilita One (chunky game labels and numbers) — the type roles of the visual research reference.
 
 ## Audio
 

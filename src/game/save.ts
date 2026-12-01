@@ -157,12 +157,6 @@ export function stateFromSave(save: SaveData): GameState {
   };
 }
 
-/** True when a save holds progress worth continuing. */
-export function hasProgress(save: SaveData | null): boolean {
-  if (!save) return false;
-  return save.introSeen || save.orderIndex > 0 || save.history.length > 0 || save.completed.some(Boolean);
-}
-
 // ---- Storage access ----------------------------------------------------------------------------
 
 export function getStorage(): Storage | null {
@@ -204,10 +198,3 @@ export function writeSave(data: SaveData, storage: Storage | null = getStorage()
   }
 }
 
-export function clearSave(storage: Storage | null = getStorage()): void {
-  try {
-    storage?.removeItem(SAVE_KEY);
-  } catch {
-    /* storage unavailable: nothing to clear */
-  }
-}

@@ -1,4 +1,4 @@
-# Potions & Portions — Figma design system
+# Willa’s Potion Café — Figma design system
 
 **File:** https://www.figma.com/design/kqq943SOpNMqJiYktaTc6d
 

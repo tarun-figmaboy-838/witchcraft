@@ -57,21 +57,6 @@ export function fractionWords(num: number, den: number): string {
   return num === 1 ? `${n} ${o}` : `${n} ${o === 'half' ? 'halves' : `${o}s`}`;
 }
 
-/** The spoken form of an on-screen line: fractions in words, symbols removed. */
-export function speakable(text: string): string {
-  return text
-    .replace(/(\d+)\/(\d+)\s+cups?\b/g, (_m, a: string, b: string) => `${fractionWords(Number(a), Number(b))} of a cup`)
-    .replace(/(\d+)\/(\d+)/g, (_m, a: string, b: string) => fractionWords(Number(a), Number(b)))
-    .replace(/\b1 cup\b/g, 'one cup')
-    .replace(/\+\s*Add/g, 'Add')
-    .replace(/[−-]\s*Remove/g, 'Remove')
-    .replace(/\s[−]\s/g, ' minus ')
-    .replace(/\s\+\s/g, ' plus ')
-    .replace(/\s=\s/g, ' equals ')
-    .replace(/…/g, '...')
-    .replace(/—/g, ', ');
-}
-
 const customerIds = Object.keys(CUSTOMERS) as CustomerId[];
 
 /** Every voiced line in the game. */

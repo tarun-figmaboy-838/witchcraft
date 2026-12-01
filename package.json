@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Potions & Portions: Rush Hour! \u2014 a Grade 7 like-fraction potion caf\u00e9 game.",
+  "description": "Willa’s Potion Café — a Grade 7 like-fraction potion café game.",
   "engines": {
     "node": ">=20.19"
   },
@@ -17,7 +17,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "validate": "npm run typecheck && npm run lint && npm run test && npm run build",
-    "assets:art": "node design/art/pipeline/process-art.mjs && node design/art/pipeline/rig-prep.mjs",
+    "assets:art": "node design/art/pipeline/process-art.mjs && node design/art/pipeline/upscale-banner.mjs && node design/art/pipeline/glow-alpha.mjs && node design/art/pipeline/make-glitter.mjs && node design/art/pipeline/make-pour-bottle.mjs && node design/art/pipeline/rig-prep.mjs",
     "assets:sprites": "node design/art/pipeline/export-sprites.mjs && node design/art/pipeline/sprite-gallery.mjs",
     "assets:voice": "npm --prefix design/audio install --no-audit --no-fund && node design/audio/build-voice.mjs"
   },
@@ -47,7 +47,6 @@
     "eslint": "10.16.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "globals": "17.14.0",
-    "jsdom": "31.0.1",
     "sharp": "0.35.6",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",

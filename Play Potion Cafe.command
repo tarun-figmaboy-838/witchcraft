@@ -9,5 +9,5 @@ if [ ! -f dist/index.html ]; then
 fi
 PORT=8090
 (sleep 1 && open "http://127.0.0.1:$PORT/") &
-echo "Potions & Portions is running at http://127.0.0.1:$PORT/  (close this window to stop)"
+echo "Willa’s Potion Café is running at http://127.0.0.1:$PORT/  (close this window to stop)"
 exec /usr/bin/python3 -m http.server "$PORT" --bind 127.0.0.1 --directory dist

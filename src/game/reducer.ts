@@ -32,7 +32,7 @@ export function gameplayResumePhase(state: GameState): Phase {
   return state.history.length > 0 ? 'input' : 'orderDialogue';
 }
 
-/** A safe resting phase for Continue: never a transient phase like pouring or serving. */
+/** A safe resting phase to return to (after replaying the intro): never a transient phase like pouring or serving. */
 export function safeResumePhase(state: GameState): Phase {
   if (!state.introSeen) return 'intro';
   if (!state.tutorialDone) return 'tutorial';
@@ -58,10 +58,6 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     // ---- Flow ------------------------------------------------------------------------------
     case 'NEW_GAME': {
       return { ...createInitialState(state.settings), phase: 'intro', phaseToken: state.phaseToken + 1 };
-    }
-    case 'CONTINUE': {
-      if (state.phase !== 'title') return state;
-      return enterPhase({ ...state, overlay: 'none' }, safeResumePhase(state));
     }
     case 'REPLAY_INTRO': {
       const resume = state.introSeen ? safeResumePhase(state) : null;

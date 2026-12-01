@@ -40,8 +40,7 @@ describe('save round trip', () => {
     let state = stateFromSave(loaded!);
     expect(state.phase).toBe('title');
     expect(safeResumePhase(state)).toBe('reward');
-    state = run(state, { type: 'CONTINUE' });
-    expect(state.phase).toBe('reward');
+    state = { ...state, phase: safeResumePhase(state) };
     state = run(state, { type: 'CLAIM_REWARD', orderIndex: 0 }, { type: 'CLAIM_REWARD', orderIndex: 0 });
     expect(selectCoins(state)).toBe(3);
 
