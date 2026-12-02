@@ -19,6 +19,7 @@ import { CUSTOMERS, WILLA } from '../content/characters';
 import { useArt, layerUrl } from '../content/art';
 import { cssAssetUrl } from '../content/assets';
 import { magicBurst } from '../components/MagicFx';
+import { useRenderBudget } from '../components/renderBudget';
 import { HOUSE_TOUR, INTRO_END, TOUR_TURN, WALKERS, PART_A_EVENTS, PART_B_BEATS, PART_B_LINES, PART_B_START, TOUR_STEPS } from '../content/intro';
 import { getOrder } from '../content/orders';
 import { SpeechBubble } from '../components/GameUi';
@@ -43,7 +44,8 @@ export default function IntroScene() {
   const spokenLine = useRef(-1);
   const firedBeats = useRef(new Set<string>());
   const paused = state.overlay !== 'none';
-  const { reducedMotion, quality, captions } = state.settings;
+  const { reducedMotion, captions } = state.settings;
+  const budget = useRenderBudget();
 
   const finish = useCallback(() => {
     if (finished.current) return;
@@ -161,13 +163,31 @@ export default function IntroScene() {
     sayLine(`intro-${lineIndex}`);
   }, [line, lineIndex, paused]);
 
-  // Warm the 360° tour panorama while the forest plays.
+  // The forest gets the connection first. Once its 3D is ready (or it cannot run), the house-tour
+  // panorama loads, and the app starts fetching the café ('intro-ready', see App).
   useEffect(() => {
-    if (art) preloadTour(art);
-  }, [art]);
+    if (!art || !(ready || threeFailed)) return;
+    preloadTour(art);
+    window.dispatchEvent(new Event('intro-ready'));
+  }, [art, ready, threeFailed]);
+
+  // Download progress of the 3D world (textures), shown on the loading line; on a slow
+  // connection a hint that Skip goes straight to the café.
+  const [loadPct, setLoadPct] = useState(0);
+  const [slowLoad, setSlowLoad] = useState(false);
+  useEffect(() => {
+    const manager = THREE.DefaultLoadingManager;
+    const before = manager.onProgress;
+    manager.onProgress = (_url, loaded, total) => setLoadPct(total ? Math.round((100 * loaded) / total) : 0);
+    const id = window.setTimeout(() => setSlowLoad(true), 9000);
+    return () => {
+      manager.onProgress = before;
+      window.clearTimeout(id);
+    };
+  }, []);
 
   const firstOrder = getOrder(0);
-  const effects = quality !== 'low' && !reducedMotion;
+  const effects = budget.effects3d && !reducedMotion;
 
   return (
     <div className={`intro${inPartB ? ' intro--inside' : ''}${settled ? ' intro--settled' : ''}`} data-testid="intro">
@@ -178,7 +198,7 @@ export default function IntroScene() {
           <SceneBoundary onError={onThreeError}>
             <Canvas
               className="intro__canvas"
-              dpr={[1, quality === 'low' ? 1 : 2]}
+              dpr={[1, budget.dpr3d]}
               camera={{ fov: 50, near: 0.1, far: 700, position: [0, 78, 40] }}
               gl={{ antialias: true, powerPreference: 'high-performance' }}
               onCreated={({ gl }) => {
@@ -195,7 +215,8 @@ export default function IntroScene() {
       )}
       {!inPartB && !ready && !threeFailed && (
         <div className="intro__loading" role="status">
-          Into the Mistwood…
+          <span>Into the Mistwood…{loadPct > 0 && loadPct < 100 ? ` ${loadPct}%` : ''}</span>
+          {slowLoad && <span className="intro__loading-hint">Slow connection? Skip goes straight to the café.</span>}
         </div>
       )}
       {!inPartB && <div className={`letterbox${ready ? ' is-on' : ''}`} aria-hidden="true" />}

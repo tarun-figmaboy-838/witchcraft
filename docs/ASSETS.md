@@ -66,6 +66,7 @@
 | `forest/cafe-exterior`, `forest/lantern-post`, `forest/mushrooms`, `forest/bush`, `forest/stones` | Exterior |
 | `props/scoop`, `props/scoop-popped`, `props/bell-bracket`, `props/bell-swing`, `props/sign` | Intro props |
 | `title/banner-wide`, `title/banner-tall` | Title banner scene (landscape / phones): the witch-hat café, moon, path and props |
+| `title/banner-tall-s`, `title/banner-wide-s`, `title/logo-s` | Smaller copies of the title art (`make-small-variants.mjs`) for phones, ordinary laptops and slow connections; the title picks them when sharp enough |
 | `title/logo`, `title/platform` | Title logo plate (blank — the name is real SVG text on its curves) and Willa's platform |
 | `characters/willa-title` | Willa on the title banner |
 | `ui/jug-glass`, `ui/coin`, `ui/flask`, `ui/ghost-hand`, `ui/play-button` | UI |

@@ -35,8 +35,10 @@ interface Props {
   readonly art: ArtManifest;
   readonly effects: boolean;
   readonly reducedMotion: boolean;
-  /** Lower texture refresh rates for the crowd (quality: low). */
-  readonly lowQuality: boolean;
+  /** Texture refresh rate for the crowd billboards (from the render budget). */
+  readonly crowdFps: number;
+  /** Light budget: smaller character textures, Willa at 30 fps. */
+  readonly lightMode: boolean;
   /** Written every frame: the tag's position on screen (CSS pixels), for the sparkle bursts. */
   readonly tagScreen: MutableRefObject<{ x: number; y: number }>;
   readonly onReady: () => void;
@@ -141,12 +143,11 @@ function ReadySignal({ onReady }: { onReady: () => void }) {
   return null;
 }
 
-export function EndingWorld({ clock, art, effects, reducedMotion, lowQuality, tagScreen, onReady }: Props) {
+export function EndingWorld({ clock, art, effects, reducedMotion, crowdFps, lightMode, tagScreen, onReady }: Props) {
   const focusTarget = useMemo(() => new THREE.Vector3(0, 1.2, 0), []);
   const layer = (key: string) => assetUrl(art.layers[key]!.src);
   const { door } = useMemo(() => cafeGeometry(art), [art]);
   const tagCenter = useMemo(() => tagLayout(art, door).plankWorld, [art, door]);
-  const crowdFps = lowQuality ? 12 : 30;
   return (
     <>
       <Sky clock={clock} moonUrl={layer('sky/moon')} panoramaUrl={layer('sky/panorama')} cloudUrls={['sky/cloud-a', 'sky/cloud-b', 'sky/cloud-c', 'sky/cloud-d'].map(layer)} />
@@ -164,8 +165,8 @@ export function EndingWorld({ clock, art, effects, reducedMotion, lowQuality, ta
         clock={clock}
         act={willaAct}
         backPose={willaBackPose}
-        resolution={1.4}
-        fps={60}
+        resolution={lightMode ? 0.9 : 1.4}
+        fps={lightMode ? 30 : 60}
         reducedMotion={reducedMotion}
         tint="#f4ecf6"
       />
@@ -179,7 +180,7 @@ export function EndingWorld({ clock, art, effects, reducedMotion, lowQuality, ta
           clock={clock}
           act={(t) => monsterAct(id, t)}
           backPose={monsterBackPose}
-          resolution={0.75}
+          resolution={lightMode ? 0.5 : 0.75}
           fps={crowdFps}
           reducedMotion={reducedMotion}
           tint="#e6e0f6"

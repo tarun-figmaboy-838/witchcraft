@@ -17,7 +17,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "validate": "npm run typecheck && npm run lint && npm run test && npm run build",
-    "assets:art": "node design/art/pipeline/process-art.mjs && node design/art/pipeline/upscale-banner.mjs && node design/art/pipeline/glow-alpha.mjs && node design/art/pipeline/make-glitter.mjs && node design/art/pipeline/make-pour-bottle.mjs && node design/art/pipeline/rig-prep.mjs",
+    "assets:art": "node design/art/pipeline/process-art.mjs && node design/art/pipeline/upscale-banner.mjs && node design/art/pipeline/make-small-variants.mjs && node design/art/pipeline/glow-alpha.mjs && node design/art/pipeline/make-glitter.mjs && node design/art/pipeline/make-pour-bottle.mjs && node design/art/pipeline/rig-prep.mjs",
     "assets:sprites": "node design/art/pipeline/export-sprites.mjs && node design/art/pipeline/sprite-gallery.mjs",
     "assets:voice": "npm --prefix design/audio install --no-audit --no-fund && node design/audio/build-voice.mjs"
   },

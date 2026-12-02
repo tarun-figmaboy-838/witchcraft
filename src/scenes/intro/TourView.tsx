@@ -14,6 +14,7 @@ import { assetUrl } from '../../content/assets';
 import type { ArtManifest } from '../../content/art';
 import { PART_B_START, tourCamera } from '../../content/intro';
 import type { IntroClock } from './IntroWorld';
+import { useRenderBudget } from '../../components/renderBudget';
 
 const RADIUS = 10;
 /** The interior painting covers about half a room. */
@@ -71,9 +72,10 @@ export function preloadTour(art: ArtManifest): void {
 }
 
 export function TourView({ art, clock, leaving }: { readonly art: ArtManifest; readonly clock: MutableRefObject<IntroClock>; readonly leaving: boolean }) {
+  const budget = useRenderBudget();
   return (
     <div className={`tour${leaving ? ' is-leaving' : ''}`} aria-hidden="true">
-      <Canvas className="tour__canvas" dpr={[1, 2]} camera={{ fov: 58, near: 0.1, far: 100, position: [0, 0, 0] }} gl={{ antialias: true }}>
+      <Canvas className="tour__canvas" dpr={[1, budget.dpr3d]} camera={{ fov: 58, near: 0.1, far: 100, position: [0, 0, 0] }} gl={{ antialias: true }}>
         <Suspense fallback={null}>
           <Room art={art} clock={clock} />
         </Suspense>

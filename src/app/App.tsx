@@ -2,7 +2,8 @@
  * App shell: picks the screen for the current phase and hosts overlays (pause, help, settings).
  */
 import { MagicFx } from '../components/MagicFx';
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef } from 'react';
+import { setQualitySetting, watchFrameRate } from '../components/renderBudget';
 import { audio } from '../audio/AudioEngine';
 import { preloadCafe, preloadCharacter, useArt } from '../content/art';
 import { ENDING_LINES } from '../content/ending';
@@ -44,26 +45,25 @@ function usePrefetchScenes() {
     preloadCharacter(art, 'willa-door');
     preloadLines(ENDING_LINES.map((l) => l.id));
   }, [lastOrder, art]);
-  // Once, as soon as the art manifest is known (even if Play is pressed right away): the café art
-  // (characters, scene, UI) and the first voice clips, gently in the background.
-  useEffect(() => {
-    if (!art) return undefined;
-    const cafe = window.setTimeout(() => {
-      preloadCafe(art, [getOrder(0).customerId, getOrder(1).customerId]);
-      const first = getOrder(0).customerId;
-      preloadLines([...PRACTICE_STEPS.map((_, i) => `tut-${i}`), `${first}-request`, 'ins-firstOrder']);
-    }, 1500);
-    // Voice clips can only be decoded once sound is unlocked (the Play tap): warm them then too.
-    const warmVoice = () => {
-      const first = getOrder(0).customerId;
-      preloadLines([...PRACTICE_STEPS.map((_, i) => `tut-${i}`), `${first}-request`, 'ins-firstOrder']);
-    };
-    window.addEventListener('audio-unlocked', warmVoice, { once: true });
-    return () => {
-      window.clearTimeout(cafe);
-      window.removeEventListener('audio-unlocked', warmVoice);
-    };
+  // The café art (scene, UI, Willa, the first customers) and the tutorial's voice clips load in
+  // the background — once the intro's forest has what it needs ('intro-ready', from IntroScene),
+  // or as soon as the player is past the intro (skipped, replayed, no 3D). On a slow connection
+  // the screen being shown always gets the bandwidth first.
+  const cafeStarted = useRef(false);
+  const startCafe = useCallback(() => {
+    if (cafeStarted.current || !art) return;
+    cafeStarted.current = true;
+    const first = getOrder(0).customerId;
+    preloadCafe(art, [first, getOrder(1).customerId]);
+    preloadLines([...PRACTICE_STEPS.map((_, i) => `tut-${i}`), `${first}-request`, 'ins-firstOrder']);
   }, [art]);
+  useEffect(() => {
+    window.addEventListener('intro-ready', startCafe);
+    return () => window.removeEventListener('intro-ready', startCafe);
+  }, [startCafe]);
+  useEffect(() => {
+    if (state.phase !== 'title' && state.phase !== 'intro') startCafe();
+  }, [state.phase, startCafe]);
 }
 
 /** Background music follows the screen; settings apply everywhere. */
@@ -78,6 +78,11 @@ function useMusicAndSettings() {
   useEffect(() => {
     audio.applySettings(settings);
   }, [settings]);
+  // Drawing quality: the player's setting; 'auto' lightens itself if the device drops frames.
+  useEffect(() => {
+    setQualitySetting(settings.quality);
+  }, [settings.quality]);
+  useEffect(() => watchFrameRate(), []);
   // Browsers only allow sound after a user gesture: the first click/tap/key anywhere unlocks it.
   useEffect(() => {
     const unlock = () => audio.unlock(settings);

@@ -39,6 +39,23 @@ and invariants: [CLAUDE.md](../CLAUDE.md). Rules: [GAME_RULES.md](GAME_RULES.md)
    steps, hops, mouth-patch lip-sync; front or back painting follows the camera). No WebGL or no
    art: the end card at once.
 
+## Loading and smoothness (slow connections, slow devices)
+
+- **One screen at a time gets the connection.** The title loads its own paintings only (phones and
+  slow connections get smaller copies, `title/*-s`, from `make-small-variants.mjs`) and waits for
+  them with its progress bar. Play → the intro's 3D loads alone (progress %, and after 9 s a hint
+  that Skip goes straight to the café); once its forest is ready it fires `intro-ready` and the
+  café (room, jug, Willa, the first customers — most needed first), the tutorial's voice and the
+  house-tour panorama load behind it (`App.usePrefetchScenes`, `art.preloadCafe`). Skipping starts
+  the café download at once. The ending's code and art load during the last order.
+- **Characters appear early:** a character shows once its standing, talking and walking poses are
+  in; its other poses load behind it (`CharacterSprite`, FIRST_POSES).
+- **Drawing budget** (`components/renderBudget.ts`): painted characters redraw at 30 fps (60 on
+  Quality: high) and never sharper than their painting; off-screen ones are skipped. Quality
+  'auto' (the default) watches the frame rate and, if two 2-second windows in a row run under
+  ~30 fps, switches to a light budget for the visit: 1× characters at 20 fps, 3D at 1× without
+  depth of field / bloom / vignette, the ending's crowd at 12 fps.
+
 ## Where to change things
 
 | Change | File |
@@ -105,6 +122,17 @@ redeploy never shows stale art; versioned files are cached for a year (`vercel.j
   motion) at 1280×720, 844×390 and 1440×900 (pointer on Willa, at her hat); plus 1024×768 and
   768×1024 for the request, compact, mishap and success bubbles. Every bubble on screen. On a
   landscape phone the tutorial bubble overlaps the tip of Willa's hat (no room under the top bar).
+- **2 Dec 2026, slow connection + slow device:** the production build served with brotli locally,
+  Chromium as a phone (390×844 @2×) on 3G (750 kbps, 300 ms) with the CPU slowed 4×, empty cache,
+  before → after: title complete 32.8 s (Play was enabled at 14.5 s without its picture) → 12.4 s
+  with it (phone title art 843 → 332 KB); intro ready after Play 55.5 → 28.8 s; whole journey
+  8.4 → 7.5 MB; worst intro main-thread stall 2.0 → 0.15 s; café frame rate 7–8 → 15 fps (headless
+  renders in software, so absolute numbers are pessimistic; hiding the character canvases alone
+  took it 8 → 52 fps, which is what the drawing budget targets); ending 4 → 30–60 fps (auto
+  switched to the light budget). Skipping the intro the moment it is ready: first café customer
+  16.4 s after Skip (was 7.3 s, because the café used to download during the old 55 s intro load);
+  Play → first customer 69.9 → 55.5 s. Not measured: a real phone's GPU. After these changes:
+  `npm run validate` (118 unit tests) and the Chromium browser tests (8/8) pass.
 - Before that: `npm run validate` (typecheck, lint, 96 unit tests, build): passing.
 - Browser tests (Playwright, `tests/e2e/journey.spec.ts`, run with reduced motion): 32/32 on four
   projects (Chromium, Firefox, WebKit iPad, Chromium phone) at `f59f5fc`; 8/8 on Chromium after the

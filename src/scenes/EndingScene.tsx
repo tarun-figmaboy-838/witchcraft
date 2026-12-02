@@ -21,6 +21,7 @@ import { useArt } from '../content/art';
 import { BEATS, ENDING_CARD, ENDING_CUES, ENDING_LINES } from '../content/ending';
 import { ORDER_COUNT } from '../content/orders';
 import { magicBurst } from '../components/MagicFx';
+import { useRenderBudget } from '../components/renderBudget';
 import { Icon } from '../components/Icon';
 import { WordReveal } from '../components/WordReveal';
 import { useGame } from '../game/GameContext';
@@ -56,7 +57,8 @@ export default function EndingScene() {
   }, []);
   const iris = irisLayout(screen.w, screen.h);
   const paused = state.overlay !== 'none';
-  const { reducedMotion, quality, captions } = state.settings;
+  const { reducedMotion, captions } = state.settings;
+  const budget = useRenderBudget();
   // No 3D (WebGL failed or the art manifest is missing): straight to the end card.
   const noScene = threeFailed || art === null;
 
@@ -157,7 +159,7 @@ export default function EndingScene() {
 
   const line = cardOn ? undefined : ENDING_LINES.find((l) => t >= l.at && t < l.at + l.for + 0.7);
   const cue = captions && !cardOn ? [...ENDING_CUES].reverse().find((c) => c.caption && t >= c.t && t < c.t + 2.2) : undefined;
-  const effects = quality !== 'low' && !reducedMotion;
+  const effects = budget.effects3d && !reducedMotion;
   const orders = selectCompletedCount(state);
 
   return (
@@ -171,7 +173,7 @@ export default function EndingScene() {
           <SceneBoundary onError={() => setThreeFailed(true)}>
             <Canvas
               className="ending__canvas"
-              dpr={[1, quality === 'low' ? 1 : 2]}
+              dpr={[1, budget.dpr3d]}
               camera={{ fov: 44, near: 0.05, far: 700, position: [2.6, 4, 12.5] }}
               gl={{ antialias: true, powerPreference: 'high-performance' }}
               onCreated={({ gl }) => {
@@ -180,7 +182,7 @@ export default function EndingScene() {
               }}
             >
               <Suspense fallback={null}>
-                <EndingWorld clock={clock} art={art} effects={effects} reducedMotion={reducedMotion} lowQuality={quality === 'low'} tagScreen={tagScreen} onReady={() => setReady(true)} />
+                <EndingWorld clock={clock} art={art} effects={effects} reducedMotion={reducedMotion} crowdFps={budget.crowdFps} lightMode={budget.spriteDpr < 2} tagScreen={tagScreen} onReady={() => setReady(true)} />
               </Suspense>
             </Canvas>
           </SceneBoundary>

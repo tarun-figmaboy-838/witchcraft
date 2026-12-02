@@ -21,6 +21,7 @@ import { assetUrl } from '../content/assets';
 import { WORLD_HEIGHT_M, layerUrl, useArt } from '../content/art';
 import { clearSpriteReady, markSpriteReady } from '../game/spriteReady';
 import type { CharacterId } from '../game/types';
+import { renderBudget } from './renderBudget';
 import { RIG_STYLE, poseOffsets, syllableOpenness } from './rig';
 import type { RigMotion } from './rig';
 import { CANVAS_PAD, bodySpan, buildMouthPatch, composePose, drawWarped } from './rigRender';
@@ -56,6 +57,8 @@ interface Props {
 }
 
 const POSE_NAMES = ALL_POSES;
+/** Loaded before the character appears; the rest follow (see loadPoses). */
+const FIRST_POSES: readonly PoseName[] = ['idle', 'talk', 'walk-a', 'walk-b', 'side-idle', 'side-talk'];
 /** Pose changes swap instantly (blending two different paintings looks like a ghosted double
  * exposure); the squash-and-pop on every pose change sells the swap. */
 const FADE_MS = 1;
@@ -123,9 +126,12 @@ export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metr
     let width = 0;
     let height = 0;
 
+    // Canvas resolution: the screen's pixel ratio, but never sharper than the painting itself (a
+    // bigger canvas only costs drawing time) and within the device's render budget.
     const resize = () => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
       const r = canvas.getBoundingClientRect();
+      const paintingPx = data.height * (1 + CANVAS_PAD.top);
+      const dpr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, renderBudget().spriteDpr, paintingPx / Math.max(1, r.height)));
       width = Math.max(1, Math.round(r.width * dpr));
       height = Math.max(1, Math.round(r.height * dpr));
       if (canvas.width !== width || canvas.height !== height) {
@@ -136,16 +142,37 @@ export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metr
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
     resize();
+    // Not on screen (e.g. hidden behind the door): skip drawing.
+    let onScreen = true;
+    const io = new IntersectionObserver((entries) => {
+      onScreen = entries.some((e) => e.isIntersecting);
+    });
+    io.observe(root);
+    let lastDraw = -1e9;
+    let lastMouth = performance.now();
+    let lastDpr = renderBudget().spriteDpr;
 
-    void Promise.all(POSE_NAMES.map((name) => (data.frames[name] ? loadImage(assetUrl(data.frames[name])) : Promise.resolve(null)))).then((loaded) => {
+    // The character appears as soon as the poses it needs first are here (standing, talking,
+    // walking in, Willa's turn to the customer); the rest (reactions, drinking, paying, walking
+    // away) load behind it — until then the rig shows the standing pose. On a slow connection
+    // that is a third of the download before they appear.
+    const loadPoses = (names: readonly PoseName[]) =>
+      Promise.all(
+        names.map((name) =>
+          data.frames[name]
+            ? loadImage(assetUrl(data.frames[name])).then((img) => {
+                if (img && alive) imgs[name] = img;
+              })
+            : null,
+        ),
+      );
+    void loadPoses(FIRST_POSES).then(() => {
       if (!alive) return;
-      loaded.forEach((img, i) => {
-        if (img) imgs[POSE_NAMES[i]!] = img;
-      });
       if (imgs.talk && data.mouth) patch = buildMouthPatch(imgs.talk, data.mouth);
       if (imgs['side-talk'] && data.mouthSide) patchSide = buildMouthPatch(imgs['side-talk'], data.mouthSide);
       root.dataset.ready = 'true';
       if (readyKey) markSpriteReady(readyKey);
+      void loadPoses(POSE_NAMES.filter((name) => !FIRST_POSES.includes(name)));
     });
     // The drink: the painted bottle tinted to the order's potion (same potion as the jug).
     if (bottleUrl) {
@@ -186,7 +213,15 @@ export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metr
 
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
-      if (!imgs.idle || width < 2) return;
+      if (!imgs.idle || width < 2 || !onScreen) return;
+      // Redraw at the budget's rate (the rig's motion is slow; 30 fps looks the same as 60).
+      const budget = renderBudget();
+      if (budget.spriteDpr !== lastDpr) {
+        lastDpr = budget.spriteDpr;
+        resize();
+      }
+      if (now - lastDraw < 1000 / budget.spriteFps - 2) return;
+      lastDraw = now;
       const reduced = document.documentElement.classList.contains('reduced-motion') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const { expression: expr, motion: mo, facing: face } = live.current;
       const wantSide = face === 'customer' && Boolean(imgs['side-idle']);
@@ -243,7 +278,10 @@ export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metr
       if (pose === 'talk' || (pose === 'idle' && speaking)) {
         target = voiced ? Math.min(1, Math.max(0, (audio.voiceLevel() - 0.03) / 0.16)) : syllableOpenness(now / 1000 + phase);
       }
-      open += (target - open) * (target > open ? 0.55 : 0.3);
+      // Smoothing tuned per 60 fps frame; scaled to the real time since the last drawing.
+      const steps = Math.min(4, Math.max(1, (now - lastMouth) / 16.7));
+      lastMouth = now;
+      open += (target - open) * (1 - Math.pow(1 - (target > open ? 0.55 : 0.3), steps));
       const shown = open < 0.04 ? 0 : open;
       const keepOpen = open;
       open = shown;
@@ -278,6 +316,7 @@ export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metr
       alive = false;
       cancelAnimationFrame(raf);
       ro.disconnect();
+      io.disconnect();
     };
   }, [data, id, bottleUrl, liquidUrl, drinkColor, readyKey]);
 

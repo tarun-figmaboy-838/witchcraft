@@ -524,8 +524,8 @@
     },
     "forest/floor": {
       "src": "assets/art/forest/floor.webp",
-      "width": 1024,
-      "height": 1536
+      "width": 768,
+      "height": 1152
     },
     "forest/cafe-exterior": {
       "src": "assets/art/forest/cafe-exterior.webp",
@@ -544,8 +544,8 @@
     },
     "forest/ground-tile": {
       "src": "assets/art/forest/ground-tile.webp",
-      "width": 1024,
-      "height": 1024
+      "width": 768,
+      "height": 768
     },
     "ui/card-front": {
       "src": "assets/art/ui/card-front.webp",
@@ -706,6 +706,21 @@
       "src": "assets/art/props/sneeze-puff.webp",
       "width": 590,
       "height": 553
+    },
+    "title/banner-tall-s": {
+      "src": "assets/art/title/banner-tall-s.webp",
+      "width": 960,
+      "height": 1707
+    },
+    "title/banner-wide-s": {
+      "src": "assets/art/title/banner-wide-s.webp",
+      "width": 1440,
+      "height": 810
+    },
+    "title/logo-s": {
+      "src": "assets/art/title/logo-s.webp",
+      "width": 1100,
+      "height": 524
     }
   }
 }

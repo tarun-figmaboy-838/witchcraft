@@ -132,10 +132,12 @@ const JOBS = [
   { kind: 'layer', src: 'forest-far.png', keys: ['magenta'], out: 'forest/far', maxWidth: 1920 },
   { kind: 'objects', src: 'trees.png', keys: ['magenta'], dir: 'forest', names: ['pine-a', 'twisted-a', 'pine-b', 'dead-a'] },
   { kind: 'objects', src: 'path-pieces.png', keys: ['magenta'], dir: 'forest', names: ['lantern-post', 'mushrooms', 'bush', 'stones', '_signpost'] },
-  { kind: 'opaque', src: 'forest-floor.png', out: 'forest/floor', maxWidth: 1024, quality: 80 },
+  // The path and the forest ground are tiled across the 3D forest: 768 px reads the same (and the
+  // camera's depth of field softens them) at half the download.
+  { kind: 'opaque', src: 'forest-floor.png', out: 'forest/floor', maxWidth: 768, quality: 76 },
   { kind: 'opaque', src: 'aerial-forest.png', out: 'forest/aerial', maxWidth: 1024, quality: 80 },
   { kind: 'opaque', src: 'sky-panorama.png', out: 'sky/panorama', maxWidth: 1536, quality: 80 },
-  { kind: 'opaque', src: 'ground-tile.png', out: 'forest/ground-tile', maxWidth: 1024, quality: 78 },
+  { kind: 'opaque', src: 'ground-tile.png', out: 'forest/ground-tile', maxWidth: 768, quality: 74 },
   // holeRims: the keyed doorway's rim kept a green/magenta cast (seen in the ending's door close-ups).
   { kind: 'layer', src: 'cafe-exterior.png', keys: ['magenta', 'green'], out: 'forest/cafe-exterior', maxWidth: 1024, holeRims: true },
 ];

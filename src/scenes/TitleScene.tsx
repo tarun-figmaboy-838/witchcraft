@@ -13,7 +13,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { layerUrl, useArt } from '../content/art';
-import { cssAssetUrl } from '../content/assets';
+import type { ArtManifest } from '../content/art';
+import { assetUrl, cssAssetUrl } from '../content/assets';
 import { usePreload } from '../content/preload';
 import { GAME_TITLE, GAME_TITLE_LINES } from '../content/dialogue';
 import { useGame } from '../game/GameContext';
@@ -33,6 +34,21 @@ function useTall(): boolean {
   return tall;
 }
 
+/**
+ * The title's big paintings come in two sizes (`<key>-s`, make-small-variants.mjs): the small copy
+ * when it is sharp enough for this screen (or the connection is slow, or Data Saver is on) — it
+ * loads 2–4× faster — and the large one for big, sharp screens. `cssWidth`: how wide it is drawn.
+ */
+function titleArtSrc(art: ArtManifest | null | undefined, key: string, cssWidth: number): string | null {
+  const small = art?.layers[`${key}-s`];
+  const big = art?.layers[key];
+  const need = cssWidth * Math.min(2, window.devicePixelRatio || 1);
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  const slow = Boolean(conn?.saveData) || /2g|3g/.test(conn?.effectiveType ?? '');
+  const pick = small && (slow || small.width >= need * 0.9) ? small : big;
+  return pick ? pick.src : null;
+}
+
 /* The logo plate's text lines follow its curves (plate art: 2153 × 1025; measured from the art). */
 const PLATE = { w: 2153, h: 1025 };
 const PLANK_ARC = 'M258,660 Q1076,484 1895,660';
@@ -42,12 +58,20 @@ export function TitleScene() {
   const { state, dispatch } = useGame();
   const art = useArt();
   const tall = useTall();
-  const scene = layerUrl(art, tall ? 'title/banner-tall' : 'title/banner-wide');
-  const plate = layerUrl(art, 'title/logo');
+  // The banner covers the screen; the logo plate is at most the screen's width.
+  const sceneKey = tall ? 'title/banner-tall' : 'title/banner-wide';
+  const sceneLayer = art?.layers[sceneKey];
+  const coverWidth = sceneLayer ? Math.max(window.innerWidth, (window.innerHeight * sceneLayer.width) / sceneLayer.height) : window.innerWidth;
+  const sceneSrc = titleArtSrc(art, sceneKey, coverWidth);
+  const plateSrc = titleArtSrc(art, 'title/logo', window.innerWidth);
+  const scene = sceneSrc ? assetUrl(sceneSrc) : null;
+  const plate = plateSrc ? assetUrl(plateSrc) : null;
   const willa = layerUrl(art, 'characters/willa-title');
   const stand = layerUrl(art, 'title/platform');
   const urls = useMemo(() => [scene, plate, willa, stand, layerUrl(art, 'ui/play-button')].filter((u): u is string => Boolean(u)), [scene, plate, willa, stand, art]);
-  const { progress, done } = usePreload(urls);
+  // Wait for the paintings (with the progress bar) rather than showing a half-drawn title: on a
+  // slow connection that can take a while; only a stalled download gives up (after 90 s).
+  const { progress, done } = usePreload(urls, 90000);
   const ready = art !== undefined && done;
   const [top, bottom] = GAME_TITLE_LINES.map((l) => l.toUpperCase()) as [string, string];
 
@@ -58,7 +82,7 @@ export function TitleScene() {
   };
   // The glitter shapes are masked by the art itself, so they match the logo and Willa exactly.
   const masks = {
-    ['--plate-mask' as string]: plate ? cssAssetUrl(art!.layers['title/logo']!.src) : 'none',
+    ['--plate-mask' as string]: plateSrc ? cssAssetUrl(plateSrc) : 'none',
     ['--willa-mask' as string]: willa ? cssAssetUrl(art!.layers['characters/willa-title']!.src) : 'none',
   } as CSSProperties;
 

@@ -119,13 +119,28 @@ export function preloadCharacter(art: ArtManifest | null | undefined, id: ArtCha
  * starts only after the page has fully loaded and fetches a few images at a time at low priority,
  * so it never slows the page or the intro down.
  */
+/** The café's first screen needs these before anything else (the room, the jug, the bottles). */
+const CAFE_FIRST = ['scene/interior-wall', 'scene/counter', 'scene/door', 'scene/shelf', 'ui/jug-glass', 'ui/card-front', 'ui/potion-bottle-glass', 'ui/potion-bottle-inside', 'ui/potion-bottle-cork', 'fx/glitter'];
+/** Poses a character needs to appear (CharacterSprite loads the rest itself). */
+const FIRST_POSES = ['idle', 'talk', 'walk-a', 'walk-b', 'side-idle', 'side-talk'];
+/** Layers only the 3D intro or the ending use (they load with those scenes). */
+const NOT_CAFE = /^props\/(door-tag|sneeze-puff|bell-|sign)/;
+
 export function preloadCafe(art: ArtManifest | null | undefined, firstCustomers: readonly CharacterId[]): void {
   if (!art) return;
+  // Most needed first: the room and the jug, Willa's and the first customers' first poses, the
+  // rest of the room's layers, then their other poses.
   const urls: string[] = [];
-  for (const [key, layer] of Object.entries(art.layers)) if (/^(scene|props|ui|fx)\//.test(key)) urls.push(assetUrl(layer.src));
-  for (const id of ['willa', ...firstCustomers] as CharacterId[]) {
-    for (const src of Object.values(art.characters[id]?.frames ?? {})) if (src) urls.push(assetUrl(src));
-  }
+  const add = (src: string | undefined) => {
+    if (!src) return;
+    const url = assetUrl(src);
+    if (!urls.includes(url)) urls.push(url);
+  };
+  const cast = ['willa', ...firstCustomers] as CharacterId[];
+  CAFE_FIRST.forEach((key) => add(art.layers[key]?.src));
+  for (const id of cast) FIRST_POSES.forEach((pose) => add(art.characters[id]?.frames[pose]));
+  for (const [key, layer] of Object.entries(art.layers)) if (/^(scene|props|ui|fx)\//.test(key) && !NOT_CAFE.test(key)) add(layer.src);
+  for (const id of cast) Object.values(art.characters[id]?.frames ?? {}).forEach(add);
   const run = () => {
     let next = 0;
     const pump = () => {
