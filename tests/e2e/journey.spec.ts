@@ -61,13 +61,17 @@ test('full journey: all eight orders, ending at 8/8 and exactly 24 coins', async
     for (const step of SOLUTIONS[i]!) await pour(page, step);
     await serveAndCollect(page, (i + 1) * 3, i === SOLUTIONS.length - 1);
   }
+  // The closing cutscene plays outside the café (3D); Skip lands on the end card. Without WebGL
+  // the end card shows at once (no Skip).
   await expect(page.getByTestId('results')).toBeVisible();
-  for (let i = 0; i < 3; i += 1) {
-    const next = page.getByTestId('ending-next');
-    if (await next.isVisible()) await next.click();
-  }
+  const skip = page.getByTestId('skip-ending');
+  if (await skip.isVisible()) await skip.click();
   await expect(page.getByTestId('final-stats')).toHaveText('Orders 8/8 · Coins 24');
+  await expect(page.getByTestId('play-again')).toBeFocused();
   expect(errors).toEqual([]);
+  // Play again starts a fresh game (the intro).
+  await page.getByTestId('play-again').click();
+  await expect(page.getByTestId('skip-intro')).toBeVisible();
 });
 
 test('wrong serve shows the target and gap, resets the jug, escalates hints, never costs coins', async ({ page }) => {

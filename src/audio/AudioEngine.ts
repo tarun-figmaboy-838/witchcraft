@@ -47,7 +47,8 @@ export type SfxName =
   | 'puff'
   | 'pourStream'
   | 'splash'
-  | 'slurp';
+  | 'slurp'
+  | 'doorShut';
 
 type Ctx = AudioContext;
 
@@ -239,7 +240,11 @@ class AudioEngine {
     return Math.min(1, Math.sqrt(sum / buf.length) * 3.2);
   }
 
-  async playLine(url: string, rate = 1, speaker: string | null = null): Promise<boolean> {
+  /**
+   * `muffled`: the line is heard through a closed door (low-passed and a little quieter), e.g.
+   * Willa inside the café at the end.
+   */
+  async playLine(url: string, rate = 1, speaker: string | null = null, muffled = false): Promise<boolean> {
     const ctx = this.ctx;
     const out = this.voiceBus;
     if (!ctx || !out || !this.settings.sound || !this.settings.voice) return false;
@@ -250,7 +255,17 @@ class AudioEngine {
     const src = ctx.createBufferSource();
     src.buffer = buffer;
     src.playbackRate.value = rate;
-    src.connect(out);
+    if (muffled) {
+      const lowpass = ctx.createBiquadFilter();
+      lowpass.type = 'lowpass';
+      lowpass.frequency.value = 1100;
+      lowpass.Q.value = 0.6;
+      const level = ctx.createGain();
+      level.gain.value = 0.85;
+      src.connect(lowpass).connect(level).connect(out);
+    } else {
+      src.connect(out);
+    }
     src.start();
     this.voiceSource = src;
     this.speaker = speaker;
@@ -547,6 +562,12 @@ const SFX: Record<SfxName, (a: AudioEngine, ctx: Ctx, out: AudioNode, t: number)
   magicBurst: (a, ctx, out, t) => {
     [784, 988, 1175, 1568, 1976, 2349, 3136].forEach((f, i) => a.tone(ctx, out, { type: 'sine', from: f, start: t + i * 0.045, dur: 0.5, gain: 0.035 }));
     a.noiseBurst(ctx, out, { start: t, dur: 0.7, gain: 0.04, filter: 'highpass', freq: 3000, freqTo: 7000, q: 0.7 });
+  },
+  // A heavy wooden door shutting: a low thump and the latch clicking.
+  doorShut: (a, ctx, out, t) => {
+    a.tone(ctx, out, { type: 'sine', from: 120, to: 48, start: t, dur: 0.28, gain: 0.22, attack: 0.004 });
+    a.noiseBurst(ctx, out, { start: t, dur: 0.14, gain: 0.12, filter: 'lowpass', freq: 520, freqTo: 160, q: 0.7 });
+    a.noiseBurst(ctx, out, { start: t + 0.07, dur: 0.03, gain: 0.05, filter: 'highpass', freq: 2600, q: 0.8 });
   },
   puff: (a, ctx, out, t) => a.noiseBurst(ctx, out, { start: t, dur: 0.35, gain: 0.09, filter: 'lowpass', freq: 900, freqTo: 200, q: 0.8 }),
   whoosh: (a, ctx, out, t) => a.noiseBurst(ctx, out, { start: t, dur: 0.6, gain: 0.08, filter: 'bandpass', freq: 300, freqTo: 1600, q: 1.5 }),

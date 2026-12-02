@@ -9,7 +9,8 @@
  */
 import type { CustomerId } from '../game/types';
 import { CUSTOMERS } from './characters';
-import { ENDING, FEEDBACK, INSTRUCTIONS, ORDER_REQUESTS, REWARD, SECOND_MISS_HINTS } from './dialogue';
+import { FEEDBACK, INSTRUCTIONS, ORDER_REQUESTS, REWARD, SECOND_MISS_HINTS } from './dialogue';
+import { ENDING_LINES } from './ending';
 import { PART_A_EVENTS, PART_B_LINES } from './intro';
 import { ORDERS } from './orders';
 import { PRACTICE_STEPS } from './tutorial';
@@ -57,6 +58,24 @@ export function fractionWords(num: number, den: number): string {
   return num === 1 ? `${n} ${o}` : `${n} ${o === 'half' ? 'halves' : `${o}s`}`;
 }
 
+/**
+ * The spoken form of an on-screen line: fractions in words, symbols removed. Used by the voice
+ * build (design/audio/build-voice.mjs), not by the game.
+ */
+export function speakable(text: string): string {
+  return text
+    .replace(/(\d+)\/(\d+)\s+cups?\b/g, (_m, a: string, b: string) => `${fractionWords(Number(a), Number(b))} of a cup`)
+    .replace(/(\d+)\/(\d+)/g, (_m, a: string, b: string) => fractionWords(Number(a), Number(b)))
+    .replace(/\b1 cup\b/g, 'one cup')
+    .replace(/\+\s*Add/g, 'Add')
+    .replace(/[−-]\s*Remove/g, 'Remove')
+    .replace(/\s[−]\s/g, ' minus ')
+    .replace(/\s\+\s/g, ' plus ')
+    .replace(/\s=\s/g, ' equals ')
+    .replace(/…/g, '...')
+    .replace(/—/g, ', ');
+}
+
 const customerIds = Object.keys(CUSTOMERS) as CustomerId[];
 
 /** Every voiced line in the game. */
@@ -64,7 +83,7 @@ export const VOICE_LINES: readonly VoiceLine[] = [
   ...PART_A_EVENTS.filter((e) => e.caption && !e.caption.startsWith('[')).map((e, i) => ({ id: `nar-${i}`, speaker: 'narrator' as const, text: e.caption! })),
   ...PART_B_LINES.map((l, i) => ({ id: `intro-${i}`, speaker: 'willa' as const, text: l.text })),
   ...PRACTICE_STEPS.map((s, i) => ({ id: `tut-${i}`, speaker: 'willa' as const, text: s.text })),
-  ...ENDING.lines.map((l, i) => ({ id: `end-${i}`, speaker: 'willa' as const, text: l.text })),
+  ...ENDING_LINES.map((l) => ({ id: l.id, speaker: l.speaker, text: l.text })),
   ...customerIds.flatMap((id) => {
     const req = ORDER_REQUESTS[id];
     const retryHasAmount = /\d+\/\d+/.test(req.retryText);

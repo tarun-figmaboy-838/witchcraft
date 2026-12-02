@@ -315,6 +315,40 @@
       "rig": {
         "defringed": true
       }
+    },
+    "willa-door": {
+      "frames": {
+        "idle": "assets/art/characters/willa-door/idle.webp",
+        "talk": "assets/art/characters/willa-door/talk.webp",
+        "wave": "assets/art/characters/willa-door/wave.webp",
+        "thanks": "assets/art/characters/willa-door/thanks.webp",
+        "sneeze": "assets/art/characters/willa-door/sneeze.webp",
+        "yawn": "assets/art/characters/willa-door/yawn.webp",
+        "back-idle": "assets/art/characters/willa-door/back-idle.webp",
+        "back-wave": "assets/art/characters/willa-door/back-wave.webp",
+        "back-a": "assets/art/characters/willa-door/back-a.webp",
+        "back-b": "assets/art/characters/willa-door/back-b.webp"
+      },
+      "width": 390,
+      "height": 675,
+      "footX": 170.52907679033635,
+      "baselineY": 662,
+      "contentHeight": 650,
+      "contentTop": 13,
+      "poseSheet": true,
+      "mouth": {
+        "cx": 186,
+        "cy": 212,
+        "rx": 29,
+        "ry": 21,
+        "tx": 186,
+        "ty": 212,
+        "rot": 0,
+        "scale": 1
+      },
+      "rig": {
+        "defringed": true
+      }
     }
   },
   "layers": {
@@ -662,6 +696,16 @@
       "src": "assets/art/title/platform.webp",
       "width": 1024,
       "height": 557
+    },
+    "props/door-tag": {
+      "src": "assets/art/props/door-tag.webp",
+      "width": 728,
+      "height": 599
+    },
+    "props/sneeze-puff": {
+      "src": "assets/art/props/sneeze-puff.webp",
+      "width": 590,
+      "height": 553
     }
   }
 }

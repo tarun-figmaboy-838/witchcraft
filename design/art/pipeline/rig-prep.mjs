@@ -272,10 +272,11 @@ async function run() {
     if (only.length && !only.includes(id)) continue;
     const file = (name) => path.join(PUBLIC, ch.frames[name]);
     const imgs = {};
-    for (const name of KEEP) imgs[name] = await load(file(name));
+    // Not every sheet has every expression (Willa's door sheet has no happy / oops): load what exists.
+    for (const name of KEEP) if (ch.frames[name]) imgs[name] = await load(file(name));
     if (!ch.rig?.defringed) {
       for (const name of Object.keys(ch.frames)) {
-        const img = KEEP.includes(name) ? imgs[name] : await load(file(name));
+        const img = imgs[name] ?? (await load(file(name)));
         await save(defringe(img, { spill: SPILL.has(id) }), file(name));
       }
     }

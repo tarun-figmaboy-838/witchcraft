@@ -43,7 +43,8 @@ npm run dev            # http://localhost:5173
 src/app/         App shell, screen selection, overlays (pause, settings, help)
 src/content/     orders, characters, dialogue, intro timeline, tutorial script, timings, art manifest access
 src/game/        types, pure rules, reducer, selectors, save, practice hook, React context
-src/scenes/      Title, Intro (+ intro/IntroWorld 3D), Tutorial, Café (gameplay), Results, world/CafeWorld
+src/scenes/      Title, Intro (+ intro/IntroWorld 3D), Tutorial, Café (gameplay), Ending (+ ending/ 3D
+                 closing cutscene and end card), world/CafeWorld, world3d/ (shared 3D exterior)
 src/components/  Jug, tray, HUD, bubbles, character rig, potion bottle, pour, magic FX, ghost hand, icons
 src/audio/       Procedural audio engine and state→sound hook
 src/styles/      Design tokens and component styles

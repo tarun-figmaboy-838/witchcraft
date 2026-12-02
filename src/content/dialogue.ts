@@ -78,13 +78,5 @@ export const REWARD = {
   later: 'Tap the coins!',
 } as const;
 
-export const ENDING = {
-  lines: [
-    { speaker: 'willa', text: 'Achoo… thank you! You served all 8 customers.' },
-    { speaker: 'willa', text: 'My shop is saved! Look — perfect sparkles!' },
-    { speaker: 'willa', text: 'Same time tomorrow? Bring a hanky!' },
-  ],
-  title: 'Rush hour complete!',
-  summary: (orders: number, coins: number) => `Orders ${orders}/8 · Coins ${coins}`,
-} as const;
+// The ending's lines, timeline and end card are in ending.ts.
 

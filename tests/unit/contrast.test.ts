@@ -33,6 +33,11 @@ const PAIRS: ReadonlyArray<readonly [string, string, string, number]> = [
   ['amount chip', '#2d1f55', '#e5d9fb', 4.5],
   ['coin counter', '#fff3d0', '#271c45', 4.5],
   ['caption on intro scrim', '#fff3d6', '#0a081c', 4.5],
+  // Ending subtitles and sound captions on their dark plates (night sky behind the plate).
+  ['ending line on its plate', '#fff3d6', '#0a081c', 4.5],
+  ['ending speaker name', '#ffd66b', '#0a081c', 4.5],
+  ['ending sound caption', '#e9e0ff', '#0a081c', 4.5],
+  ['end card title on parchment', '#3a2760', '#ecdab4', 4.5],
   // Painted buttons: label colour vs the darkest/lightest sampled face pixel in the label zone.
   ['gold button label (worst case)', '#1d1531', '#fcb203', 4.5],
   ['mint button label (worst case)', '#1d1531', '#35ce74', 4.5],

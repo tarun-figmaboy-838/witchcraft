@@ -46,8 +46,12 @@ export interface LayerArt {
   readonly height: number;
 }
 
+/** Painted characters in the manifest: the cast, plus Willa's full-body sheet for the ending
+ *  outside the café door (she is waist-up behind the counter everywhere else). */
+export type ArtCharacterId = CharacterId | 'willa-door';
+
 export interface ArtManifest {
-  readonly characters: Readonly<Partial<Record<CharacterId, CharacterFrames>>>;
+  readonly characters: Readonly<Partial<Record<ArtCharacterId, CharacterFrames>>>;
   readonly layers: Readonly<Record<string, LayerArt>>;
 }
 
@@ -98,7 +102,7 @@ export const layerUrl = (art: ArtManifest | null | undefined, key: string): stri
 };
 
 /** Warm the browser cache for a character's frames (used for the next customer). */
-export function preloadCharacter(art: ArtManifest | null | undefined, id: CharacterId): void {
+export function preloadCharacter(art: ArtManifest | null | undefined, id: ArtCharacterId): void {
   const c = art?.characters[id];
   if (!c) return;
   for (const src of Object.values(c.frames)) {

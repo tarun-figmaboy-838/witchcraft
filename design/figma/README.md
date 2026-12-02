@@ -113,6 +113,14 @@ The **Art library** page (raw Figma-AI images and two catalogs of the original c
 `design/art/source/` and processed by the pipeline (`design/art/README.md`); the runtime art and its
 manifest are in `public/assets/art/`.
 
+## Ending art (2 Dec 2026)
+
+Two Figma AI images (gpt-image-2.5-flare) made for the closing cutscene, placed in the file as
+frames named "Generated Image": `53:2` — Willa's full-body door pose sheet (front: idle, talk,
+wave, thanks, sneeze; yawn and back views) and `54:2` — the blank door tag and the sneeze puff.
+Their PNGs are `design/art/source/willa-door.png` and `ending-props.png`. The ending itself is not
+drawn in the Screens page (it is a 3D cutscene; see docs/IMPLEMENTATION_HANDOFF.md).
+
 ## Limitations
 
 - **Live code changes.** The game code and art pipeline changed several times during the build. The

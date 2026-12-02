@@ -9,9 +9,8 @@
  * Skip is always available and lands in a valid state; pause freezes the clock and audio; if
  * WebGL or a model fails, the intro continues with Part B instead of breaking.
  */
-import { Component, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import type { ReactNode } from 'react';
 import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
 import { audio } from '../audio/AudioEngine';
@@ -30,19 +29,7 @@ import { IntroWorld } from './intro/IntroWorld';
 import type { IntroClock } from './intro/IntroWorld';
 import { CafeWorld } from './world/CafeWorld';
 import { TourView, preloadTour } from './intro/TourView';
-
-class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
-  override state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  override componentDidCatch() {
-    this.props.onError();
-  }
-  override render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
+import { SceneBoundary } from './world3d/SceneBoundary';
 
 export default function IntroScene() {
   const { state, dispatch } = useGame();

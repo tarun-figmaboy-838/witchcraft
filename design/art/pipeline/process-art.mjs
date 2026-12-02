@@ -63,6 +63,17 @@ const JOBS = [
     names: ['idle', 'talk', 'happy', 'oops', 'side-idle', 'side-talk', 'side-happy', 'side-oops'],
   },
   { kind: 'layer', src: 'willa-title.png', keys: ['magenta'], out: 'characters/willa-title', maxWidth: 700 },
+  // Willa FULL-BODY for the ending outside the café door: every pose painted together — row 1 faces
+  // the viewer (idle, talk, wave, thank-you, sneeze), row 2 is a yawn plus four back views.
+  {
+    kind: 'pose-sheet',
+    id: 'willa-door',
+    src: 'willa-door.png',
+    keys: ['magenta'],
+    names: ['idle', 'talk', 'wave', 'thanks', 'sneeze', 'yawn', 'back-idle', 'back-wave', 'back-a', 'back-b'],
+  },
+  // Ending props: the blank hanging door tag (CLOSED / OPEN are real text on it) and a comic sneeze puff.
+  { kind: 'objects', src: 'ending-props.png', keys: ['green'], dir: 'props', names: ['door-tag', 'sneeze-puff'], flood: true, ink: '#3b2418' },
   // Painted UI kit (Figma AI): title signboard, tags/boards, speech bubble, potion texture.
   { kind: 'objects', src: 'ui-tags.png', keys: ['green'], dir: 'ui', names: ['tag', 'board', 'plaque'], despill: true, ink: '#3a2412' },
   { kind: 'layer', src: 'speech-bubble.png', keys: ['green'], out: 'ui/speech-bubble', maxWidth: 900, despill: true, ink: '#3b2652' },
@@ -125,7 +136,8 @@ const JOBS = [
   { kind: 'opaque', src: 'aerial-forest.png', out: 'forest/aerial', maxWidth: 1024, quality: 80 },
   { kind: 'opaque', src: 'sky-panorama.png', out: 'sky/panorama', maxWidth: 1536, quality: 80 },
   { kind: 'opaque', src: 'ground-tile.png', out: 'forest/ground-tile', maxWidth: 1024, quality: 78 },
-  { kind: 'layer', src: 'cafe-exterior.png', keys: ['magenta', 'green'], out: 'forest/cafe-exterior', maxWidth: 1024 },
+  // holeRims: the keyed doorway's rim kept a green/magenta cast (seen in the ending's door close-ups).
+  { kind: 'layer', src: 'cafe-exterior.png', keys: ['magenta', 'green'], out: 'forest/cafe-exterior', maxWidth: 1024, holeRims: true },
 ];
 
 // ---- image helpers -----------------------------------------------------------------------------
@@ -154,6 +166,99 @@ function inkEdges(img, hex = '#24163a') {
     }
   }
   return img;
+}
+
+/**
+ * Holes keyed out INSIDE a painting (the café doorway) keep a key-coloured cast on their rim even
+ * where the rim is opaque. Rim pixels (within `band` px of a hole, i.e. transparent pixels not
+ * connected to the image border) take the average colour of the paint just beyond the band.
+ */
+function cleanHoleRims(img, band = 3) {
+  const { data, width: w, height: h } = img;
+  const clear = (i) => data[i * 4 + 3] < 24;
+  // Transparent pixels connected to the border are outside; the rest are holes.
+  const outside = new Uint8Array(w * h);
+  const queue = [];
+  for (let x = 0; x < w; x += 1) queue.push(x, (h - 1) * w + x);
+  for (let y = 0; y < h; y += 1) queue.push(y * w, y * w + w - 1);
+  while (queue.length) {
+    const i = queue.pop();
+    if (outside[i] || !clear(i)) continue;
+    outside[i] = 1;
+    const x = i % w;
+    const y = (i - x) / w;
+    if (x > 0) queue.push(i - 1);
+    if (x < w - 1) queue.push(i + 1);
+    if (y > 0) queue.push(i - w);
+    if (y < h - 1) queue.push(i + w);
+  }
+  // Distance (in px, 4-connected) from the nearest hole pixel, up to band + 3.
+  const far = band + 3;
+  const dist = new Uint8Array(w * h).fill(255);
+  const front = [];
+  for (let i = 0; i < w * h; i += 1) {
+    if (clear(i) && !outside[i]) {
+      dist[i] = 0;
+      front.push(i);
+    }
+  }
+  for (let q = 0; q < front.length; q += 1) {
+    const i = front[q];
+    if (dist[i] >= far) continue;
+    const x = i % w;
+    const y = (i - x) / w;
+    for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y > 0 ? i - w : -1, y < h - 1 ? i + w : -1]) {
+      if (j >= 0 && dist[j] > dist[i] + 1) {
+        dist[j] = dist[i] + 1;
+        front.push(j);
+      }
+    }
+  }
+  let changed = 0;
+  const src = Buffer.from(data);
+  for (let i = 0; i < w * h; i += 1) {
+    if (dist[i] === 0 || dist[i] > band || clear(i)) continue;
+    const x = i % w;
+    const y = (i - x) / w;
+    let r = 0, g = 0, b = 0, n = 0;
+    for (let dy = -far; dy <= far; dy += 1) {
+      for (let dx = -far; dx <= far; dx += 1) {
+        const xx = x + dx, yy = y + dy;
+        if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+        const j = yy * w + xx;
+        if (dist[j] <= band || dist[j] === 255 && clear(j)) continue;
+        r += src[j * 4]; g += src[j * 4 + 1]; b += src[j * 4 + 2]; n += 1;
+      }
+    }
+    if (!n) continue;
+    data[i * 4] = Math.round(r / n);
+    data[i * 4 + 1] = Math.round(g / n);
+    data[i * 4 + 2] = Math.round(b / n);
+    changed += 1;
+  }
+  // Lossy WebP stores colour at half resolution: the invisible key colour inside the hole would
+  // bleed back into the rim. Give the hole's edge pixels the rim's (cleaned) colour too.
+  const rim = Buffer.from(data);
+  for (let i = 0; i < w * h; i += 1) {
+    if (dist[i] !== 0) continue;
+    const x = i % w;
+    const y = (i - x) / w;
+    let r = 0, g = 0, b = 0, n = 0;
+    for (let dy = -3; dy <= 3; dy += 1) {
+      for (let dx = -3; dx <= 3; dx += 1) {
+        const xx = x + dx, yy = y + dy;
+        if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+        const j = yy * w + xx;
+        if (clear(j)) continue;
+        r += rim[j * 4]; g += rim[j * 4 + 1]; b += rim[j * 4 + 2]; n += 1;
+      }
+    }
+    if (!n) continue;
+    data[i * 4] = Math.round(r / n);
+    data[i * 4 + 1] = Math.round(g / n);
+    data[i * 4 + 2] = Math.round(b / n);
+  }
+  return changed;
 }
 
 /**
@@ -401,7 +506,7 @@ function crop(img, box) {
 
 const toSharp = (img) => sharp(img.data, { raw: { width: img.width, height: img.height, channels: 4 } });
 
-async function writeWebp(img, rel, { maxWidth, quality = 86, alpha = true } = {}) {
+async function writeWebp(img, rel, { maxWidth, quality = 86, alpha = true, exact = false } = {}) {
   const file = path.join(OUT, `${rel}.webp`);
   await mkdir(path.dirname(file), { recursive: true });
   let pipeline = toSharp(img);
@@ -412,7 +517,9 @@ async function writeWebp(img, rel, { maxWidth, quality = 86, alpha = true } = {}
     pipeline = pipeline.resize(width, height);
   }
   if (!alpha) pipeline = pipeline.removeAlpha();
-  await pipeline.webp({ quality, alphaQuality: 90, effort: 5 }).toFile(file);
+  // exact: keep the colour under transparent pixels (else the encoder may refill it, and lossy
+  // half-resolution colour bleeds that into the visible edge).
+  await pipeline.webp({ quality, alphaQuality: 90, effort: 5, exact }).toFile(file);
   return { src: `assets/art/${rel}.webp`, width, height };
 }
 
@@ -886,10 +993,11 @@ async function run() {
       if (job.flood) floodKey(img);
       else removeKeys(img, job.keys, { glass: job.glass, hard: job.hard, neutral: job.neutral, despill: job.despill });
       if (job.ink) inkEdges(img, job.ink);
+      if (job.holeRims) console.log(`  ${job.out}: cleaned ${cleanHoleRims(img)} hole-rim pixels`);
       const box = bbox(img, 0, img.width) ?? { left: 0, top: 0, width: img.width, height: img.height };
       // Full-bleed layers (wall, far forest) keep their full frame; objects are trimmed.
       const trimmed = job.out.includes('wall') ? img : crop(img, box);
-      manifest.layers[job.out] = await writeWebp(trimmed, job.out, { maxWidth: job.maxWidth });
+      manifest.layers[job.out] = await writeWebp(trimmed, job.out, { maxWidth: job.maxWidth, exact: Boolean(job.holeRims) });
     } else if (job.kind === 'objects') {
       if (job.flood) floodKey(img);
       else removeKeys(img, job.keys, { despill: job.despill });

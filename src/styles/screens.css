@@ -79,18 +79,75 @@
 .tutorial { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; }
 .skip-btn { position: absolute; top: 14px; right: 14px; z-index: 3; }
 
-/* ---------------------------------------------------------------- results */
-.results { position: absolute; inset: 0; display: grid; place-items: center; }
-.results__backdrop { position: absolute; inset: 0; container-type: size; }
-.results__backdrop .world-frame { position: absolute; inset: 0; }
-.results__willa { position: absolute; left: 50%; bottom: 0; z-index: 2; }
-.results__willa .sprite { translate: -50% 0; }
-.results__card {
-  position: relative;
-  z-index: 3;
-  width: min(560px, calc(100% - 32px));
-  margin-bottom: 30vh;
-  padding: 20px 24px;
+/* ---------------------------------------------------------------- ending (closing time) */
+.ending { position: absolute; inset: 0; overflow: hidden; background: #0b0920; }
+.ending__canvas { position: absolute !important; inset: 0; }
+/* Who is speaking and what they say (always shown: these are the speech bubbles of the 3D shot). */
+.ending__line {
+  position: absolute;
+  left: 50%;
+  bottom: calc(9vh + 18px);
+  z-index: 4;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 10px 22px 12px;
+  border-radius: 22px;
+  background: rgba(10, 8, 28, 0.78);
+  border: 2px solid rgba(217, 182, 111, 0.6);
+  color: #fff3d6;
+  font: 700 1.6rem/1.25 var(--font-story);
+  text-align: center;
+  animation: rise-in 500ms var(--ease-out) both;
+}
+.ending__speaker { display: block; font: 700 0.95rem/1.2 var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: #ffd66b; }
+.ending__line.is-inside { font-style: italic; }
+/* Sound captions (only when captions are on). */
+.ending__sfx {
+  position: absolute;
+  left: 50%;
+  top: calc(9vh + 14px);
+  z-index: 4;
+  translate: -50% 0;
+  max-width: calc(100% - 140px);
+  margin: 0;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(10, 8, 28, 0.7);
+  color: #e9e0ff;
+  font: italic 700 1.15rem var(--font-story);
+  text-align: center;
+  animation: fade-in 300ms ease both;
+}
+/* Cartoon iris: a hole in a night-coloured sheet closes onto the door tag (transform only).
+   Its place and size come from irisLayout (shared with the camera, which centres the tag in it). */
+.ending__iris {
+  position: absolute;
+  left: calc(var(--iris-x, 0.5) * 100%);
+  top: calc(var(--iris-y, 0.38) * 100%);
+  z-index: 5;
+  width: var(--iris-d, 54vmin);
+  height: var(--iris-d, 54vmin);
+  margin: calc(var(--iris-d, 54vmin) / -2) 0 0 calc(var(--iris-d, 54vmin) / -2);
+  border-radius: 50%;
+  box-shadow: 0 0 0 300vmax #07061a, inset 0 0 0 5px rgba(255, 214, 107, 0.55);
+  pointer-events: none;
+  animation: iris-close 1300ms cubic-bezier(0.55, 0, 0.25, 1) both;
+}
+@keyframes iris-close {
+  from { transform: scale(7); }
+  to { transform: scale(1); }
+}
+/* The end card, below the tag in its iris. */
+.ending__card {
+  position: absolute;
+  left: 50%;
+  bottom: max(18px, 4vh);
+  z-index: 6;
+  translate: -50% 0;
+  width: min(520px, calc(100% - 32px));
+  padding: 16px 22px 18px;
   border: 4px solid var(--ink);
   border-radius: 26px;
   background: linear-gradient(180deg, #fffaf0, #ecdab4);
@@ -99,10 +156,19 @@
   text-align: center;
   animation: pop-in 420ms var(--ease-spring) both;
 }
-.results__line { margin: 0 0 12px; font-family: var(--font-story); font-size: 1.6rem; font-weight: 700; line-height: 1.25; }
-.results__summary h1 { margin: 6px 0; font-family: var(--font-title); font-weight: 900; color: #3a2760; font-size: var(--fs-xl); }
-.results__stats { font-size: var(--fs-l); font-weight: var(--fw-black); }
-.results__actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.ending__card h1 { margin: 2px 0 4px; font-family: var(--font-title); font-weight: 900; color: #3a2760; font-size: var(--fs-xl); line-height: 1.1; }
+.ending__stats { margin: 0 0 12px; font-size: var(--fs-l); font-weight: var(--fw-black); }
+.ending__actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+/* Short landscape screens: the iris on the left, the card beside it. */
+.ending.is-side .ending__card { left: auto; right: 4vw; bottom: 50%; translate: 0 50%; width: min(420px, 50vw); padding: 12px 18px 14px; }
+.ending.is-side .ending__card h1 { font-size: var(--fs-l); }
+@media (max-height: 560px) {
+  .ending__line { font-size: 1.25rem; bottom: calc(9vh + 8px); }
+}
+@media (max-width: 600px) {
+  .ending__line { font-size: 1.25rem; padding: 8px 16px 10px; }
+  .ending__sfx { font-size: 1rem; top: calc(9vh + 60px); max-width: calc(100% - 32px); }
+}
 
 /* ---------------------------------------------------------------- in-café tutorial */
 .bubble--willa {

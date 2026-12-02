@@ -3,7 +3,7 @@
 Live: <https://witchcraft-six.vercel.app> · Repository: `tarun-figmaboy-838/witchcraft` (GitHub;
 Vercel deploys `main` on every push). Setup and commands: [README.md](../README.md). Conventions
 and invariants: [CLAUDE.md](../CLAUDE.md). Rules: [GAME_RULES.md](GAME_RULES.md). Art:
-[ASSETS.md](ASSETS.md). State as of 1 Dec 2026.
+[ASSETS.md](ASSETS.md). State as of 2 Dec 2026.
 
 ## What the game does
 
@@ -24,7 +24,19 @@ and invariants: [CLAUDE.md](../CLAUDE.md). Rules: [GAME_RULES.md](GAME_RULES.md)
    sloshing, draining), a glittering gravity-arc stream that lands on the jug's live surface; a pour
    past one cup fills the first jug, then the second (`pourPlan`). Undo changes the level at once.
    Correct serve: the layers swirl into one potion, the monster drinks, a magic aura and sparkles.
-5. **Results** after 8/8 orders (24 coins).
+5. **Ending** after 8/8 orders (~47 s, skippable; `EndingScene.tsx`, `ending/EndingWorld.tsx`,
+   timeline and words in `content/ending.ts`, acting in `ending/acting.ts`): outside the café at
+   night (the intro's 3D world). Front view: the door opens, full-body Willa steps onto the
+   doorstep and thanks the player, then the customers (the camera pulls back on the cheer). Back
+   view over her shoulder from the doorway: Nibbles, Bolt, Bonnie and Howlie say bye, Willa waves,
+   everyone walks home (Zuzu dozes off, wakes with a snort and runs after them). Front view: Willa
+   yawns, turns, walks in; the door slams. Comic end on the door tag: magic flips it to CLOSED, a
+   muffled ACHOO inside rattles the door, puffs burst out and the tag spins to OPEN, "Oops!
+   Closed! Closed!", magic flips it back (a bit crooked); an iris closes on the tag and the end
+   card shows Orders 8/8 · Coins 24 with Play again / Title screen. Every character is a rigged
+   painted billboard (`ending/RigBillboard.tsx`: the café rig drawn into a texture — breathing,
+   steps, hops, mouth-patch lip-sync; front or back painting follows the camera). No WebGL or no
+   art: the end card at once.
 
 ## Where to change things
 
@@ -34,6 +46,7 @@ and invariants: [CLAUDE.md](../CLAUDE.md). Rules: [GAME_RULES.md](GAME_RULES.md)
 | Words (requests, hints, narration) | `src/content/dialogue.ts`, `intro.ts`, `tutorial.ts` |
 | Voice-over lines → clips | `src/content/voice.ts`, then `npm run assets:voice` |
 | Phase timings | `src/content/timings.ts` (pour 3.6 s, order 2.6 s, serve 2.2 s, success 2.8 s) |
+| Ending (lines, shots, beats, crowd spots, tag words) | `src/content/ending.ts` (voice slots follow the clip lengths) |
 | Gameplay rules | `src/game/rules.ts`, `src/game/reducer.ts` (the only authority) |
 | Art | `design/art/source/` → `npm run assets:art` → `public/assets/art/` + manifest |
 
@@ -42,7 +55,18 @@ redeploy never shows stale art; versioned files are cached for a year (`vercel.j
 
 ## Verification (what was actually run)
 
-- `npm run validate` (typecheck, lint, 96 unit tests, build): passing on the final code.
+- **2 Dec 2026, the closing cutscene:** `npm run validate` (typecheck, lint, 110 unit tests — 10 new
+  ending checks in `tests/unit/ending.test.ts` and 4 new contrast pairs — and build) passing.
+  Frames captured on the dev server (headless Chromium + SwiftShader, the cutscene clock held at
+  chosen times through a temporary dev hook, since removed) at 1440×900 for every shot, and at
+  390×844 and 844×390 for the thank-you, the back view and the end card: no console errors. The
+  intro re-checked after the 3D world was split into `scenes/world3d/` (forest, path, walkers,
+  mist render; no errors — headless rendering is too slow to reach its porch shot). The voice
+  clips were not listened to in a browser (headless); they were built with Kokoro and their
+  lengths checked against the timeline. Browser test: the full journey on Chromium passed
+  (8 orders → ending → Skip → "Orders 8/8 · Coins 24", focus on Play again, Play again → intro);
+  the other browser tests and projects were not re-run for this change.
+- Before that: `npm run validate` (typecheck, lint, 96 unit tests, build): passing.
 - Browser tests (Playwright, `tests/e2e/journey.spec.ts`, run with reduced motion): 32/32 on four
   projects (Chromium, Firefox, WebKit iPad, Chromium phone) at `f59f5fc`; 8/8 on Chromium after the
   title banner and the cleanup (`ece3c98`). Covered: the full journey to 8/8 and 24 coins, wrong
@@ -52,6 +76,11 @@ redeploy never shows stale art; versioned files are cached for a year (`vercel.j
   390×844 for the banner, intro, tutorial, pour, two-jug pour, customer swap and voice sync.
 
 ## Known limits
+
+- **Ending:** the eight customers and Willa are canvas-rigged billboards whose textures refresh
+  every frame (the crowd at 30 fps, 12 fps on Quality: low): smooth on a desktop GPU, but check a
+  real phone. Kokoro reads "Bzzt", "Awooo" and "achoo" in a synthetic way; replace those clips with
+  recordings of the same ids to improve them.
 
 - **No real phones or tablets were tested** — only emulated viewports. Frame rates were measured
   in a headless browser without a GPU (title 60 fps, intro ≈ 55 fps; the pour lower there); check

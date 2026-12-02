@@ -15,7 +15,11 @@
   `public/assets/art/` and `public/assets/art/manifest.json`. `npm run assets:art` then runs
   `rig-prep.mjs` (below).
 - **Characters:** one sheet per character with 4 poses painted together, `idle | talk | happy |
-  oops` — the same drawing, so the design never changes between frames. "talk" is painted in
+  oops` — the same drawing, so the design never changes between frames. Willa has a second,
+  FULL-BODY sheet for the ending outside the door (`willa-door.png` → `characters/willa-door/`):
+  `idle | talk | wave | thanks | sneeze` facing the viewer and `yawn | back-idle | back-wave |
+  back-a | back-b` (generated with Figma AI, gpt-image-2.5-flare, file node `53:2`; it matches her
+  current design: teal hat with the gold crescent band, potion-pocket apron). "talk" is painted in
   exactly the idle pose with the mouth open. Frames share one canvas; `footX`/`baselineY` give the
   anchor, `contentHeight` scales the sprite to the character's world height (`WORLD_HEIGHT_M` in
   `src/content/art.ts`). Back views for the intro walk: `characters/backs/{nibbles,bolt,howlie,bolt-ring}`.
@@ -28,6 +32,10 @@
 - **Sprites for every situation** (`npm run assets:sprites`, needs `npm run dev`): GIF + animated
   WebP for idle, talk, walk, drink, happy and oops of every character, rendered by the game's own
   rig, into `design/art/sprites/` — open `design/art/sprites/index.html` to see them all.
+- **Keyed holes inside a painting** (`holeRims: true`, the café's doorway): the rim of a hole keyed
+  out inside the art takes the colour of the paint just beyond it, and so do the hole's edge
+  pixels (lossy WebP stores colour at half resolution and would bleed the hidden key colour back
+  in); written with `exact` so the encoder keeps it. Removed the green/magenta line round the door.
 - **Clean edges on outlined UI art:** jobs with `flood: true` remove only the flat background
   connected to the image border (so mint/teal parts inside the art are never keyed out), and
   `ink: '#…'` gives every soft edge pixel the outline colour (no thin white ring).
@@ -69,6 +77,9 @@
 | `fx/potion-texture` | Swirl texture inside the potion (tinted by the potion colour) |
 | `fx/fog-a…d`, `fx/lamp-pool`, `fx/candle`, `fx/moonbeam`, `fx/magic-glow`, `fx/motes` | Painted fog and light as colour + transparency (`glow-alpha.mjs`), screen/additive blended — no black boxes |
 | `fx/glitter` | Seamless glitter tile in the potions, pour stream and magic entrances (`make-glitter.mjs`) |
+| `characters/willa-door/*` | Willa full-body at the café door (ending): front poses, yawn and back views |
+| `props/door-tag` | Blank hanging wooden door tag (ending; `ending-props.png`, Figma AI node `54:2`); OPEN / CLOSED are real text drawn on it (`ending/DoorTag.tsx`) |
+| `props/sneeze-puff` | Comic sneeze puff that bursts round the door (ending; same sheet) |
 | `tour/pano`, `tour/interior` | Intro house tour (half-cylinder walk-through) and the café seen through the open door |
 
 ## Fonts

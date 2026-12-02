@@ -32,10 +32,10 @@ export function lineSeconds(id: string, text: string, voiceOn: boolean): number 
   return Math.max(1.2, words * 0.34 + 0.4);
 }
 
-/** Speak one line now (interrupting any line in progress). */
-export function sayLine(id: string): void {
+/** Speak one line now (interrupting any line in progress); `muffled` = heard through a closed door. */
+export function sayLine(id: string, muffled = false): void {
   const c = clip(id);
-  if (c) void audio.playLine(c.url, c.rate, c.speaker);
+  if (c) void audio.playLine(c.url, c.rate, c.speaker, muffled);
 }
 
 /** Speak lines one after another (interrupting any line in progress). */

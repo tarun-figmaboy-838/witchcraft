@@ -38,7 +38,8 @@ Setup and commands are in [README.md](README.md); current status and next steps 
   Fog and light are painted, stored as colour + transparency (`glow-alpha.mjs`) and screen/additive
   blended — never CSS gradient blobs, never black boxes.
 - Characters: one pose sheet per character, every pose painted together (idle, talk, happy, oops,
-  walk-a/b, drink, pay, back-a/b; Willa also has side-* poses). The rig bends the current painting;
+  walk-a/b, drink, pay, back-a/b; Willa also has side-* poses, and a full-body `willa-door` sheet
+  for the ending). The rig bends the current painting (in 3D too: `ending/RigBillboard.tsx`);
   talking only changes the mouth patch; pose changes swap instantly with a squash-pop (no
   cross-fade ghosting). See docs/ASSETS.md.
 - Every interactive control: real `<button>`, visible focus, ≥ 48 px target, label contrast ≥ 4.5:1

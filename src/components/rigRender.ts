@@ -10,8 +10,17 @@
 import type { CharacterFrames } from '../content/art';
 import type { RigOffsets } from './rig';
 
-export type PoseName = 'idle' | 'talk' | 'happy' | 'oops' | 'walk-a' | 'walk-b' | 'drink' | 'pay' | 'cast' | 'back-a' | 'back-b' | 'back-ring' | 'side-idle' | 'side-talk' | 'side-happy' | 'side-oops';
-export const ALL_POSES: readonly PoseName[] = ['idle', 'talk', 'happy', 'oops', 'walk-a', 'walk-b', 'drink', 'pay', 'cast', 'back-a', 'back-b', 'back-ring', 'side-idle', 'side-talk', 'side-happy', 'side-oops'];
+/** Every painted pose name. Willa's full-body door sheet (the ending) adds wave, thanks, sneeze,
+ *  yawn and the back views back-idle / back-wave. */
+export type PoseName =
+  | 'idle' | 'talk' | 'happy' | 'oops' | 'walk-a' | 'walk-b' | 'drink' | 'pay' | 'cast' | 'back-a' | 'back-b' | 'back-ring'
+  | 'side-idle' | 'side-talk' | 'side-happy' | 'side-oops'
+  | 'wave' | 'thanks' | 'sneeze' | 'yawn' | 'back-idle' | 'back-wave';
+export const ALL_POSES: readonly PoseName[] = [
+  'idle', 'talk', 'happy', 'oops', 'walk-a', 'walk-b', 'drink', 'pay', 'cast', 'back-a', 'back-b', 'back-ring',
+  'side-idle', 'side-talk', 'side-happy', 'side-oops',
+  'wave', 'thanks', 'sneeze', 'yawn', 'back-idle', 'back-wave',
+];
 export type Mouth = NonNullable<CharacterFrames['mouth']>;
 type Img = CanvasImageSource & { width: number; height: number };
 

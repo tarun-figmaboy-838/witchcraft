@@ -111,27 +111,6 @@
     "text": "Perfect! Same bottom number, new top number. Let’s open!",
     "spoken": "Perfect! Same bottom number, new top number. Let’s open!"
   },
-  "end-0": {
-    "speaker": "willa",
-    "voice": "af_heart",
-    "duration": 3.58,
-    "text": "Achoo… thank you! You served all 8 customers.",
-    "spoken": "Achoo... thank you! You served all 8 customers."
-  },
-  "end-1": {
-    "speaker": "willa",
-    "voice": "af_heart",
-    "duration": 3.3,
-    "text": "My shop is saved! Look — perfect sparkles!",
-    "spoken": "My shop is saved! Look ,  perfect sparkles!"
-  },
-  "end-2": {
-    "speaker": "willa",
-    "voice": "af_heart",
-    "duration": 2.78,
-    "text": "Same time tomorrow? Bring a hanky!",
-    "spoken": "Same time tomorrow? Bring a hanky!"
-  },
   "nibbles-request": {
     "speaker": "nibbles",
     "voice": "am_puck",
@@ -495,5 +474,75 @@
     "duration": 1.68,
     "text": "Tap the coins!",
     "spoken": "Tap the coins!"
+  },
+  "end-thanks": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 3.23,
+    "text": "Thank you! You served all 8 customers tonight!",
+    "spoken": "Thank you! You served all 8 customers tonight!"
+  },
+  "end-everyone": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.6,
+    "text": "And thank you, everyone, for coming!",
+    "spoken": "And thank you, everyone, for coming!"
+  },
+  "bye-nibbles": {
+    "speaker": "nibbles",
+    "voice": "am_puck",
+    "duration": 1.8,
+    "text": "Bye, Willa! Flap flap!",
+    "spoken": "Bye, Willa! Flap flap!"
+  },
+  "bye-bolt": {
+    "speaker": "bolt",
+    "voice": "am_michael",
+    "duration": 3.1,
+    "text": "Bzzt! Thank you, Willa!",
+    "spoken": "Bzzt! Thank you, Willa!"
+  },
+  "bye-bonnie": {
+    "speaker": "bonnie",
+    "voice": "af_bella",
+    "duration": 2.4,
+    "text": "Hee hee! See you tomorrow!",
+    "spoken": "Hee hee! See you tomorrow!"
+  },
+  "bye-howlie": {
+    "speaker": "howlie",
+    "voice": "am_echo",
+    "duration": 1.98,
+    "text": "Awooo! Good night!",
+    "spoken": "Awooo! Good night!"
+  },
+  "end-bye": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.08,
+    "text": "Bye-bye! Get home safe!",
+    "spoken": "Bye-bye! Get home safe!"
+  },
+  "end-bed": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.65,
+    "text": "Phew… what a night! Time for bed.",
+    "spoken": "Phew... what a night! Time for bed."
+  },
+  "end-sneeze": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.98,
+    "text": "Ah… ahh… achoo!",
+    "spoken": "Ah... ahh... achoo!"
+  },
+  "end-oops": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.93,
+    "text": "Oops! Closed! Closed!",
+    "spoken": "Oops! Closed! Closed!"
   }
 }

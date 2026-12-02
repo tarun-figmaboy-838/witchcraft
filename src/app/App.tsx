@@ -4,8 +4,9 @@
 import { MagicFx } from '../components/MagicFx';
 import { lazy, Suspense, useEffect } from 'react';
 import { audio } from '../audio/AudioEngine';
-import { preloadCafe, useArt } from '../content/art';
-import { getOrder } from '../content/orders';
+import { preloadCafe, preloadCharacter, useArt } from '../content/art';
+import { ENDING_LINES } from '../content/ending';
+import { ORDER_COUNT, getOrder } from '../content/orders';
 import { PRACTICE_STEPS } from '../content/tutorial';
 import { preloadLines } from '../audio/vo';
 import { GameProvider, useGame } from '../game/GameContext';
@@ -19,7 +20,9 @@ import { Overlays } from './Overlays';
 // The 3D intro is split out so the title screen appears quickly.
 const loadIntro = () => import('../scenes/IntroScene');
 const IntroScene = lazy(loadIntro);
-const ResultsScene = lazy(() => import('../scenes/ResultsScene'));
+// The closing cutscene is fetched during the last order (see usePrefetchScenes).
+const loadEnding = () => import('../scenes/EndingScene');
+const EndingScene = lazy(loadEnding);
 
 /** While the title shows, fetch the intro and tutorial code in the background: Play starts at once. */
 function usePrefetchScenes() {
@@ -32,6 +35,14 @@ function usePrefetchScenes() {
     }, 1500);
     return () => window.clearTimeout(id);
   }, [state.phase]);
+  // During the last order: the ending's code, Willa's door poses, the tag and its voice lines.
+  const lastOrder = state.orderIndex >= ORDER_COUNT - 1 && state.phase !== 'title' && state.phase !== 'complete';
+  useEffect(() => {
+    if (!lastOrder || !art) return;
+    void loadEnding();
+    preloadCharacter(art, 'willa-door');
+    preloadLines(ENDING_LINES.map((l) => l.id));
+  }, [lastOrder, art]);
   // Once, as soon as the art manifest is known (even if Play is pressed right away): the café art
   // (characters, scene, UI) and the first voice clips, gently in the background.
   useEffect(() => {
@@ -59,7 +70,9 @@ function useMusicAndSettings() {
   const { state } = useGame();
   const { phase, settings } = state;
   useEffect(() => {
-    audio.setMusic(phase === 'complete' ? 'finale' : phase === 'title' || phase === 'intro' ? 'night' : 'cafe');
+    // The ending picks its own music (night for the walk-out, the finale with the end card).
+    if (phase === 'complete') return;
+    audio.setMusic(phase === 'title' || phase === 'intro' ? 'night' : 'cafe');
   }, [phase]);
   useEffect(() => {
     audio.applySettings(settings);
@@ -88,7 +101,7 @@ function Screen() {
     case 'tutorial':
       return <TutorialScene />;
     case 'complete':
-      return <ResultsScene />;
+      return <EndingScene />;
     default:
       return <CafeScene />;
   }
