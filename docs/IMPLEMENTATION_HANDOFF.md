@@ -88,6 +88,23 @@ redeploy never shows stale art; versioned files are cached for a year (`vercel.j
   line carried on). Browser tests on Chromium: 8/8 (full journey, wrong serve and hints, own-jug
   reset, refresh → title, pause/Help, keyboard only, no audio, art failing). Firefox, WebKit iPad
   and Chromium phone were not re-run for these changes.
+- **2 Dec 2026, speech-bubble pointer:** the pointer (a turned square) poked into the bubble and
+  painted a flat diamond over its bottom edge; it is now clipped to the triangle below the bubble,
+  and the bubble's outline and bottom band open into it (seamless at 4× zoom). Positions: on narrow
+  screens the bubble was centred using its maximum width instead of its real one (Willa's tutorial
+  bubble pointed at empty space on a landscape phone); on portrait phones it hung ~140 px above the
+  speaker; the pointer aimed at the feet, not the mouth (≈ 30 px off on Bolt); the bubble re-fitted
+  only when the scene resized, so for ~0.5 s after each new sentence it sat in the wrong place (off
+  screen on a landscape phone); the intro's zoom was ignored. Now it aims at the speaker's mouth
+  (from the rig), sits just above their head without covering the jug, and re-fits in the same frame
+  when the bubble or the speaker changes size; the pointer ends just above the head (the box is
+  lifted by the pointer's length) and slides along the bubble's edge when the bubble is kept on
+  screen. Measured (pointer tip vs the speaker's mouth / head top): all 8 customers at 1440×900
+  (within 5 px, 5–6 px above the head), 390×844 (within 1 px, 8 px above) and 844×390 (within 3 px;
+  Bolt's hair and Howlie's ears touch the pointer); the tutorial and the intro (zoomed, normal
+  motion) at 1280×720, 844×390 and 1440×900 (pointer on Willa, at her hat); plus 1024×768 and
+  768×1024 for the request, compact, mishap and success bubbles. Every bubble on screen. On a
+  landscape phone the tutorial bubble overlaps the tip of Willa's hat (no room under the top bar).
 - Before that: `npm run validate` (typecheck, lint, 96 unit tests, build): passing.
 - Browser tests (Playwright, `tests/e2e/journey.spec.ts`, run with reduced motion): 32/32 on four
   projects (Chromium, Firefox, WebKit iPad, Chromium phone) at `f59f5fc`; 8/8 on Chromium after the

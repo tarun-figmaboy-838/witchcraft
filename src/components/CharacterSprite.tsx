@@ -304,6 +304,9 @@ export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metr
         aspectRatio: `${data.width} / ${data.height}`,
         ['--foot-x' as string]: `${(data.footX / data.width) * 100}%`,
         ['--base-gap' as string]: `${((data.height - data.baselineY) / data.height) * 100}%`,
+        // Where a speech bubble's pointer aims: the mouth (from the rig), and the top of the head.
+        ['--speak-x' as string]: `${((data.mouth?.cx ?? data.footX) / data.width) * 100}%`,
+        ['--head-y' as string]: `${(data.contentTop / data.height) * 100}%`,
       }}
       {...a11y}
     >

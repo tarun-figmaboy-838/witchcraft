@@ -795,7 +795,8 @@
   right: auto;
   left: var(--speaker-x, 38%);
   translate: -84% 0;
-  bottom: calc(var(--cust-bottom, 5%) + 47cqh * var(--cust-h, 1.4) + 0.6cqh);
+  /* The pointer hangs ≈ 0.75 × --tail below the box: its tip ends just above the head. */
+  bottom: calc(var(--cust-bottom, 5%) + 47cqh * var(--cust-h, 1.4) + 0.6cqh + var(--tail, 20px) * 0.75);
   transform-origin: 84% 100%;
 }
 @container stage (max-aspect-ratio: 0.9) {
@@ -1318,7 +1319,8 @@
   .vessel__target-tag,
   .jugs--two .vessel:first-child .vessel__target-tag { left: auto; right: 3%; margin: 0; z-index: 4; }
   .vessel:has(.vessel__mark--level) { z-index: 3; }
-  .world .bubble.bubble--willa::after { display: none; }
+  .world .bubble.bubble--willa::after,
+  .world .bubble.bubble--willa::before { display: none; }
 }
 /* Portrait phones: the jug is near the right edge, so the equation board grows LEFT from the
    jug's right edge (long equations stay on screen). */

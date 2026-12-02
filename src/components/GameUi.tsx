@@ -153,12 +153,41 @@ export function splitLine(text: string): string[] {
 const TAIL = 0.84; // the painted bubble's tail sits at 84 % of its width (16 % when mirrored)
 
 /** Fit a bubble into the free space beside the jug and board, tail at the speaker. */
-function fitBubble(el: HTMLElement, anchor: number) {
-  const world = el.closest('.world');
+/**
+ * The speaker's mouth (x) and the top of their head (y), in the world's own unzoomed pixels. Read
+ * from layout offsets (not the screen rect), so hops, pop-ins and the intro's zoom do not move it.
+ * Sprites stand on their feet: `left` is the foot position, --speak-x / --head-y come from the rig.
+ */
+function speakerPoint(world: HTMLElement, who: HTMLElement): { readonly x: number; readonly headY: number } {
+  let x = 0;
+  let y = 0;
+  for (let n: HTMLElement | null = who; n && n !== world; n = n.offsetParent as HTMLElement | null) {
+    x += n.offsetLeft;
+    y += n.offsetTop;
+  }
+  const css = getComputedStyle(who);
+  const share = (name: string, fallback: number) => {
+    const v = parseFloat(css.getPropertyValue(name));
+    return Number.isFinite(v) ? v / 100 : fallback;
+  };
+  const foot = share('--foot-x', 0.5);
+  let speak = share('--speak-x', foot);
+  if (who.classList.contains('is-flipped')) speak = 1 - speak;
+  return { x: x + (speak - foot) * who.offsetWidth, headY: y + (share('--base-gap', 0) + share('--head-y', 0)) * who.offsetHeight };
+}
+
+/**
+ * Place a bubble so its pointer aims at the speaker (`anchor`: share of the world width) and it
+ * never covers the jug or its board. Screen measurements are converted to the world's own pixels
+ * (the intro zooms the world).
+ */
+function fitBubble(el: HTMLElement, anchor: number, headY: number | null) {
+  const world = el.closest('.world') as HTMLElement | null;
   const frame = el.closest('.world-frame');
   if (!world || !frame) return;
   const wr = world.getBoundingClientRect();
   const fr = frame.getBoundingClientRect();
+  const zoom = world.offsetWidth > 0 ? wr.width / world.offsetWidth : 1;
   const x = wr.left + anchor * wr.width;
   const pad = 14;
   let lo = Math.max(fr.left, wr.left) + pad;
@@ -176,48 +205,76 @@ function fitBubble(el: HTMLElement, anchor: number) {
     // Beside the jug, above the speaker's head (vertical position from CSS).
     const tailLeft = roomLeftTail > roomRightTail;
     el.classList.toggle('bubble--tail-left', tailLeft);
+    el.style.removeProperty('--tail-x');
     el.style.top = '';
     el.style.bottom = '';
     el.style.left = `${anchor * 100}%`;
     el.style.right = 'auto';
-    el.style.maxWidth = `${Math.floor(side)}px`;
+    el.style.maxWidth = `${Math.floor(side / zoom)}px`;
     const xShift = `${tailLeft ? -(1 - TAIL) * 100 : -TAIL * 100}%`;
     el.style.translate = `${xShift} 0`;
     el.style.transformOrigin = `${tailLeft ? (1 - TAIL) * 100 : TAIL * 100}% 100%`;
     // Never above the top of the scene or under a top bar: measure the bubble's layout box (not
-    // its pop-in scale; the world may be zoomed, e.g. the intro) and push it down if needed.
+    // its pop-in scale) and push it down if needed.
     const parent = el.offsetParent as HTMLElement | null;
     if (parent && parent.offsetHeight > 0) {
       const pr = parent.getBoundingClientRect();
-      const zoom = pr.height / parent.offsetHeight || 1;
-      const top = pr.top + el.offsetTop * zoom;
+      const pz = pr.height / parent.offsetHeight || 1;
+      const top = pr.top + el.offsetTop * pz;
       let minTop = Math.max(fr.top, 0) + 8;
       for (const bar of document.querySelectorAll('.topbar, .intro-ui-topbar, .letterbox.is-on')) {
         const b = bar.getBoundingClientRect();
         if (b.height > 0 && b.top <= minTop) minTop = Math.max(minTop, b.bottom + 8);
       }
-      if (top < minTop) el.style.translate = `${xShift} ${Math.ceil((minTop - top) / zoom)}px`;
+      if (top < minTop) el.style.translate = `${xShift} ${Math.ceil((minTop - top) / pz)}px`;
     }
     return;
   }
-  // No room beside the jug (narrow screens): a clear band at the top of the scene, under the HUD
-  // and above the jug's board, tail toward the speaker.
+  // No room beside the jug (narrow screens): above the speaker's head — as low as it can sit
+  // without covering the jug or its board, and never under the HUD — pointer toward the speaker.
   const fullLo = Math.max(fr.left, wr.left) + pad;
   const fullHi = Math.min(fr.right, wr.right) - pad;
   const hud = document.querySelector('.topbar')?.getBoundingClientRect();
-  const topY = Math.max(fr.top, wr.top) + Math.max(8, hud ? hud.bottom - Math.max(fr.top, wr.top) + 6 : 8);
-  const width = Math.min(fullHi - fullLo, 460);
+  const minTop = Math.max(fr.top, wr.top) + Math.max(8, hud ? hud.bottom - Math.max(fr.top, wr.top) + 6 : 8);
   const tailLeft = x < (fullLo + fullHi) / 2;
   const tailX = tailLeft ? 1 - TAIL : TAIL;
-  const left = Math.min(fullHi - width, Math.max(fullLo, x - tailX * width));
   el.classList.toggle('bubble--tail-left', tailLeft);
-  el.style.left = `${left - wr.left}px`;
   el.style.right = 'auto';
-  el.style.top = `${topY - wr.top}px`;
   el.style.bottom = 'auto';
-  el.style.maxWidth = `${Math.floor(width)}px`;
   el.style.translate = '0 0';
   el.style.transformOrigin = `${tailX * 100}% 100%`;
+  // If the speaker has a column of their own beside the jug (and its board), the bubble keeps to
+  // it, so it can come down to their head; otherwise it may span the scene, above the jug.
+  let colLo = fullLo;
+  let colHi = fullHi;
+  for (const sel of ['[data-testid="jugs"]', '.work__recipe .recipe', '.work']) {
+    const o = world.querySelector(sel)?.getBoundingClientRect();
+    if (!o || o.width < 2) continue;
+    if (o.left >= x) colHi = Math.min(colHi, o.left - pad);
+    else if (o.right <= x) colLo = Math.max(colLo, o.right + pad);
+  }
+  const ownColumn = colHi - colLo >= 160;
+  const spanLo = ownColumn ? colLo : fullLo;
+  const spanHi = ownColumn ? colHi : fullHi;
+  el.style.maxWidth = `${Math.floor(Math.min(spanHi - spanLo, 460) / zoom)}px`;
+  // Measure the bubble at that width (it hugs its words), then aim its pointer at the speaker.
+  const width = el.offsetWidth * zoom;
+  const height = el.offsetHeight * zoom;
+  const left = Math.min(spanHi - width, Math.max(spanLo, x - tailX * width));
+  const tail = parseFloat(getComputedStyle(el).getPropertyValue('--tail')) || 20;
+  let bottom = headY === null ? minTop + height : wr.top + headY * zoom - tail * 0.75 - 6;
+  for (const sel of ['[data-testid="jugs"]', '.work__recipe .recipe', '.work']) {
+    const o = world.querySelector(sel)?.getBoundingClientRect();
+    if (o && o.width > 2 && o.left < left + width && o.right > left) bottom = Math.min(bottom, o.top - 8);
+  }
+  const top = Math.max(minTop, bottom - height);
+  el.style.left = `${(left - wr.left) / zoom}px`;
+  el.style.top = `${(top - wr.top) / zoom}px`;
+  // Kept on screen (or in its column) the bubble may not sit centred on the speaker: slide the
+  // pointer along the bottom edge to them (clear of the rounded corners).
+  const tipAt = Math.min(0.88, Math.max(0.12, (x - left) / Math.max(1, width)));
+  el.style.setProperty('--tail-x', `${(tipAt * 100).toFixed(1)}%`);
+  el.style.transformOrigin = `${(tipAt * 100).toFixed(1)}% 100%`;
 }
 
 export function SpeechBubble({ speaker, speakerId, amount, children, tone = 'normal', className, style, revealSeconds, revealLead = 0, anchor }: BubbleProps) {
@@ -282,17 +339,27 @@ export function SpeechBubble({ speaker, speakerId, amount, children, tone = 'nor
     if (!el || anchor === undefined) return undefined;
     const run = () => {
       let a = typeof anchor === 'number' ? anchor : 0.5;
+      let headY: number | null = null;
       if (typeof anchor === 'string') {
         const world = el.closest('.world') as HTMLElement | null;
         const who = world?.querySelector(anchor) as HTMLElement | null;
-        if (world && who) a = who.offsetLeft / world.clientWidth;
+        if (world && who && world.clientWidth > 0) {
+          const p = speakerPoint(world, who);
+          a = p.x / world.clientWidth;
+          headY = p.headY;
+        }
       }
-      fitBubble(el, a);
+      fitBubble(el, a, headY);
     };
     run();
+    // Re-fit in the same frame whenever the scene, the bubble itself (a new sentence, a button)
+    // or the speaker's sprite (its art loading) changes size — never a frame in the wrong place.
     const ro = new ResizeObserver(run);
     const world = el.closest('.world');
     if (world) ro.observe(world);
+    ro.observe(el);
+    const who = typeof anchor === 'string' ? world?.querySelector(anchor) : null;
+    if (who) ro.observe(who);
     window.addEventListener('resize', run);
     const late = window.setTimeout(run, 400);
     const settle = window.setTimeout(run, 1200);
