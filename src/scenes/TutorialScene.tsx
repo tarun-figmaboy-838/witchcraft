@@ -17,6 +17,7 @@ import { PotionJug } from '../components/PotionJug';
 import { Tray } from '../components/Tray';
 import { useGame } from '../game/GameContext';
 import { selectCoins, selectCompletedCount } from '../game/selectors';
+import { liquidLayers } from '../game/mix';
 import { usePractice } from '../game/usePractice';
 import { ORDER_COUNT } from '../content/orders';
 
@@ -60,13 +61,16 @@ export default function TutorialScene() {
     // Undo (the history shrank): no bottle pours, so the jug changes right away.
     if (!grew) setPouring(false);
     if (grew && last && card) {
-      setPour({ seq: Date.now(), op: last.op, cardTestId: `card-${card.label}`, fromUnits: p.previousUnits ?? 0, toUnits: p.units, denominator: p.order.denominator, color: card.color });
+      // Pouring in: the card's ingredient colour. Scooping out: the potion being taken (the top).
+      const scooped = liquidLayers(p.order, p.history.slice(0, -1));
+      const color = last.op === 'add' ? card.color : (scooped[scooped.length - 1]?.color ?? p.order.liquidColor);
+      setPour({ seq: Date.now(), op: last.op, cardTestId: `card-${card.label}`, fromUnits: p.previousUnits ?? 0, toUnits: p.units, denominator: p.order.denominator, color });
       setPouring(true);
       const id = window.setTimeout(() => setPouring(false), POUR_MS);
       return () => window.clearTimeout(id);
     }
     return undefined;
-  }, [p.history, p.cards, p.previousUnits, p.units, p.order.denominator]);
+  }, [p.history, p.cards, p.previousUnits, p.units, p.order]);
   const warning = p.line !== p.step?.text ? p.line : null;
   useEffect(() => {
     if (warning === INSTRUCTIONS.chooseMode) sayLine('ins-chooseMode');
@@ -117,7 +121,7 @@ export default function TutorialScene() {
           doorSign="OPEN"
         >
           {/* No Next button: the words appear in time with Willa's voice and the step moves on by itself. */}
-          <SpeechBubble key={p.line} speaker="Willa" speakerId="willa" revealSeconds={lineSeconds_} anchor=".willa" tone={p.result?.correct ? 'happy' : 'normal'} className="bubble--willa">
+          <SpeechBubble key={p.line} speaker="Willa" speakerId="willa" revealSeconds={lineSeconds_} voiceId={lineId} anchor=".willa" tone={p.result?.correct ? 'happy' : 'normal'} className="bubble--willa">
             {p.line}
           </SpeechBubble>
           {/* Same work area as the game: equation above the jug. */}

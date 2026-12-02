@@ -11,6 +11,7 @@
  * Orders past one cup show two one-cup vessels; the second fills only after the first is full.
  * Painted glass (Figma AI sprite) sits in front of the liquid. Presentation only.
  */
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { layerUrl, useArt } from '../content/art';
 import { formatAmountWithMixed, formatFraction, splitIntoVessels } from '../game/rules';
@@ -49,7 +50,30 @@ function classify(g: number, units: number, prev: number | null, target: number 
 }
 
 export function PotionJug({ denominator, units, previousUnits, liquidColor, potionName, tone = 'normal', showSecondVessel = false, targetUnits = null, pouring = false, layers, blend }: Props) {
-  const stack: readonly LiquidLayer[] = layers ?? (units > 0 ? [{ from: 0, to: units, color: liquidColor }] : []);
+  const current: readonly LiquidLayer[] = layers ?? (units > 0 ? [{ from: 0, to: units, color: liquidColor }] : []);
+  // Whenever the level goes down (scooping out, Undo, Try again, the Help practice), keep drawing
+  // the potion as it was until the level has finished moving: the parts leaving drain away in
+  // their own colour. With the new layers they would be empty — only glitter and shading, a dim
+  // grey ghost — while the level slides down. (Holding a little longer is invisible: the lowered
+  // level clips the old layers.)
+  const [held, setHeld] = useState<readonly LiquidLayer[] | null>(null);
+  const drawn = useRef(current);
+  const lastUnits = useRef(units);
+  useLayoutEffect(() => {
+    const dropped = units < lastUnits.current;
+    lastUnits.current = units;
+    if (!dropped) return undefined;
+    setHeld(drawn.current);
+    const id = window.setTimeout(() => setHeld(null), pouring ? POUR_MS + 400 : 700);
+    return () => window.clearTimeout(id);
+    // Only a change of level starts a hold.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [units]);
+  const stack = held ?? current;
+  // Remember what was drawn — after the drop check above, which needs the previous drawing.
+  useLayoutEffect(() => {
+    drawn.current = stack;
+  });
   const [first, second] = splitIntoVessels(units, denominator);
   const showTarget = tone === 'wrong' && targetUnits !== null;
   const target = showTarget ? targetUnits : null;

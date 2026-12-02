@@ -5,6 +5,8 @@
 import { assetUrl } from '../content/assets';
 import { VOICE_CAST, VOICE_LINES, speakable } from '../content/voice';
 import { audio } from './AudioEngine';
+import { estimateWordTimes } from './wordTiming';
+import type { SpeechSpans } from './wordTiming';
 
 const SPEAKER = new Map(VOICE_LINES.map((line) => [line.id, line.speaker]));
 const TEXT = new Map(VOICE_LINES.map((line) => [line.id, line.text]));
@@ -14,11 +16,18 @@ const clip = (id: string) => {
   return speaker ? { url: assetUrl(`assets/audio/vo/${id}.m4a`), rate: VOICE_CAST[speaker].rate, speaker } : null;
 };
 
-// Clip lengths (seconds) from the voice manifest, for syncing text reveals and auto-advance.
+// Clip lengths (seconds) and where the speech is in each clip (between pauses), from the voice
+// manifest: for syncing text reveals, word by word, and auto-advance.
 const durations = new Map<string, number>();
+const speechSpans = new Map<string, SpeechSpans>();
 void fetch(assetUrl('assets/audio/vo/manifest.json'))
-  .then((r) => (r.ok ? (r.json() as Promise<Record<string, { duration: number }>>) : ({} as Record<string, { duration: number }>)))
-  .then((m) => Object.entries(m).forEach(([id, v]) => durations.set(id, v.duration)))
+  .then((r) => (r.ok ? (r.json() as Promise<Record<string, { duration: number; speech?: SpeechSpans }>>) : ({} as Record<string, { duration: number; speech?: SpeechSpans }>)))
+  .then((m) =>
+    Object.entries(m).forEach(([id, v]) => {
+      durations.set(id, v.duration);
+      if (v.speech?.length) speechSpans.set(id, v.speech);
+    }),
+  )
   .catch(() => undefined);
 
 /**
@@ -31,6 +40,20 @@ export function lineSeconds(id: string, text: string, voiceOn: boolean): number 
   if (voiceOn && c && clipLength) return clipLength / c.rate;
   const words = text.trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1.2, words * 0.34 + 0.4);
+}
+
+/**
+ * When each word of `shown` is heard, in seconds after the clip starts (at its playback rate), so
+ * the words appear as the voice says them. `shown` may be part of the clip (a request bubble).
+ * Null without voice-over or timing data: callers then pace the words evenly.
+ */
+export function wordTimes(id: string, shown: string, voiceOn: boolean): number[] | null {
+  const full = TEXT.get(id);
+  const speech = speechSpans.get(id);
+  const c = clip(id);
+  if (!voiceOn || !full || !speech || !c) return null;
+  const times = estimateWordTimes(full, shown, speech, speakable);
+  return times ? times.map((t) => t / c.rate) : null;
 }
 
 const spokenWords = (text: string) => speakable(text).trim().split(/\s+/).filter(Boolean).length;

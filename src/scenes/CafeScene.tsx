@@ -255,7 +255,7 @@ export function CafeScene() {
     if (state.phase !== 'pouring' || !grew || !lastAction) return null;
     const card = order.cards.find((c) => c.id === lastAction.cardId);
     return card
-      ? { seq: state.phaseToken, op: lastAction.op, cardTestId: `card-${card.units}/${order.denominator}`, fromUnits: previousUnits ?? order.startUnits, toUnits: units, denominator: order.denominator, color: lastAction.op === 'add' ? cardColor(order, card.id) : blendLayers(liquidLayers(order, state.history.slice(0, -1)), order.liquidColor) }
+      ? { seq: state.phaseToken, op: lastAction.op, cardTestId: `card-${card.units}/${order.denominator}`, fromUnits: previousUnits ?? order.startUnits, toUnits: units, denominator: order.denominator, color: lastAction.op === 'add' ? cardColor(order, card.id) : (liquidLayers(order, state.history.slice(0, -1)).at(-1)?.color ?? order.liquidColor) }
       : null;
     // phaseToken identifies the pour; the rest is read at that moment.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -318,6 +318,7 @@ export function CafeScene() {
               speakerId={order.customerId}
               revealSeconds={bubbleTiming?.seconds}
               revealLead={bubbleTiming?.lead}
+              voiceId={bubbleVoiceId}
               amount={showAmount ? request.amount : null}
               tone={mood === 'success' ? 'happy' : mood === 'mishap' ? 'oops' : 'normal'}
               anchor=".customer"

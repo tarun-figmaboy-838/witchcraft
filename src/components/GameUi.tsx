@@ -10,6 +10,7 @@ import { layerUrl, useArt } from '../content/art';
 import type { Equation } from '../game/rules';
 import { Icon } from './Icon';
 import { WordReveal } from './WordReveal';
+import { wordTimes } from '../audio/vo';
 import { markTalking, stopTalking } from '../audio/talking';
 import { audio } from '../audio/AudioEngine';
 import { useGame } from '../game/GameContext';
@@ -125,6 +126,9 @@ interface BubbleProps {
   readonly revealSeconds?: number;
   /** Seconds of the voice clip before these words are spoken (e.g. the amount said first). */
   readonly revealLead?: number;
+  /** The voice clip saying this line: words then appear when the voice says them (measured word
+   *  timing, audio/wordTiming.ts) instead of evenly over `revealSeconds`. */
+  readonly voiceId?: string;
   /**
    * Where the speaker stands (share of the world width), or a selector of the speaker element whose
    * position is read. The bubble then fits itself into the free space beside the jug — tail at the
@@ -277,7 +281,7 @@ function fitBubble(el: HTMLElement, anchor: number, headY: number | null) {
   el.style.transformOrigin = `${(tipAt * 100).toFixed(1)}% 100%`;
 }
 
-export function SpeechBubble({ speaker, speakerId, amount, children, tone = 'normal', className, style, revealSeconds, revealLead = 0, anchor }: BubbleProps) {
+export function SpeechBubble({ speaker, speakerId, amount, children, tone = 'normal', className, style, revealSeconds, revealLead = 0, voiceId, anchor }: BubbleProps) {
   const ref = useRef<HTMLDivElement>(null);
   const text = typeof children === 'string' ? children : null;
   // Long lines are shown one sentence at a time, each for its share of the voice line.
@@ -298,9 +302,22 @@ export function SpeechBubble({ speaker, speakerId, amount, children, tone = 'nor
     raf = requestAnimationFrame(check);
     return () => cancelAnimationFrame(raf);
   }, [started, speakerId]);
+  // When each word is heard (from the clip's measured speech), counted from the voice's start.
+  const times = useMemo(() => (waitForVoice && voiceId && text ? wordTimes(voiceId, text, true) : null), [waitForVoice, voiceId, text]);
+  // Each sentence's first word (index into the line's words) and when it is heard.
+  const chunkStarts = useMemo(() => {
+    if (!chunks || !times) return null;
+    let first = 0;
+    return chunks.map((c) => {
+      const at = times[first] ?? 0;
+      const index = first;
+      first += c.split(/\s+/).filter(Boolean).length;
+      return { index, at };
+    });
+  }, [chunks, times]);
   const [chunk, setChunk] = useState(0);
-  // The next sentence comes after its share of the voice line; time stands still while paused
-  // (the voice is paused too).
+  // The next sentence comes when the voice reaches it (or after its share of the line, without
+  // word timing); time stands still while paused (the voice is paused too).
   const paused = gameState.overlay !== 'none';
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
@@ -310,10 +327,15 @@ export function SpeechBubble({ speaker, speakerId, amount, children, tone = 'nor
     const words = chunks.map((c) => c.split(/\s+/).length);
     const total = words.reduce((s, n) => s + n, 0);
     const switchAt: number[] = [];
-    let at = revealLead;
-    for (let i = 0; i < chunks.length - 1; i += 1) {
-      at += Math.max(1.3, (revealSeconds * words[i]!) / total) + 0.25;
-      switchAt.push(at);
+    if (chunkStarts) {
+      // A new sentence replaces the last one just before its first word is heard.
+      for (const s of chunkStarts.slice(1)) switchAt.push(Math.max(0, s.at - 0.12));
+    } else {
+      let at = revealLead;
+      for (let i = 0; i < chunks.length - 1; i += 1) {
+        at += Math.max(1.3, (revealSeconds * words[i]!) / total) + 0.25;
+        switchAt.push(at);
+      }
     }
     let elapsed = 0;
     let last = performance.now();
@@ -327,7 +349,7 @@ export function SpeechBubble({ speaker, speakerId, amount, children, tone = 'nor
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [chunks, revealSeconds, revealLead, started]);
+  }, [chunks, chunkStarts, revealSeconds, revealLead, started]);
   useEffect(() => {
     if (!started || !speakerId || !revealSeconds) return undefined;
     markTalking(speakerId, revealLead + revealSeconds + (chunks ? (chunks.length - 1) * 0.25 : 0));
@@ -371,10 +393,17 @@ export function SpeechBubble({ speaker, speakerId, amount, children, tone = 'nor
     };
   }, [anchor, chunk, text, amount]);
 
-  const shown = chunks ? chunks[Math.min(chunk, chunks.length - 1)]! : null;
+  const current = chunks ? Math.min(chunk, chunks.length - 1) : 0;
+  const shown = chunks ? chunks[current]! : null;
   const words = shown ? shown.split(/\s+/).length : 0;
   const total = chunks ? chunks.reduce((s, c) => s + c.split(/\s+/).length, 0) : 0;
   const seconds = revealSeconds && total ? Math.max(0.8, (revealSeconds * words) / total) : 0;
+  // This sentence's words, timed from when the sentence appears.
+  const shownTimes = useMemo(() => {
+    if (!times || !chunkStarts || !shown) return null;
+    const startAt = current === 0 ? 0 : Math.max(0, chunkStarts[current]!.at - 0.12);
+    return times.slice(chunkStarts[current]!.index, chunkStarts[current]!.index + words).map((t) => Math.max(0, t - startAt));
+  }, [times, chunkStarts, shown, current, words]);
   return (
     <div ref={ref} className={`bubble bubble--${tone}${className ? ` ${className}` : ''}${started ? '' : ' is-waiting'}`} style={style} data-testid="speech-bubble">
       <span className="visually-hidden">
@@ -383,7 +412,7 @@ export function SpeechBubble({ speaker, speakerId, amount, children, tone = 'nor
       {amount && <span className="bubble__amount fraction">{amount}</span>}
       {children !== null && children !== undefined && (
         <span className="bubble__text" aria-hidden={shown ? true : undefined}>
-          {shown && started ? <WordReveal key={chunk} text={shown} seconds={seconds} delay={chunk === 0 ? revealLead : 0} /> : children}
+          {shown && started ? <WordReveal key={chunk} text={shown} seconds={seconds} delay={shownTimes ? 0 : chunk === 0 ? revealLead : 0} times={shownTimes} /> : children}
         </span>
       )}
     </div>

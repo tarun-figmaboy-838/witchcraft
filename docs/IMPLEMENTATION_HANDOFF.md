@@ -133,6 +133,19 @@ redeploy never shows stale art; versioned files are cached for a year (`vercel.j
   16.4 s after Skip (was 7.3 s, because the café used to download during the old 55 s intro load);
   Play → first customer 69.9 → 55.5 s. Not measured: a real phone's GPU. After these changes:
   `npm run validate` (118 unit tests) and the Chromium browser tests (8/8) pass.
+- **2 Dec 2026, words in flow with the voice; no grey jug:** the bubble used to show a line one
+  sentence at a time with the words spread evenly and each sentence held ≥ 1.3 s + 0.25 s, so the
+  text fell behind the voice (tutorial line 1: "Quick…" at 1.55 s, spoken at 0.92 s). Every clip's
+  speech and pauses are now measured (`design/audio/voice-timing.mjs` → `speech` in the voice
+  manifest) and words appear when they are said (`audio/wordTiming.ts`; a new sentence snaps to
+  where the voice resumes): measured in Chromium, "Achoo!" 0.24 s / spoken 0.30 s, "Quick" 0.87 s /
+  0.92 s. Unit tests check every one of the 235 lines. The jug drew its new (lower) layers at once
+  while the level was still sliding down, so the leaving parts showed as a grey see-through band
+  (≈ 2 s when scooping out, ≈ 0.5 s on Undo, Try again and in the Help practice); it now keeps the
+  old layers until the level has moved — measured 126 px of grey band on the old build, 0 px on
+  the new one in all seven cases (tutorial remove / undo / remove again, café undo, try again,
+  remove, Help practice). The tutorial's scoop-out stream was the card's colour (pink over teal);
+  scooping out now shows the colour of the potion taken (the top layer), as in the café.
 - Before that: `npm run validate` (typecheck, lint, 96 unit tests, build): passing.
 - Browser tests (Playwright, `tests/e2e/journey.spec.ts`, run with reduced motion): 32/32 on four
   projects (Chromium, Firefox, WebKit iPad, Chromium phone) at `f59f5fc`; 8/8 on Chromium after the

@@ -268,6 +268,7 @@ export default function IntroScene() {
                   tone={line.pose === 'oops' ? 'oops' : 'normal'}
                   className="bubble--willa-intro"
                   revealSeconds={lineSeconds(`intro-${lineIndex}`, line.text, state.settings.voice)}
+                  voiceId={`intro-${lineIndex}`}
                 >
                   {line.text}
                 </SpeechBubble>

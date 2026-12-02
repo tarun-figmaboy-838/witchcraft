@@ -15,7 +15,7 @@ import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
 import { audio } from '../audio/AudioEngine';
 import { markTalking } from '../audio/talking';
-import { preloadLines, sayLine } from '../audio/vo';
+import { preloadLines, sayLine, wordTimes } from '../audio/vo';
 import { CUSTOMERS, WILLA } from '../content/characters';
 import { useArt } from '../content/art';
 import { BEATS, ENDING_CARD, ENDING_CUES, ENDING_LINES } from '../content/ending';
@@ -201,7 +201,7 @@ export default function EndingScene() {
             {speakerName(line.speaker)}
             {line.inside ? ' (inside)' : ''}
           </span>
-          <WordReveal text={line.text} seconds={line.for} />
+          <WordReveal text={line.text} seconds={line.for} times={wordTimes(line.id, line.text, state.settings.voice && state.settings.sound)} />
         </p>
       )}
       {cue && (

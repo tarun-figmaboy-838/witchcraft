@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import voiceManifest from '../../public/assets/audio/vo/manifest.json';
 import { PART_A_EVENTS, PART_B_LINES } from '../../src/content/intro';
 import { ORDERS } from '../../src/content/orders';
-import { VOICE_CAST, VOICE_LINES, madeVoiceId, tipVoiceId } from '../../src/content/voice';
+import { VOICE_CAST, VOICE_LINES, madeVoiceId, speakable, tipVoiceId } from '../../src/content/voice';
+import { estimateWordTimes } from '../../src/audio/wordTiming';
+import type { SpeechSpans } from '../../src/audio/wordTiming';
+import { ORDER_REQUESTS } from '../../src/content/dialogue';
 import { applyPortion, currentUnits } from '../../src/game/rules';
 import type { OrderDefinition, PortionAction } from '../../src/game/types';
 
@@ -10,7 +13,8 @@ import type { OrderDefinition, PortionAction } from '../../src/game/types';
  * The voice-over says exactly the words on screen: every clip was built from the current text,
  * every line the game can show while speaking has its clip, and timed lines fit their slots.
  */
-const manifest = voiceManifest as Record<string, { duration: number; text: string; speaker: string }>;
+// JSON imports type the speech spans as number[][]; they are [start, end] pairs.
+const manifest = voiceManifest as unknown as Record<string, { duration: number; text: string; speaker: string; speech?: SpeechSpans }>;
 const ids = new Set(VOICE_LINES.map((l) => l.id));
 const clipSeconds = (id: string) => manifest[id]!.duration / VOICE_CAST[manifest[id]!.speaker as keyof typeof VOICE_CAST].rate;
 
@@ -69,3 +73,37 @@ describe('voice-over matches the text', () => {
     expect(ids.has(tipVoiceId({ kind: 'serve' }, ORDERS[0]!, 0)!)).toBe(true);
   });
 });
+
+describe('words appear when the voice says them', () => {
+  it('every voiced line has measured speech, and its words come in order inside the clip', () => {
+    for (const line of VOICE_LINES) {
+      const clip = manifest[line.id]!;
+      expect(clip.speech?.length, `${line.id} has no speech timing`).toBeGreaterThan(0);
+      const times = estimateWordTimes(line.text, line.text, clip.speech!, speakable)!;
+      expect(times.length).toBe(line.text.trim().split(/\s+/).length);
+      times.forEach((t, i) => {
+        expect(t).toBeGreaterThanOrEqual(0);
+        expect(t).toBeLessThan(clip.duration);
+        if (i > 0) expect(t).toBeGreaterThanOrEqual(times[i - 1]!);
+      });
+    }
+  });
+
+  it('a new sentence starts when the voice starts it again after a pause', () => {
+    // "Achoo! Quick practice…": the voice pauses after "Achoo!" and resumes for "Quick".
+    const clip = manifest['tut-0']!;
+    const times = estimateWordTimes(clip.text, clip.text, clip.speech!, speakable)!;
+    expect(clip.speech!.length).toBeGreaterThan(1);
+    expect(times[1]).toBeCloseTo(clip.speech![1]![0] - 0.06, 2);
+    expect(times[1]).toBeLessThan(1.2); // the old even pacing showed it at 1.55 s
+  });
+
+  it('a request bubble’s words wait for the amount the voice says first', () => {
+    const clip = manifest['nibbles-request']!;
+    const shown = ORDER_REQUESTS.nibbles.text; // "of Bat-Flap Potion, please? …" (the amount is a chip)
+    const times = estimateWordTimes(clip.text, shown, clip.speech!, speakable)!;
+    expect(times[0]).toBeGreaterThan(0.7); // after "five eighths of a cup"
+    expect(times[times.length - 1]).toBeLessThan(clip.duration);
+  });
+});
+
