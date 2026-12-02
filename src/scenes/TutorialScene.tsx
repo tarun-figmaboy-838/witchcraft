@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { POUR_MS, PourFx } from '../components/PourFx';
 import type { PourTrigger } from '../components/PourFx';
 import { lineSeconds, sayLine } from '../audio/vo';
+import { INSTRUCTIONS } from '../content/dialogue';
 import { PRACTICE_STEPS } from '../content/tutorial';
 import { CafeWorld } from './world/CafeWorld';
 import { RecipeStrip, SpeechBubble, TopBar } from '../components/GameUi';
@@ -68,8 +69,8 @@ export default function TutorialScene() {
   }, [p.history, p.cards, p.previousUnits, p.units, p.order.denominator]);
   const warning = p.line !== p.step?.text ? p.line : null;
   useEffect(() => {
-    if (warning?.startsWith('First choose')) sayLine('ins-chooseMode');
-    else if (warning?.startsWith('The jug doesn')) sayLine('ins-notEnough');
+    if (warning === INSTRUCTIONS.chooseMode) sayLine('ins-chooseMode');
+    else if (warning === INSTRUCTIONS.notEnough) sayLine('ins-notEnough');
   }, [warning]);
 
   // The ghost hand demonstrates each practice step on the real controls.

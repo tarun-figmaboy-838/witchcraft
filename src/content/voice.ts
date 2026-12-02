@@ -7,9 +7,11 @@
  * (design/audio/build-voice.mjs) with Kokoro-82M (Apache-2.0 open-weight TTS, run locally).
  * Replace any file with a recording of the same id to upgrade it (see docs/ASSETS.md).
  */
-import type { CustomerId } from '../game/types';
+import { VESSEL_COUNT, formatFraction } from '../game/rules';
+import type { RequestedHint } from '../game/state';
+import type { CustomerId, OrderDefinition } from '../game/types';
 import { CUSTOMERS } from './characters';
-import { FEEDBACK, INSTRUCTIONS, ORDER_REQUESTS, REWARD, SECOND_MISS_HINTS } from './dialogue';
+import { FEEDBACK, INSTRUCTIONS, ORDER_REQUESTS, REQUESTED_HINTS, REWARD, SECOND_MISS_HINTS } from './dialogue';
 import { ENDING_LINES } from './ending';
 import { PART_A_EVENTS, PART_B_LINES } from './intro';
 import { ORDERS } from './orders';
@@ -78,6 +80,48 @@ export function speakable(text: string): string {
 
 const customerIds = Object.keys(CUSTOMERS) as CustomerId[];
 
+/** Every amount a wrong serve of this order can end at (any mix of its cards, in the two jugs). */
+function wrongResults(order: OrderDefinition): number[] {
+  let sums = new Set([order.startUnits]);
+  for (const card of order.cards) {
+    const next = new Set<number>();
+    for (const s of sums) [s, s + card.units, s - card.units].forEach((v) => next.add(v));
+    sums = next;
+  }
+  const cap = order.denominator * VESSEL_COUNT;
+  return [...sums].filter((v) => v >= 0 && v <= cap && v !== order.targetUnits).sort((a, b) => a - b);
+}
+
+/** The clip for "You made 6/8." */
+export const madeVoiceId = (units: number, denominator: number) => `made-${units}-${denominator}`;
+
+/** The clip that says the hint the hint button shows (REQUESTED_HINTS), or null. */
+export function tipVoiceId(hint: RequestedHint, order: OrderDefinition, orderIndex: number): string | null {
+  if (hint.kind === 'serve') return 'tip-serve';
+  if (hint.kind === 'undo') return `tip-undo-${orderIndex}`;
+  const card = order.cards.find((c) => c.id === hint.step.cardId);
+  return card ? `tip-${hint.step.op}-${card.units}-${order.denominator}` : null;
+}
+
+/** The voiced lines that follow the play: hint-button tips and the three wrong-serve sentences. */
+function playLines(): VoiceLine[] {
+  const lines = new Map<string, VoiceLine>();
+  const add = (line: VoiceLine) => lines.set(line.id, line);
+  add({ id: 'tip-serve', speaker: 'willa', text: REQUESTED_HINTS.serve });
+  ORDERS.forEach((order, i) => {
+    const d = order.denominator;
+    for (const card of order.cards) {
+      for (const op of ['add', 'remove'] as const) {
+        add({ id: `tip-${op}-${card.units}-${d}`, speaker: 'willa', text: REQUESTED_HINTS.step(op, formatFraction(card.units, d)) });
+      }
+    }
+    add({ id: `tip-undo-${i}`, speaker: 'willa', text: REQUESTED_HINTS.undo(formatFraction(order.targetUnits, d)) });
+    add({ id: `want-${order.customerId}`, speaker: 'narrator', text: FEEDBACK.wanted(CUSTOMERS[order.customerId].name, formatFraction(order.targetUnits, d)) });
+    for (const units of wrongResults(order)) add({ id: madeVoiceId(units, d), speaker: 'narrator', text: FEEDBACK.made(formatFraction(units, d)) });
+  });
+  return [...lines.values()];
+}
+
 /** Every voiced line in the game. */
 export const VOICE_LINES: readonly VoiceLine[] = [
   ...PART_A_EVENTS.filter((e) => e.caption && !e.caption.startsWith('[')).map((e, i) => ({ id: `nar-${i}`, speaker: 'narrator' as const, text: e.caption! })),
@@ -105,8 +149,9 @@ export const VOICE_LINES: readonly VoiceLine[] = [
   { id: 'ins-ghostHand', speaker: 'willa', text: INSTRUCTIONS.ghostHand },
   { id: 'ins-secondJug', speaker: 'narrator', text: INSTRUCTIONS.secondJug },
   { id: 'ins-right', speaker: 'willa', text: FEEDBACK.right },
-  { id: 'ins-tooMuch', speaker: 'narrator', text: 'That is too much. Try again.' },
-  { id: 'ins-tooLittle', speaker: 'narrator', text: 'That is too little. Try again.' },
+  { id: 'ins-tooMuch', speaker: 'narrator', text: FEEDBACK.verdict(true) },
+  { id: 'ins-tooLittle', speaker: 'narrator', text: FEEDBACK.verdict(false) },
   { id: 'ins-coinsFirst', speaker: 'willa', text: REWARD.firstOrder(CUSTOMERS[ORDERS[0]!.customerId].name) },
   { id: 'ins-coins', speaker: 'willa', text: REWARD.later },
+  ...playLines(),
 ];

@@ -6,6 +6,7 @@
 import { cardColor, liquidLayers } from './mix';
 import { useMemo, useState } from 'react';
 import { audio } from '../audio/AudioEngine';
+import { INSTRUCTIONS } from '../content/dialogue';
 import { PRACTICE_ORDER } from '../content/orders';
 import { PRACTICE_STEPS } from '../content/tutorial';
 import type { PracticeStep } from '../content/tutorial';
@@ -64,7 +65,8 @@ export function usePractice(guided: boolean) {
     if (!res.ok) {
       if (res.reason === 'noMode') setNudge((n) => n + 1);
       else setShake((prev) => ({ id: cardId, seq: (prev?.seq ?? 0) + 1 }));
-      setMessage(res.reason === 'noMode' ? 'First choose + Add or − Remove.' : res.reason === 'belowZero' ? 'The jug doesn’t have that much.' : null);
+      // The same words as the café (and as their voice clips).
+      setMessage(res.reason === 'noMode' ? INSTRUCTIONS.chooseMode : res.reason === 'belowZero' ? INSTRUCTIONS.notEnough : null);
       audio.play('reject');
       return;
     }

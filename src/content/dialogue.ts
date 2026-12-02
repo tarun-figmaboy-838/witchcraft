@@ -65,9 +65,16 @@ export const REQUESTED_HINTS = {
 /** "5/8 cup" → "5/8" (the sheet's narrator says just the fraction). */
 const bare = (amount: string) => amount.replace(/\s+cups?$/, '');
 
+/** A wrong serve is told in three sentences; each is its own voice clip (see voice.ts). */
+const wanted = (name: string, target: string) => `${name} wanted ${bare(target)}.`;
+const made = (result: string) => `You made ${bare(result)}.`;
+const verdict = (tooMuch: boolean) => `That is too ${tooMuch ? 'much' : 'little'}. Try again.`;
+
 export const FEEDBACK = {
-  wrong: (name: string, target: string, result: string, tooMuch: boolean) =>
-    `${name} wanted ${bare(target)}. You made ${bare(result)}. That is too ${tooMuch ? 'much' : 'little'}. Try again.`,
+  wanted,
+  made,
+  verdict,
+  wrong: (name: string, target: string, result: string, tooMuch: boolean) => `${wanted(name, target)} ${made(result)} ${verdict(tooMuch)}`,
   tryAgain: 'Try again',
   resetNote: 'The jug and cards will reset.',
   right: 'Just right!',

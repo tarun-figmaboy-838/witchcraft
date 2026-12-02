@@ -3,10 +3,11 @@
  * screen always carries the words.
  */
 import { assetUrl } from '../content/assets';
-import { VOICE_CAST, VOICE_LINES } from '../content/voice';
+import { VOICE_CAST, VOICE_LINES, speakable } from '../content/voice';
 import { audio } from './AudioEngine';
 
 const SPEAKER = new Map(VOICE_LINES.map((line) => [line.id, line.speaker]));
+const TEXT = new Map(VOICE_LINES.map((line) => [line.id, line.text]));
 
 const clip = (id: string) => {
   const speaker = SPEAKER.get(id);
@@ -30,6 +31,22 @@ export function lineSeconds(id: string, text: string, voiceOn: boolean): number 
   if (voiceOn && c && clipLength) return clipLength / c.rate;
   const words = text.trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1.2, words * 0.34 + 0.4);
+}
+
+const spokenWords = (text: string) => speakable(text).trim().split(/\s+/).filter(Boolean).length;
+
+/**
+ * When a bubble shows only part of what its clip says (a customer's request also says the amount,
+ * which the bubble shows as a chip): how far into the clip those words start and how long they
+ * take, shared out by spoken words. The whole line: no lead, the full length.
+ */
+export function partTiming(id: string, shown: string, voiceOn: boolean): { readonly lead: number; readonly seconds: number } {
+  const full = TEXT.get(id);
+  const at = full ? full.indexOf(shown) : -1;
+  if (!voiceOn || !full || at < 0 || full === shown) return { lead: 0, seconds: lineSeconds(id, full === shown ? full : shown, voiceOn) };
+  const total = lineSeconds(id, full, voiceOn);
+  const all = spokenWords(full);
+  return { lead: (total * spokenWords(full.slice(0, at))) / all, seconds: (total * spokenWords(shown)) / all };
 }
 
 /** Speak one line now (interrupting any line in progress); `muffled` = heard through a closed door. */

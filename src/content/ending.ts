@@ -7,8 +7,9 @@
  *  2. back view  — over Willa's shoulder: the monsters say bye, Willa waves, they walk home
  *     (Zuzu nods off first, wakes with a start and hurries after them);
  *  3. front view — Willa yawns, turns, walks in; the door shuts;
- *  4. the door tag — it flips to CLOSED, a sneeze inside spins it back to OPEN, Willa's magic
- *     flips it to CLOSED again (a bit crooked) — then an iris closes on the tag: the end card.
+ *  4. the door tag — Willa turns it to CLOSED from inside and we zoom in; a huge sneeze inside
+ *     rattles the door, puffs burst out and the tag swings and ends crooked (still CLOSED);
+ *     "Bless me! Good night, everyone!" — then an iris closes on the tag: the end card.
  * Times are seconds from the start; voice slots follow the Kokoro clip lengths
  * (public/assets/audio/vo/manifest.json). Skip lands on the end card. Presentation only.
  */
@@ -40,7 +41,7 @@ export const ENDING_LINES: readonly EndingLine[] = [
   { id: 'end-bye', speaker: 'willa', at: 23.1, for: 2.1, text: 'Bye-bye! Get home safe!' },
   { id: 'end-bed', speaker: 'willa', at: 29.0, for: 2.6, text: 'Phew… what a night! Time for bed.' },
   { id: 'end-sneeze', speaker: 'willa', at: 37.6, for: 2.0, text: 'Ah… ahh… achoo!', inside: true },
-  { id: 'end-oops', speaker: 'willa', at: 41.4, for: 1.9, text: 'Oops! Closed! Closed!', inside: true },
+  { id: 'end-night', speaker: 'willa', at: 41.2, for: 2.6, text: 'Bless me! Good night, everyone!', inside: true },
 ];
 
 // ---- beats ---------------------------------------------------------------------------------------
@@ -59,12 +60,10 @@ export const BEATS = {
   /** Willa turns round and walks back inside; the door shuts behind her. */
   willaIn: 31.8,
   doorShut: [33.3, 33.9],
-  /** The tag on the door flips from OPEN to CLOSED (Willa's magic from inside). */
+  /** Willa turns the sign on the door from OPEN to CLOSED (from inside, with her magic). */
   tagClosed: 35.4,
-  /** The sneeze peak: the door rattles, puffs burst out, the tag spins round to OPEN. */
+  /** The sneeze peak: the door rattles, puffs burst out, the tag swings and ends crooked. */
   sneeze: 39.1,
-  /** Magic flips the tag back to CLOSED; it settles a little crooked. */
-  tagFixed: 43.4,
   /** The iris closes on the tag; then the end card. */
   iris: 45.2,
   endCard: 46.6,
@@ -90,13 +89,12 @@ export const ENDING_CUES: readonly EndingCue[] = [
   { t: 33.3, sfx: 'whoosh' },
   { t: 33.9, sfx: 'doorShut', caption: '[thud — ting-a-ling!]' },
   { t: 33.92, sfx: 'bellSqueak' },
-  { t: 35.4, sfx: 'sparkle', caption: '[the tag flips: CLOSED]' },
+  { t: 35.4, sfx: 'sparkle', caption: '[Willa turns the sign: CLOSED]' },
   { t: 36.6, sfx: 'owlHoot', caption: '[hoo-hoo]' },
-  { t: 39.1, sfx: 'puff', caption: '[the door rattles, the tag spins]' },
+  { t: 39.1, sfx: 'puff', caption: '[the door rattles, the sign swings]' },
   { t: 39.12, sfx: 'whoosh' },
   { t: 39.2, sfx: 'bellSqueak' },
-  { t: 43.4, sfx: 'magicBurst', caption: '[sparkle! CLOSED again]' },
-  { t: 44.0, sfx: 'pop' },
+  { t: 40.5, sfx: 'pop' },
   { t: 45.2, sfx: 'whoosh' },
 ];
 
@@ -164,13 +162,15 @@ export const SHOTS: readonly EndingShot[] = [
     ],
   },
   {
-    // Offsets from the tag's centre: a quiet push in, a comic whip back when Willa sneezes (to
-    // see the puffs burst round the door), back in for the fix, then far enough for the iris.
+    // Offsets from the tag's centre: the whole door while the sign turns to CLOSED, a quiet push
+    // in, a comic whip back when Willa sneezes (to see the puffs burst round the door), back in on
+    // the crooked CLOSED sign, then far enough for the iris.
     name: 'tag',
     from: 34.6,
     onTag: true,
     keys: [
       { t: 34.6, pos: [0.25, 0.2, 3.8], target: [0, 0.05, 0], fov: 40, focus: [0, 0, 0] },
+      { t: 36.0, pos: [0.22, 0.18, 3.6], target: [0, 0.05, 0], fov: 40, focus: [0, 0, 0] },
       { t: 38.4, pos: [0.05, 0.02, 1.9], target: [0, 0, 0], fov: 32, focus: [0, 0, 0] },
       { t: 39.1, pos: [0.03, 0.02, 1.8], target: [0, 0, 0], fov: 32, focus: [0, 0, 0] },
       { t: 39.55, pos: [0, 0.35, 3.7], target: [0, 0.3, 0], fov: 44, focus: [0, 0, 0] },

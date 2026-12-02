@@ -5,9 +5,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { audio } from '../audio/AudioEngine';
 import { useGameAudio } from '../audio/useGameAudio';
-import { lineSeconds } from '../audio/vo';
+import { lineSeconds, partTiming } from '../audio/vo';
 import { CUSTOMERS } from '../content/characters';
-import { FEEDBACK, ORDER_REQUESTS, REWARD } from '../content/dialogue';
+import { FEEDBACK, INSTRUCTIONS, ORDER_REQUESTS, REWARD } from '../content/dialogue';
 import { CUSTOMER_SWAP_MS, arrivalDelayMs } from '../content/timings';
 import type { CustomerId } from '../game/types';
 import { whenSpriteReady } from '../game/spriteReady';
@@ -111,9 +111,26 @@ export function CafeScene() {
     return () => window.removeEventListener('keydown', onKey);
   }, [dispatch, paused]);
 
+  // A pour that spills into the second jug is narrated ("The first jug is full…", said 1.3 s in by
+  // useGameAudio): its words stay in the instruction bar until the narration has finished.
+  const [secondJugNote, setSecondJugNote] = useState(false);
+  useEffect(() => {
+    if (state.phase !== 'pouring' || previousUnits === null) return undefined;
+    if (!(previousUnits <= order.denominator && units > order.denominator)) return undefined;
+    setSecondJugNote(true);
+    const id = window.setTimeout(() => setSecondJugNote(false), (1.3 + lineSeconds('ins-secondJug', INSTRUCTIONS.secondJug, state.settings.voice)) * 1000);
+    return () => window.clearTimeout(id);
+    // Once per committed pour.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.phaseToken]);
+
   // One instruction line: narrator feedback replaces it while a result is shown.
   let barText: string = instruction.text;
   let barTone: 'info' | 'warn' | 'hint' | 'good' | 'bad' = instruction.tone;
+  if (secondJugNote && (state.phase === 'pouring' || state.phase === 'input') && !state.notice && !state.requestedHint) {
+    barText = INSTRUCTIONS.secondJug;
+    barTone = 'info';
+  }
   if (state.phase === 'feedback' && summary) {
     barText = FEEDBACK.wrong(customer.name, summary.target, summary.result, summary.tooMuch);
     barTone = 'bad';
@@ -157,11 +174,22 @@ export function CafeScene() {
   const arrived = arrivedOrder === order.id;
   const [requestShown, setRequestShown] = useState(true);
   const requestKey = `${order.id}-${misses}-${arrived}`;
+  // The full request stays up for 6 s of play; a pause (menu open) stops the clock, so the words
+  // are never shrunk away while the player is in the menu.
+  const requestLeft = useRef(6000);
   useEffect(() => {
+    requestLeft.current = 6000;
     setRequestShown(true);
-    const id = window.setTimeout(() => setRequestShown(false), 6000);
-    return () => window.clearTimeout(id);
   }, [requestKey]);
+  useEffect(() => {
+    if (paused || !requestShown) return undefined;
+    const started = performance.now();
+    const id = window.setTimeout(() => setRequestShown(false), Math.max(0, requestLeft.current));
+    return () => {
+      window.clearTimeout(id);
+      requestLeft.current -= performance.now() - started;
+    };
+  }, [requestKey, paused, requestShown]);
   const compact = mood === 'waiting' && (!requestShown || state.history.length > 0);
   const bubbleText =
     mood === 'success'
@@ -213,6 +241,8 @@ export function CafeScene() {
   // The clip that says this bubble's words (the reveal runs in time with it).
   const bubbleVoiceId =
     mood === 'success' ? `${order.customerId}-success` : mood === 'mishap' ? `${order.customerId}-mishap` : misses > 0 ? `${order.customerId}-retry` : `${order.customerId}-request`;
+  // The bubble's words in time with their clip (a request's clip also says the amount, first or last).
+  const bubbleTiming = bubbleText ? partTiming(bubbleVoiceId, bubbleText, state.settings.voice) : null;
   // Orders past one cup show both one-cup vessels from the start (the layout makes room).
   const twoVessels = order.targetUnits > order.denominator || order.startUnits > order.denominator || units > order.denominator;
   const ghost = selectGhostStep(state);
@@ -286,7 +316,8 @@ export function CafeScene() {
               key={`${order.id}-${mood === 'waiting' ? 'arriving' : mood}-${misses}`}
               speaker={customer.name}
               speakerId={order.customerId}
-              revealSeconds={bubbleText ? lineSeconds(bubbleVoiceId, bubbleText, state.settings.voice) : undefined}
+              revealSeconds={bubbleTiming?.seconds}
+              revealLead={bubbleTiming?.lead}
               amount={showAmount ? request.amount : null}
               tone={mood === 'success' ? 'happy' : mood === 'mishap' ? 'oops' : 'normal'}
               anchor=".customer"

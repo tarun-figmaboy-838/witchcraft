@@ -5,7 +5,7 @@
  */
 import type { CSSProperties } from 'react';
 
-export function WordReveal({ text, seconds, className }: { readonly text: string; readonly seconds: number; readonly className?: string }) {
+export function WordReveal({ text, seconds, className, delay = 0 }: { readonly text: string; readonly seconds: number; readonly className?: string; readonly delay?: number }) {
   const words = text.split(/(\s+)/).filter((w) => w.length > 0);
   const count = words.filter((w) => !/^\s+$/.test(w)).length || 1;
   // Finish a little before the voice does (people read slightly ahead of speech).
@@ -19,7 +19,7 @@ export function WordReveal({ text, seconds, className }: { readonly text: string
           /^\s+$/.test(w) ? (
             <span key={i}> </span>
           ) : (
-            <span key={i} className="word" style={{ ['--d' as string]: `${(index++ * step).toFixed(3)}s` } as CSSProperties}>
+            <span key={i} className="word" style={{ ['--d' as string]: `${(delay + index++ * step).toFixed(3)}s` } as CSSProperties}>
               {w}
             </span>
           ),

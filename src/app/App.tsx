@@ -94,6 +94,12 @@ function Screen() {
   const { state } = useGame();
   useMusicAndSettings();
   usePrefetchScenes();
+  // While a menu is open the voice is paused, so the words revealing in time with it pause too
+  // (see .word in ui.css and SpeechBubble).
+  const paused = state.overlay !== 'none';
+  useEffect(() => {
+    document.documentElement.classList.toggle('game-paused', paused);
+  }, [paused]);
   switch (state.phase) {
     case 'title':
       return <TitleScene />;

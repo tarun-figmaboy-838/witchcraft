@@ -110,7 +110,7 @@ export interface IntroLine {
 
 /** Willa's lines inside (from the concept sheet): hello, the cold and broken scoop, the ask. */
 export const PART_B_LINES: readonly IntroLine[] = [
-  { at: 11.0, for: 2.6, pose: 'talk', text: 'Welcome in! I’m Willa Wisteria.' },
+  { at: 10.7, for: 2.9, pose: 'talk', text: 'Welcome in! I’m Willa Wisteria.' },
   { at: 13.6, for: 4.8, pose: 'oops', text: 'Achoo! I have a cold… and my big 1-cup scoop just broke!' },
   { at: 19.0, for: 4.6, pose: 'talk', text: 'We only have small portions now. Can you run the counter for me?' },
   { at: 24.0, for: 3.8, pose: 'happy', text: 'Let’s learn to add and take away fractions first!' },

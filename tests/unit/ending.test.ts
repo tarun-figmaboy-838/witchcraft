@@ -14,13 +14,10 @@ import { VOICE_CAST } from '../../src/content/voice';
 const IDS = Object.keys(MONSTER_SPOTS) as CustomerId[];
 
 describe('ending: the door tag gag', () => {
-  it('reads OPEN, flips to CLOSED, the sneeze spins it to OPEN, magic fixes it to CLOSED', () => {
+  it('reads OPEN while the café is open, turns to CLOSED once and stays CLOSED (the sneeze only shakes it)', () => {
     expect(tagShows(0)).toBe('OPEN');
-    expect(tagShows(BEATS.tagClosed + 1)).toBe('CLOSED');
-    expect(tagShows(BEATS.sneeze - 0.1)).toBe('CLOSED');
-    expect(tagShows(BEATS.sneeze + 2)).toBe('OPEN');
-    expect(tagShows(BEATS.tagFixed + 1)).toBe('CLOSED');
-    expect(tagShows(BEATS.endCard)).toBe('CLOSED');
+    expect(tagShows(BEATS.doorShut[1])).toBe('OPEN');
+    for (let t = BEATS.tagClosed + 0.6; t < BEATS.endCard + 5; t += 0.05) expect(tagShows(t)).toBe('CLOSED');
     expect(tagShows(BEATS.endCard + 600)).toBe('CLOSED');
   });
 

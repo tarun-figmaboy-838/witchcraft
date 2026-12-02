@@ -57,15 +57,12 @@ export function bellAngle(t: number): number {
 }
 
 /**
- * The tag's turn about its nail (radians). 0 = OPEN faces out, π = CLOSED. Magic flips it to
- * CLOSED, the sneeze spins it two and a half turns (OPEN again), magic flips it back to CLOSED.
+ * The tag's turn about its nail (radians). 0 = OPEN faces out, π = CLOSED. It turns once, to
+ * CLOSED; the sneeze only makes it flutter (it never turns back to OPEN).
  */
 export function tagSpin(t: number): number {
-  return (
-    Math.PI * easeOutBack(BEATS.tagClosed, BEATS.tagClosed + 0.55, t) +
-    5 * Math.PI * (1 - (1 - clamp01((t - BEATS.sneeze) / 1.4)) ** 3) +
-    Math.PI * easeOutBack(BEATS.tagFixed, BEATS.tagFixed + 0.6, t)
-  );
+  const flutter = t > BEATS.sneeze ? Math.sin((t - BEATS.sneeze) * 11) * 0.45 * Math.exp(-(t - BEATS.sneeze) * 2.2) : 0;
+  return Math.PI * easeOutBack(BEATS.tagClosed, BEATS.tagClosed + 0.55, t) + flutter;
 }
 
 /** Which word faces out at time t. */
@@ -73,23 +70,19 @@ export function tagShows(t: number): 'OPEN' | 'CLOSED' {
   return Math.cos(tagSpin(t)) >= 0 ? 'OPEN' : 'CLOSED';
 }
 
-/** The tag's swing on its nail (radians): a gentle sway, kicked by every bump; ends crooked. */
+/** The tag's swing on its nail (radians): a gentle sway, kicked by every bump; the sneeze
+ *  swings it hard and it ends hanging crooked. */
 export function tagSwing(t: number, reduced: boolean): number {
   const sway = reduced ? 0 : Math.sin(t * 1.3) * 0.025;
-  const kicks =
-    ring(t, BEATS.doorShut[1], 0.22, 9, 2.4) +
-    ring(t, BEATS.tagClosed, 0.12, 8, 2.6) +
-    ring(t, BEATS.sneeze, 0.28, 10, 1.8) +
-    ring(t, BEATS.tagFixed, 0.16, 8, 2.2);
-  // The final flip leaves it hanging a little crooked.
-  const crooked = 0.11 * smoothstep(BEATS.tagFixed + 0.4, BEATS.tagFixed + 1.0, t);
+  const kicks = ring(t, BEATS.doorShut[1], 0.22, 9, 2.4) + ring(t, BEATS.tagClosed, 0.12, 8, 2.6) + ring(t, BEATS.sneeze, 0.5, 9, 1.6);
+  const crooked = 0.16 * smoothstep(BEATS.sneeze + 1.0, BEATS.sneeze + 1.6, t);
   return (reduced ? 0 : kicks) + sway + crooked;
 }
 
-/** A magic glow on the tag as it flips (0…1). */
+/** A magic glow on the tag as Willa turns it (0…1). */
 export function tagGlow(t: number): number {
-  const flash = (at: number) => (t > at - 0.1 && t < at + 1.0 ? Math.sin(clamp01((t - at + 0.1) / 1.1) * Math.PI) : 0);
-  return Math.max(flash(BEATS.tagClosed), flash(BEATS.tagFixed));
+  const at = BEATS.tagClosed;
+  return t > at - 0.1 && t < at + 1.0 ? Math.sin(clamp01((t - at + 0.1) / 1.1) * Math.PI) : 0;
 }
 
 // ---- Willa ---------------------------------------------------------------------------------------

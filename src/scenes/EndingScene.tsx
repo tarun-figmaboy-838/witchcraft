@@ -1,7 +1,8 @@
 /**
  * Closing time (~47 s, skippable), after the last order: outside the café at night, Willa thanks
  * the player and the customers, says goodbye from the door (front view, then over her shoulder),
- * goes inside, and the door tag gag ends in an iris on the tag — then the end card with the
+ * goes inside and turns the door sign to CLOSED; a big sneeze inside rattles the door and leaves the
+ * sign crooked; an iris closes on the CLOSED sign — then the end card with the
  * final tally. Timeline and words: src/content/ending.ts; the 3D world: ending/EndingWorld.tsx.
  *
  * One clock drives everything; pause freezes it and the audio. Skip lands on the end card. If
@@ -14,7 +15,7 @@ import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
 import { audio } from '../audio/AudioEngine';
 import { markTalking } from '../audio/talking';
-import { sayLine } from '../audio/vo';
+import { preloadLines, sayLine } from '../audio/vo';
 import { CUSTOMERS, WILLA } from '../content/characters';
 import { useArt } from '../content/art';
 import { BEATS, ENDING_CARD, ENDING_CUES, ENDING_LINES } from '../content/ending';
@@ -33,7 +34,6 @@ import { SceneBoundary } from './world3d/SceneBoundary';
 const BURSTS: readonly { readonly t: number; readonly color: string }[] = [
   { t: BEATS.tagClosed, color: '#ffd66b' },
   { t: BEATS.sneeze, color: '#e2ccff' },
-  { t: BEATS.tagFixed, color: '#ffd66b' },
 ];
 
 const speakerName = (id: (typeof ENDING_LINES)[number]['speaker']) => (id === 'willa' ? WILLA.name : CUSTOMERS[id].name);
@@ -74,9 +74,12 @@ export default function EndingScene() {
     if (noScene) skip();
   }, [noScene, skip]);
 
-  // Night music for the walk-out; the bright finale with the end card.
+  // Night music for the walk-out; the bright finale with the end card. All the voice clips load
+  // now (the first line is 5 s in), so every line starts with its words — also when the ending
+  // is reached directly (?dev=1) instead of after the last order.
   useEffect(() => {
     audio.setMusic('night');
+    preloadLines(ENDING_LINES.map((l) => l.id));
   }, []);
 
   // The clock: runs once the world is ready (or without one), stops while paused.

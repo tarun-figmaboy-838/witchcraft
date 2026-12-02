@@ -9,6 +9,7 @@ import { arrivalDelayMs } from '../content/timings';
 import { whenSpriteReady } from '../game/spriteReady';
 import type { GameState } from '../game/state';
 import { audio } from './AudioEngine';
+import { madeVoiceId, tipVoiceId } from '../content/voice';
 import { preloadLines, sayLine, sayLines } from './vo';
 
 export function useGameAudio(state: GameState) {
@@ -17,7 +18,7 @@ export function useGameAudio(state: GameState) {
   // Warm the current customer's voice lines.
   const customerId = getOrder(state.orderIndex).customerId;
   useEffect(() => {
-    preloadLines([`${customerId}-request`, `${customerId}-retry`, `${customerId}-success`, `${customerId}-mishap`, `hint-${customerId}`]);
+    preloadLines([`${customerId}-request`, `${customerId}-retry`, `${customerId}-success`, `${customerId}-mishap`, `hint-${customerId}`, `want-${customerId}`]);
   }, [customerId]);
 
   // Pause freezes all audio; closing the overlay resumes it.
@@ -61,7 +62,11 @@ export function useGameAudio(state: GameState) {
       audio.play('reject');
       sayLine(state.notice.kind === 'chooseMode' ? 'ins-chooseMode' : state.notice.kind === 'notEnough' ? 'ins-notEnough' : 'ins-tooFull');
     }
-    if (state.requestedHint && state.requestedHint !== before.requestedHint) sayLine('ins-ghostHand');
+    // The hint button: say the hint the bar shows (there is no ghost hand for it).
+    if (state.requestedHint && state.requestedHint !== before.requestedHint) {
+      const tip = tipVoiceId(state.requestedHint, order, state.orderIndex);
+      if (tip) sayLine(tip);
+    }
     // Back to pouring after a wrong serve: the customer asks again; hints escalate.
     if (before.phase === 'feedback' && state.phase === 'input') {
       sayLines([`${id}-retry`, ...(misses === 2 ? [`hint-${id}`] : misses >= 3 ? ['ins-ghostHand'] : [])]);
@@ -94,19 +99,34 @@ export function useGameAudio(state: GameState) {
       case 'serving':
         audio.play('serve');
         audio.play('gulp');
+        // While they drink, fetch the result sentence the narrator will read if it is wrong.
+        if (state.lastServe && !state.lastServe.correct) {
+          preloadLines([madeVoiceId(state.lastServe.resultUnits, order.denominator), state.lastServe.comparison === 'tooMuch' ? 'ins-tooMuch' : 'ins-tooLittle']);
+        }
         break;
       case 'success':
         audio.play('success');
-        if (voice) sayLines([`${id}-success`, ...(state.orderIndex === 0 ? ['ins-coinsFirst'] : [])]);
+        // (The first order's "left you coins" is said when its words show, in the reward phase.)
+        if (voice) sayLine(`${id}-success`);
         else audio.voice(customer.voice.pitch * 1.15, customer.voice.wave, 3);
         break;
       case 'feedback':
         audio.play('mishap');
-        if (voice) sayLines([`${id}-mishap`, state.lastServe?.comparison === 'tooMuch' ? 'ins-tooMuch' : 'ins-tooLittle']);
+        // The mishap, then the narrator reads the instruction bar: "<Name> wanted 5/8. You made 6/8.
+        // That is too much. Try again." (three clips, the same three sentences as the bar).
+        if (voice) {
+          sayLines([
+            `${id}-mishap`,
+            `want-${id}`,
+            ...(state.lastServe ? [madeVoiceId(state.lastServe.resultUnits, order.denominator)] : []),
+            state.lastServe?.comparison === 'tooMuch' ? 'ins-tooMuch' : 'ins-tooLittle',
+          ]);
+        }
         else audio.voice(customer.voice.pitch * 0.9, customer.voice.wave, 3);
         break;
       case 'reward':
         audio.play('sparkle');
+        if (voice && state.orderIndex === 0) sayLine('ins-coinsFirst');
         break;
       default:
         break;

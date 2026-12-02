@@ -123,6 +123,8 @@ interface BubbleProps {
   readonly speakerId?: string;
   /** Reveal the line over this many seconds (synced with its voice clip), one sentence at a time. */
   readonly revealSeconds?: number;
+  /** Seconds of the voice clip before these words are spoken (e.g. the amount said first). */
+  readonly revealLead?: number;
   /**
    * Where the speaker stands (share of the world width), or a selector of the speaker element whose
    * position is read. The bubble then fits itself into the free space beside the jug — tail at the
@@ -218,7 +220,7 @@ function fitBubble(el: HTMLElement, anchor: number) {
   el.style.transformOrigin = `${tailX * 100}% 100%`;
 }
 
-export function SpeechBubble({ speaker, speakerId, amount, children, tone = 'normal', className, style, revealSeconds, anchor }: BubbleProps) {
+export function SpeechBubble({ speaker, speakerId, amount, children, tone = 'normal', className, style, revealSeconds, revealLead = 0, anchor }: BubbleProps) {
   const ref = useRef<HTMLDivElement>(null);
   const text = typeof children === 'string' ? children : null;
   // Long lines are shown one sentence at a time, each for its share of the voice line.
@@ -240,24 +242,40 @@ export function SpeechBubble({ speaker, speakerId, amount, children, tone = 'nor
     return () => cancelAnimationFrame(raf);
   }, [started, speakerId]);
   const [chunk, setChunk] = useState(0);
+  // The next sentence comes after its share of the voice line; time stands still while paused
+  // (the voice is paused too).
+  const paused = gameState.overlay !== 'none';
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
   useEffect(() => {
     setChunk(0);
     if (!started || !chunks || chunks.length < 2 || !revealSeconds) return undefined;
     const words = chunks.map((c) => c.split(/\s+/).length);
     const total = words.reduce((s, n) => s + n, 0);
-    const timers: number[] = [];
-    let at = 0;
+    const switchAt: number[] = [];
+    let at = revealLead;
     for (let i = 0; i < chunks.length - 1; i += 1) {
       at += Math.max(1.3, (revealSeconds * words[i]!) / total) + 0.25;
-      timers.push(window.setTimeout(() => setChunk(i + 1), at * 1000));
+      switchAt.push(at);
     }
-    return () => timers.forEach((t) => window.clearTimeout(t));
-  }, [chunks, revealSeconds, started]);
+    let elapsed = 0;
+    let last = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      if (!pausedRef.current) elapsed += (now - last) / 1000;
+      last = now;
+      const next = switchAt.filter((s) => elapsed >= s).length;
+      setChunk(next);
+      if (next < switchAt.length) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [chunks, revealSeconds, revealLead, started]);
   useEffect(() => {
     if (!started || !speakerId || !revealSeconds) return undefined;
-    markTalking(speakerId, revealSeconds + (chunks ? (chunks.length - 1) * 0.25 : 0));
+    markTalking(speakerId, revealLead + revealSeconds + (chunks ? (chunks.length - 1) * 0.25 : 0));
     return () => stopTalking(speakerId);
-  }, [speakerId, revealSeconds, chunks, started]);
+  }, [speakerId, revealSeconds, revealLead, chunks, started]);
   // Fit beside the jug on every layout change (resize, chunk change, jug appearing).
   useLayoutEffect(() => {
     const el = ref.current;
@@ -298,7 +316,7 @@ export function SpeechBubble({ speaker, speakerId, amount, children, tone = 'nor
       {amount && <span className="bubble__amount fraction">{amount}</span>}
       {children !== null && children !== undefined && (
         <span className="bubble__text" aria-hidden={shown ? true : undefined}>
-          {shown && started ? <WordReveal key={chunk} text={shown} seconds={seconds} /> : children}
+          {shown && started ? <WordReveal key={chunk} text={shown} seconds={seconds} delay={chunk === 0 ? revealLead : 0} /> : children}
         </span>
       )}
     </div>

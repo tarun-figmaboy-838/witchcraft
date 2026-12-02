@@ -30,10 +30,11 @@ and invariants: [CLAUDE.md](../CLAUDE.md). Rules: [GAME_RULES.md](GAME_RULES.md)
    doorstep and thanks the player, then the customers (the camera pulls back on the cheer). Back
    view over her shoulder from the doorway: Nibbles, Bolt, Bonnie and Howlie say bye, Willa waves,
    everyone walks home (Zuzu dozes off, wakes with a snort and runs after them). Front view: Willa
-   yawns, turns, walks in; the door slams. Comic end on the door tag: magic flips it to CLOSED, a
-   muffled ACHOO inside rattles the door, puffs burst out and the tag spins to OPEN, "Oops!
-   Closed! Closed!", magic flips it back (a bit crooked); an iris closes on the tag and the end
-   card shows Orders 8/8 · Coins 24 with Play again / Title screen. Every character is a rigged
+   yawns, turns, walks in; the door slams. The door sign turns from OPEN to CLOSED (Willa's magic
+   from inside) and the camera zooms in on it. Comic end: a muffled ACHOO inside rattles the door,
+   puffs burst out of every crack, the sign swings and ends crooked (still CLOSED), "Bless me!
+   Good night, everyone!"; an iris closes on the sign and the end card shows Orders 8/8 · Coins 24
+   with Play again / Title screen. Every character is a rigged
    painted billboard (`ending/RigBillboard.tsx`: the café rig drawn into a texture — breathing,
    steps, hops, mouth-patch lip-sync; front or back painting follows the camera). No WebGL or no
    art: the end card at once.
@@ -69,6 +70,24 @@ redeploy never shows stale art; versioned files are cached for a year (`vercel.j
   the other browser tests and projects were not re-run for this change. The `?dev=1` screen jump:
   3 reducer tests, and checked on the production build in Chromium (no tab without the
   parameter; order 5 → café with 12 coins; Ending → Skip → "Orders 8/8 · Coins 24"; no errors).
+- **2 Dec 2026, voice ↔ text sync (whole game):** `tests/unit/voice.test.ts` — every one of the 235
+  voiced lines has a clip built from exactly its on-screen words, no stale clips, the intro's lines
+  fit their slots, and (by playing every legal card sequence of all 8 orders with the real rules)
+  every hint and wrong-serve sentence the bar can show has its clip. Fixed: the intro's first line
+  was cut off; the tutorial showed "doesn’t" while the voice said "does not"; the hint button said
+  "Follow the ghost hand!" (no ghost hand) instead of its hint; a wrong serve now voices all three
+  bar sentences; "The first jug is full…" was spoken with no text; request bubbles now reveal their
+  words after (or before) the spoken amount; "…left you coins" is said when its words show.
+  Checked in Chromium on the production build: the first request's words wait 1.46 s for "five
+  eighths of a cup"; the hint plays `tip-add-4-8` with "Try + Add 4/8."; a 6/8 serve plays the
+  mishap, "Count Nibbles wanted 5/8.", "You made 6/8.", "That is too much. Try again." The ending's
+  tag now turns once (OPEN → CLOSED) and the sneeze only shakes it; filmed end to end.
+  Pause: the word-by-word text and the bubble's next sentence now wait while a menu is open (they
+  ran on behind the menu, ahead of the paused voice), and a customer's request no longer shrinks
+  away during a pause — checked in Chromium (paused 4 s mid-request: nothing moved; resumed: the
+  line carried on). Browser tests on Chromium: 8/8 (full journey, wrong serve and hints, own-jug
+  reset, refresh → title, pause/Help, keyboard only, no audio, art failing). Firefox, WebKit iPad
+  and Chromium phone were not re-run for these changes.
 - Before that: `npm run validate` (typecheck, lint, 96 unit tests, build): passing.
 - Browser tests (Playwright, `tests/e2e/journey.spec.ts`, run with reduced motion): 32/32 on four
   projects (Chromium, Firefox, WebKit iPad, Chromium phone) at `f59f5fc`; 8/8 on Chromium after the

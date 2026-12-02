@@ -538,11 +538,1110 @@
     "text": "Ah… ahh… achoo!",
     "spoken": "Ah... ahh... achoo!"
   },
-  "end-oops": {
+  "end-night": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.38,
+    "text": "Bless me! Good night, everyone!",
+    "spoken": "Bless me! Good night, everyone!"
+  },
+  "tip-serve": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.48,
+    "text": "It already matches. Serve it!",
+    "spoken": "It already matches. Serve it!"
+  },
+  "tip-add-1-8": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.83,
+    "text": "Try + Add 1/8.",
+    "spoken": "Try Add one eighth."
+  },
+  "tip-remove-1-8": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.95,
+    "text": "Try − Remove 1/8.",
+    "spoken": "Try Remove one eighth."
+  },
+  "tip-add-2-8": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.85,
+    "text": "Try + Add 2/8.",
+    "spoken": "Try Add two eighths."
+  },
+  "tip-remove-2-8": {
     "speaker": "willa",
     "voice": "af_heart",
     "duration": 1.93,
-    "text": "Oops! Closed! Closed!",
-    "spoken": "Oops! Closed! Closed!"
+    "text": "Try − Remove 2/8.",
+    "spoken": "Try Remove two eighths."
+  },
+  "tip-add-3-8": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.88,
+    "text": "Try + Add 3/8.",
+    "spoken": "Try Add three eighths."
+  },
+  "tip-remove-3-8": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.03,
+    "text": "Try − Remove 3/8.",
+    "spoken": "Try Remove three eighths."
+  },
+  "tip-add-4-8": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.9,
+    "text": "Try + Add 4/8.",
+    "spoken": "Try Add four eighths."
+  },
+  "tip-remove-4-8": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.03,
+    "text": "Try − Remove 4/8.",
+    "spoken": "Try Remove four eighths."
+  },
+  "tip-undo-0": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 3.65,
+    "text": "These cards can’t make 5/8 now. Try Undo.",
+    "spoken": "These cards can’t make five eighths now. Try Undo."
+  },
+  "want-nibbles": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 3.18,
+    "text": "Count Nibbles wanted 5/8.",
+    "spoken": "Count Nibbles wanted five eighths."
+  },
+  "made-0-8": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.48,
+    "text": "You made 0/8.",
+    "spoken": "You made zero eighths."
+  },
+  "made-1-8": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.23,
+    "text": "You made 1/8.",
+    "spoken": "You made one eighth."
+  },
+  "made-2-8": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.15,
+    "text": "You made 2/8.",
+    "spoken": "You made two eighths."
+  },
+  "made-3-8": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.3,
+    "text": "You made 3/8.",
+    "spoken": "You made three eighths."
+  },
+  "made-4-8": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.23,
+    "text": "You made 4/8.",
+    "spoken": "You made four eighths."
+  },
+  "made-6-8": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.2,
+    "text": "You made 6/8.",
+    "spoken": "You made six eighths."
+  },
+  "made-7-8": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.3,
+    "text": "You made 7/8.",
+    "spoken": "You made seven eighths."
+  },
+  "made-8-8": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.28,
+    "text": "You made 8/8.",
+    "spoken": "You made eight eighths."
+  },
+  "made-9-8": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.33,
+    "text": "You made 9/8.",
+    "spoken": "You made nine eighths."
+  },
+  "made-10-8": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.28,
+    "text": "You made 10/8.",
+    "spoken": "You made ten eighths."
+  },
+  "tip-add-1-10": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.85,
+    "text": "Try + Add 1/10.",
+    "spoken": "Try Add one tenth."
+  },
+  "tip-remove-1-10": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.05,
+    "text": "Try − Remove 1/10.",
+    "spoken": "Try Remove one tenth."
+  },
+  "tip-add-2-10": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.85,
+    "text": "Try + Add 2/10.",
+    "spoken": "Try Add two tenths."
+  },
+  "tip-remove-2-10": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.98,
+    "text": "Try − Remove 2/10.",
+    "spoken": "Try Remove two tenths."
+  },
+  "tip-add-4-10": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.9,
+    "text": "Try + Add 4/10.",
+    "spoken": "Try Add four tenths."
+  },
+  "tip-remove-4-10": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.13,
+    "text": "Try − Remove 4/10.",
+    "spoken": "Try Remove four tenths."
+  },
+  "tip-add-5-10": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.03,
+    "text": "Try + Add 5/10.",
+    "spoken": "Try Add five tenths."
+  },
+  "tip-remove-5-10": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.17,
+    "text": "Try − Remove 5/10.",
+    "spoken": "Try Remove five tenths."
+  },
+  "tip-undo-1": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 3.63,
+    "text": "These cards can’t make 3/10 now. Try Undo.",
+    "spoken": "These cards can’t make three tenths now. Try Undo."
+  },
+  "want-bolt": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.7,
+    "text": "Bolt wanted 3/10.",
+    "spoken": "Bolt wanted three tenths."
+  },
+  "made-0-10": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.4,
+    "text": "You made 0/10.",
+    "spoken": "You made zero tenths."
+  },
+  "made-1-10": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.35,
+    "text": "You made 1/10.",
+    "spoken": "You made one tenth."
+  },
+  "made-2-10": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.25,
+    "text": "You made 2/10.",
+    "spoken": "You made two tenths."
+  },
+  "made-4-10": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.33,
+    "text": "You made 4/10.",
+    "spoken": "You made four tenths."
+  },
+  "made-5-10": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.3,
+    "text": "You made 5/10.",
+    "spoken": "You made five tenths."
+  },
+  "made-6-10": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.2,
+    "text": "You made 6/10.",
+    "spoken": "You made six tenths."
+  },
+  "made-7-10": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.4,
+    "text": "You made 7/10.",
+    "spoken": "You made seven tenths."
+  },
+  "made-8-10": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.28,
+    "text": "You made 8/10.",
+    "spoken": "You made eight tenths."
+  },
+  "made-9-10": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.38,
+    "text": "You made 9/10.",
+    "spoken": "You made nine tenths."
+  },
+  "made-10-10": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.33,
+    "text": "You made 10/10.",
+    "spoken": "You made ten tenths."
+  },
+  "made-11-10": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.58,
+    "text": "You made 11/10.",
+    "spoken": "You made eleven tenths."
+  },
+  "made-12-10": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.33,
+    "text": "You made 12/10.",
+    "spoken": "You made twelve tenths."
+  },
+  "made-13-10": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.58,
+    "text": "You made 13/10.",
+    "spoken": "You made 13 tenths."
+  },
+  "made-14-10": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.53,
+    "text": "You made 14/10.",
+    "spoken": "You made 14 tenths."
+  },
+  "made-15-10": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.45,
+    "text": "You made 15/10.",
+    "spoken": "You made 15 tenths."
+  },
+  "made-16-10": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.53,
+    "text": "You made 16/10.",
+    "spoken": "You made 16 tenths."
+  },
+  "made-17-10": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.5,
+    "text": "You made 17/10.",
+    "spoken": "You made 17 tenths."
+  },
+  "made-18-10": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.55,
+    "text": "You made 18/10.",
+    "spoken": "You made 18 tenths."
+  },
+  "made-19-10": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.6,
+    "text": "You made 19/10.",
+    "spoken": "You made 19 tenths."
+  },
+  "tip-add-1-9": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.85,
+    "text": "Try + Add 1/9.",
+    "spoken": "Try Add one ninth."
+  },
+  "tip-remove-1-9": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2,
+    "text": "Try − Remove 1/9.",
+    "spoken": "Try Remove one ninth."
+  },
+  "tip-add-2-9": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.83,
+    "text": "Try + Add 2/9.",
+    "spoken": "Try Add two ninths."
+  },
+  "tip-remove-2-9": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.88,
+    "text": "Try − Remove 2/9.",
+    "spoken": "Try Remove two ninths."
+  },
+  "tip-add-4-9": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.83,
+    "text": "Try + Add 4/9.",
+    "spoken": "Try Add four ninths."
+  },
+  "tip-remove-4-9": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.95,
+    "text": "Try − Remove 4/9.",
+    "spoken": "Try Remove four ninths."
+  },
+  "tip-add-5-9": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.88,
+    "text": "Try + Add 5/9.",
+    "spoken": "Try Add five ninths."
+  },
+  "tip-remove-5-9": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.05,
+    "text": "Try − Remove 5/9.",
+    "spoken": "Try Remove five ninths."
+  },
+  "tip-undo-2": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 3.65,
+    "text": "These cards can’t make 7/9 now. Try Undo.",
+    "spoken": "These cards can’t make seven ninths now. Try Undo."
+  },
+  "want-tutu": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 3.2,
+    "text": "Tutu wanted 7/9.",
+    "spoken": "Tutu wanted seven ninths."
+  },
+  "made-0-9": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.48,
+    "text": "You made 0/9.",
+    "spoken": "You made zero ninths."
+  },
+  "made-1-9": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.35,
+    "text": "You made 1/9.",
+    "spoken": "You made one ninth."
+  },
+  "made-2-9": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.15,
+    "text": "You made 2/9.",
+    "spoken": "You made two ninths."
+  },
+  "made-3-9": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.33,
+    "text": "You made 3/9.",
+    "spoken": "You made three ninths."
+  },
+  "made-4-9": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.35,
+    "text": "You made 4/9.",
+    "spoken": "You made four ninths."
+  },
+  "made-5-9": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.33,
+    "text": "You made 5/9.",
+    "spoken": "You made five ninths."
+  },
+  "made-6-9": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.3,
+    "text": "You made 6/9.",
+    "spoken": "You made six ninths."
+  },
+  "made-8-9": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.33,
+    "text": "You made 8/9.",
+    "spoken": "You made eight ninths."
+  },
+  "made-9-9": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.4,
+    "text": "You made 9/9.",
+    "spoken": "You made nine ninths."
+  },
+  "made-10-9": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.3,
+    "text": "You made 10/9.",
+    "spoken": "You made ten ninths."
+  },
+  "made-11-9": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.58,
+    "text": "You made 11/9.",
+    "spoken": "You made eleven ninths."
+  },
+  "made-12-9": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.3,
+    "text": "You made 12/9.",
+    "spoken": "You made twelve ninths."
+  },
+  "tip-add-2-12": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.95,
+    "text": "Try + Add 2/12.",
+    "spoken": "Try Add two twelfths."
+  },
+  "tip-remove-2-12": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.05,
+    "text": "Try − Remove 2/12.",
+    "spoken": "Try Remove two twelfths."
+  },
+  "tip-add-5-12": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.08,
+    "text": "Try + Add 5/12.",
+    "spoken": "Try Add five twelfths."
+  },
+  "tip-remove-5-12": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.17,
+    "text": "Try − Remove 5/12.",
+    "spoken": "Try Remove five twelfths."
+  },
+  "tip-add-9-12": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.08,
+    "text": "Try + Add 9/12.",
+    "spoken": "Try Add nine twelfths."
+  },
+  "tip-remove-9-12": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.17,
+    "text": "Try − Remove 9/12.",
+    "spoken": "Try Remove nine twelfths."
+  },
+  "tip-undo-3": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 3.8,
+    "text": "These cards can’t make 7/12 now. Try Undo.",
+    "spoken": "These cards can’t make seven twelfths now. Try Undo."
+  },
+  "want-howlie": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.98,
+    "text": "Howlie wanted 7/12.",
+    "spoken": "Howlie wanted seven twelfths."
+  },
+  "made-0-12": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.55,
+    "text": "You made 0/12.",
+    "spoken": "You made zero twelfths."
+  },
+  "made-2-12": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.35,
+    "text": "You made 2/12.",
+    "spoken": "You made two twelfths."
+  },
+  "made-3-12": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.48,
+    "text": "You made 3/12.",
+    "spoken": "You made three twelfths."
+  },
+  "made-4-12": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.4,
+    "text": "You made 4/12.",
+    "spoken": "You made four twelfths."
+  },
+  "made-5-12": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.4,
+    "text": "You made 5/12.",
+    "spoken": "You made five twelfths."
+  },
+  "made-6-12": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.28,
+    "text": "You made 6/12.",
+    "spoken": "You made six twelfths."
+  },
+  "made-9-12": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.48,
+    "text": "You made 9/12.",
+    "spoken": "You made nine twelfths."
+  },
+  "made-11-12": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.78,
+    "text": "You made 11/12.",
+    "spoken": "You made eleven twelfths."
+  },
+  "made-12-12": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.42,
+    "text": "You made 12/12.",
+    "spoken": "You made twelve twelfths."
+  },
+  "made-14-12": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.7,
+    "text": "You made 14/12.",
+    "spoken": "You made 14 twelfths."
+  },
+  "made-16-12": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.63,
+    "text": "You made 16/12.",
+    "spoken": "You made 16 twelfths."
+  },
+  "tip-add-2-5": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.88,
+    "text": "Try + Add 2/5.",
+    "spoken": "Try Add two fifths."
+  },
+  "tip-remove-2-5": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.98,
+    "text": "Try − Remove 2/5.",
+    "spoken": "Try Remove two fifths."
+  },
+  "tip-add-3-5": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.93,
+    "text": "Try + Add 3/5.",
+    "spoken": "Try Add three fifths."
+  },
+  "tip-remove-3-5": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.05,
+    "text": "Try − Remove 3/5.",
+    "spoken": "Try Remove three fifths."
+  },
+  "tip-add-4-5": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.9,
+    "text": "Try + Add 4/5.",
+    "spoken": "Try Add four fifths."
+  },
+  "tip-remove-4-5": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.08,
+    "text": "Try − Remove 4/5.",
+    "spoken": "Try Remove four fifths."
+  },
+  "tip-undo-4": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 3.53,
+    "text": "These cards can’t make 1/5 now. Try Undo.",
+    "spoken": "These cards can’t make one fifth now. Try Undo."
+  },
+  "want-bonnie": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 3.3,
+    "text": "Bonnie Bones wanted 1/5.",
+    "spoken": "Bonnie Bones wanted one fifth."
+  },
+  "made-0-5": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.55,
+    "text": "You made 0/5.",
+    "spoken": "You made zero fifths."
+  },
+  "made-2-5": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.2,
+    "text": "You made 2/5.",
+    "spoken": "You made two fifths."
+  },
+  "made-3-5": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.4,
+    "text": "You made 3/5.",
+    "spoken": "You made three fifths."
+  },
+  "made-4-5": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.33,
+    "text": "You made 4/5.",
+    "spoken": "You made four fifths."
+  },
+  "made-5-5": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.3,
+    "text": "You made 5/5.",
+    "spoken": "You made five fifths."
+  },
+  "made-6-5": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.3,
+    "text": "You made 6/5.",
+    "spoken": "You made six fifths."
+  },
+  "made-7-5": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.4,
+    "text": "You made 7/5.",
+    "spoken": "You made seven fifths."
+  },
+  "made-9-5": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.35,
+    "text": "You made 9/5.",
+    "spoken": "You made nine fifths."
+  },
+  "tip-add-1-3": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.75,
+    "text": "Try + Add 1/3.",
+    "spoken": "Try Add one third."
+  },
+  "tip-remove-1-3": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.98,
+    "text": "Try − Remove 1/3.",
+    "spoken": "Try Remove one third."
+  },
+  "tip-add-2-3": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.88,
+    "text": "Try + Add 2/3.",
+    "spoken": "Try Add two thirds."
+  },
+  "tip-remove-2-3": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2,
+    "text": "Try − Remove 2/3.",
+    "spoken": "Try Remove two thirds."
+  },
+  "tip-add-3-3": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.9,
+    "text": "Try + Add 3/3.",
+    "spoken": "Try Add three thirds."
+  },
+  "tip-remove-3-3": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.05,
+    "text": "Try − Remove 3/3.",
+    "spoken": "Try Remove three thirds."
+  },
+  "tip-undo-5": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 3.63,
+    "text": "These cards can’t make 4/3 now. Try Undo.",
+    "spoken": "These cards can’t make four thirds now. Try Undo."
+  },
+  "want-zuzu": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 3.05,
+    "text": "Zuzu wanted 4/3.",
+    "spoken": "Zuzu wanted four thirds."
+  },
+  "made-0-3": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.55,
+    "text": "You made 0/3.",
+    "spoken": "You made zero thirds."
+  },
+  "made-1-3": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.38,
+    "text": "You made 1/3.",
+    "spoken": "You made one third."
+  },
+  "made-2-3": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.3,
+    "text": "You made 2/3.",
+    "spoken": "You made two thirds."
+  },
+  "made-3-3": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.42,
+    "text": "You made 3/3.",
+    "spoken": "You made three thirds."
+  },
+  "made-5-3": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.4,
+    "text": "You made 5/3.",
+    "spoken": "You made five thirds."
+  },
+  "made-6-3": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.33,
+    "text": "You made 6/3.",
+    "spoken": "You made six thirds."
+  },
+  "tip-add-1-6": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.88,
+    "text": "Try + Add 1/6.",
+    "spoken": "Try Add one sixth."
+  },
+  "tip-remove-1-6": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.05,
+    "text": "Try − Remove 1/6.",
+    "spoken": "Try Remove one sixth."
+  },
+  "tip-add-3-6": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.98,
+    "text": "Try + Add 3/6.",
+    "spoken": "Try Add three sixths."
+  },
+  "tip-remove-3-6": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.1,
+    "text": "Try − Remove 3/6.",
+    "spoken": "Try Remove three sixths."
+  },
+  "tip-add-5-6": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.03,
+    "text": "Try + Add 5/6.",
+    "spoken": "Try Add five sixths."
+  },
+  "tip-remove-5-6": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.17,
+    "text": "Try − Remove 5/6.",
+    "spoken": "Try Remove five sixths."
+  },
+  "tip-undo-6": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 3.78,
+    "text": "These cards can’t make 5/6 now. Try Undo.",
+    "spoken": "These cards can’t make five sixths now. Try Undo."
+  },
+  "want-snaggle": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 3.03,
+    "text": "Snaggle wanted 5/6.",
+    "spoken": "Snaggle wanted five sixths."
+  },
+  "made-0-6": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.45,
+    "text": "You made 0/6.",
+    "spoken": "You made zero sixths."
+  },
+  "made-1-6": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.33,
+    "text": "You made 1/6.",
+    "spoken": "You made one sixth."
+  },
+  "made-2-6": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.17,
+    "text": "You made 2/6.",
+    "spoken": "You made two sixths."
+  },
+  "made-3-6": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.33,
+    "text": "You made 3/6.",
+    "spoken": "You made three sixths."
+  },
+  "made-4-6": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.3,
+    "text": "You made 4/6.",
+    "spoken": "You made four sixths."
+  },
+  "made-6-6": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.2,
+    "text": "You made 6/6.",
+    "spoken": "You made six sixths."
+  },
+  "made-7-6": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.4,
+    "text": "You made 7/6.",
+    "spoken": "You made seven sixths."
+  },
+  "made-8-6": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.3,
+    "text": "You made 8/6.",
+    "spoken": "You made eight sixths."
+  },
+  "made-9-6": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.3,
+    "text": "You made 9/6.",
+    "spoken": "You made nine sixths."
+  },
+  "made-10-6": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.35,
+    "text": "You made 10/6.",
+    "spoken": "You made ten sixths."
+  },
+  "tip-add-2-7": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 1.95,
+    "text": "Try + Add 2/7.",
+    "spoken": "Try Add two sevenths."
+  },
+  "tip-remove-2-7": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.13,
+    "text": "Try − Remove 2/7.",
+    "spoken": "Try Remove two sevenths."
+  },
+  "tip-add-4-7": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.03,
+    "text": "Try + Add 4/7.",
+    "spoken": "Try Add four sevenths."
+  },
+  "tip-remove-4-7": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.2,
+    "text": "Try − Remove 4/7.",
+    "spoken": "Try Remove four sevenths."
+  },
+  "tip-add-5-7": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.13,
+    "text": "Try + Add 5/7.",
+    "spoken": "Try Add five sevenths."
+  },
+  "tip-remove-5-7": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 2.28,
+    "text": "Try − Remove 5/7.",
+    "spoken": "Try Remove five sevenths."
+  },
+  "tip-undo-7": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 3.8,
+    "text": "These cards can’t make 4/7 now. Try Undo.",
+    "spoken": "These cards can’t make four sevenths now. Try Undo."
+  },
+  "want-hissa": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.9,
+    "text": "Hissa wanted 4/7.",
+    "spoken": "Hissa wanted four sevenths."
+  },
+  "made-0-7": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.63,
+    "text": "You made 0/7.",
+    "spoken": "You made zero sevenths."
+  },
+  "made-1-7": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.5,
+    "text": "You made 1/7.",
+    "spoken": "You made one seventh."
+  },
+  "made-2-7": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.3,
+    "text": "You made 2/7.",
+    "spoken": "You made two sevenths."
+  },
+  "made-3-7": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.5,
+    "text": "You made 3/7.",
+    "spoken": "You made three sevenths."
+  },
+  "made-5-7": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.35,
+    "text": "You made 5/7.",
+    "spoken": "You made five sevenths."
+  },
+  "made-6-7": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.28,
+    "text": "You made 6/7.",
+    "spoken": "You made six sevenths."
+  },
+  "made-7-7": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.55,
+    "text": "You made 7/7.",
+    "spoken": "You made seven sevenths."
+  },
+  "made-8-7": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.4,
+    "text": "You made 8/7.",
+    "spoken": "You made eight sevenths."
+  },
+  "made-10-7": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.5,
+    "text": "You made 10/7.",
+    "spoken": "You made ten sevenths."
+  },
+  "made-12-7": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.42,
+    "text": "You made 12/7.",
+    "spoken": "You made twelve sevenths."
   }
 }
