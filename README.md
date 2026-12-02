@@ -37,6 +37,11 @@ npm run dev            # http://localhost:5173
 | `npm run assets:sprites` | GIF + WebP sprites, every character × state (needs `npm run dev`) |
 | `npm run assets:voice` | Rebuild voice-over with Kokoro-82M (installs its tool in `design/audio/`) |
 
+**Screen jump (for testing):** add `?dev=1` to the URL (e.g.
+<https://witchcraft-six.vercel.app/?dev=1>) for a small **Dev** tab on the left edge that jumps to
+the title, intro, tutorial, any café order (earlier orders counted as served) or the ending.
+Without the parameter players never see it.
+
 ## Project map
 
 ```

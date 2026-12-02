@@ -38,6 +38,7 @@ const PAIRS: ReadonlyArray<readonly [string, string, string, number]> = [
   ['ending speaker name', '#ffd66b', '#0a081c', 4.5],
   ['ending sound caption', '#e9e0ff', '#0a081c', 4.5],
   ['end card title on parchment', '#3a2760', '#ecdab4', 4.5],
+  ['dev screen-jump button', '#fff3d6', '#1f1734', 4.5],
   // Painted buttons: label colour vs the darkest/lightest sampled face pixel in the label zone.
   ['gold button label (worst case)', '#1d1531', '#fcb203', 4.5],
   ['mint button label (worst case)', '#1d1531', '#35ce74', 4.5],

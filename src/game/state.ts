@@ -82,6 +82,14 @@ export interface GameState {
   readonly noticeSeq: number;
 }
 
+/** Where the developer screen jump (`?dev=1`) can go. `order` is 0-based. */
+export type DevJumpTarget =
+  | { readonly screen: 'title' }
+  | { readonly screen: 'intro' }
+  | { readonly screen: 'tutorial' }
+  | { readonly screen: 'order'; readonly index: number }
+  | { readonly screen: 'ending' };
+
 export type GameAction =
   | { readonly type: 'NEW_GAME' }
   | { readonly type: 'REPLAY_INTRO' }
@@ -99,7 +107,9 @@ export type GameAction =
   | { readonly type: 'CLOSE_OVERLAY' }
   | { readonly type: 'UPDATE_SETTINGS'; readonly settings: Partial<Settings> }
   | { readonly type: 'GO_TO_TITLE' }
-  | { readonly type: 'DISMISS_NOTICE' };
+  | { readonly type: 'DISMISS_NOTICE' }
+  /** Developer screen jump (only offered with `?dev=1`): fresh progress up to that screen. */
+  | { readonly type: 'DEV_JUMP'; readonly target: DevJumpTarget };
 
 export const DEFAULT_SETTINGS: Settings = {
   sound: true,

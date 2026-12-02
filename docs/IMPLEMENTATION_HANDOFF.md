@@ -47,6 +47,7 @@ and invariants: [CLAUDE.md](../CLAUDE.md). Rules: [GAME_RULES.md](GAME_RULES.md)
 | Voice-over lines → clips | `src/content/voice.ts`, then `npm run assets:voice` |
 | Phase timings | `src/content/timings.ts` (pour 3.6 s, order 2.6 s, serve 2.2 s, success 2.8 s) |
 | Ending (lines, shots, beats, crowd spots, tag words) | `src/content/ending.ts` (voice slots follow the clip lengths) |
+| Screen jump for testing (`?dev=1`) | `src/app/DevJump.tsx` → the `DEV_JUMP` action in `src/game/reducer.ts` |
 | Gameplay rules | `src/game/rules.ts`, `src/game/reducer.ts` (the only authority) |
 | Art | `design/art/source/` → `npm run assets:art` → `public/assets/art/` + manifest |
 
@@ -65,7 +66,9 @@ redeploy never shows stale art; versioned files are cached for a year (`vercel.j
   clips were not listened to in a browser (headless); they were built with Kokoro and their
   lengths checked against the timeline. Browser test: the full journey on Chromium passed
   (8 orders → ending → Skip → "Orders 8/8 · Coins 24", focus on Play again, Play again → intro);
-  the other browser tests and projects were not re-run for this change.
+  the other browser tests and projects were not re-run for this change. The `?dev=1` screen jump:
+  3 reducer tests, and checked on the production build in Chromium (no tab without the
+  parameter; order 5 → café with 12 coins; Ending → Skip → "Orders 8/8 · Coins 24"; no errors).
 - Before that: `npm run validate` (typecheck, lint, 96 unit tests, build): passing.
 - Browser tests (Playwright, `tests/e2e/journey.spec.ts`, run with reduced motion): 32/32 on four
   projects (Chromium, Firefox, WebKit iPad, Chromium phone) at `f59f5fc`; 8/8 on Chromium after the

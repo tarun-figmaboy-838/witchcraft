@@ -77,6 +77,20 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'GO_TO_TITLE': {
       return enterPhase({ ...state, overlay: 'none', resumePhase: null }, 'title');
     }
+    case 'DEV_JUMP': {
+      // A consistent game at that point: every earlier order served and its coins collected (coins
+      // stay derived from claims). The token keeps counting so older timers stay stale.
+      const fresh: GameState = { ...createInitialState(state.settings), phaseToken: state.phaseToken };
+      const target = action.target;
+      if (target.screen === 'title' || target.screen === 'intro') return enterPhase(fresh, target.screen);
+      if (target.screen === 'tutorial') return enterPhase({ ...fresh, introSeen: true }, 'tutorial');
+      const upTo = target.screen === 'ending' ? ORDER_COUNT : Math.min(ORDER_COUNT - 1, Math.max(0, Math.floor(target.index)));
+      const served = Array.from({ length: ORDER_COUNT }, (_, k) => k < upTo);
+      return enterPhase(
+        { ...fresh, introSeen: true, tutorialDone: true, orderIndex: Math.min(upTo, ORDER_COUNT - 1), completed: served, claimed: served },
+        target.screen === 'ending' ? 'complete' : 'orderDialogue',
+      );
+    }
 
     // ---- Timed phases ----------------------------------------------------------------------
     case 'PHASE_TIMER_DONE': {

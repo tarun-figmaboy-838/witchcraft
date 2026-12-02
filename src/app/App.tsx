@@ -15,6 +15,7 @@ import { TitleScene } from '../scenes/TitleScene';
 // The tutorial is part of the main bundle: the intro hands over to it with no loading frame
 // (a lazy screen shows the full-screen fallback for a moment, which flashed).
 import TutorialScene from '../scenes/TutorialScene';
+import { DEV_MODE, DevJump } from './DevJump';
 import { Overlays } from './Overlays';
 
 // The 3D intro is split out so the title screen appears quickly.
@@ -116,6 +117,7 @@ export function App() {
         </Suspense>
         <Overlays />
         <MagicFx />
+        {DEV_MODE && <DevJump />}
       </div>
     </GameProvider>
   );

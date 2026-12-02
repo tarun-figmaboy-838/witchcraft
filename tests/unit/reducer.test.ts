@@ -273,3 +273,34 @@ describe('replaying the intro', () => {
     expect(state.history).toHaveLength(1);
   });
 });
+
+describe('developer screen jump (?dev=1)', () => {
+  it('jumps to an order with every earlier order served and paid', () => {
+    const state = run(createInitialState(), { type: 'DEV_JUMP', target: { screen: 'order', index: 4 } });
+    expect(state.phase).toBe('orderDialogue');
+    expect(state.orderIndex).toBe(4);
+    expect(selectCompletedCount(state)).toBe(4);
+    expect(selectCoins(state)).toBe(12);
+    expect(state.history).toEqual([]);
+  });
+
+  it('jumps to the ending at 8/8 and 24 coins', () => {
+    const state = run(createInitialState(), { type: 'DEV_JUMP', target: { screen: 'ending' } });
+    expect(state.phase).toBe('complete');
+    expect(selectCompletedCount(state)).toBe(8);
+    expect(selectCoins(state)).toBe(24);
+  });
+
+  it('starts fresh, keeps settings, and leaves older timers stale', () => {
+    let state = startAtFirstOrder();
+    state = run(state, { type: 'UPDATE_SETTINGS', settings: { music: false } });
+    const oldToken = state.phaseToken;
+    state = run(state, { type: 'DEV_JUMP', target: { screen: 'tutorial' } });
+    expect(state.phase).toBe('tutorial');
+    expect(state.settings.music).toBe(false);
+    expect(selectCoins(state)).toBe(0);
+    expect(gameReducer(state, { type: 'PHASE_TIMER_DONE', token: oldToken })).toBe(state);
+    // Out-of-range orders clamp to the last one.
+    expect(run(state, { type: 'DEV_JUMP', target: { screen: 'order', index: 99 } }).orderIndex).toBe(ORDERS.length - 1);
+  });
+});

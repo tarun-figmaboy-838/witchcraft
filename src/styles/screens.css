@@ -576,3 +576,35 @@
   .banner.is-ready .play-btn { animation: none; opacity: 1; }
   .banner__spark { animation: none; }
 }
+
+/* ---------------------------------------------------------------- developer screen jump (?dev=1) */
+.devjump { position: fixed; left: 8px; top: 50%; z-index: 95; translate: 0 -50%; display: flex; align-items: center; gap: 8px; font: 800 0.9rem/1.2 var(--font-ui); }
+.devjump button {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 2px solid #ffd66b;
+  border-radius: 12px;
+  background: #1f1734;
+  color: #fff3d6;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.devjump button:hover { background: #2e2350; }
+.devjump button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.devjump__toggle { opacity: 0.85; }
+.devjump__menu {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  width: min(360px, calc(100vw - 90px));
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  padding: 10px;
+  border: 2px solid rgba(217, 182, 111, 0.6);
+  border-radius: 16px;
+  background: rgba(10, 8, 28, 0.94);
+}
+.devjump__menu .devjump__ending { grid-column: 1 / -1; text-align: center; }
+
