@@ -509,6 +509,52 @@ function crop(img, box) {
 
 const toSharp = (img) => sharp(img.data, { raw: { width: img.width, height: img.height, channels: 4 } });
 
+/** Spread the colour of visible pixels out under the transparent ones (a few pixels deep), so no
+ *  filter can blend the background key colour into the edge. Alpha is unchanged. */
+function bleedColour(data, w, h, depth = 6) {
+  const filled = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i += 1) filled[i] = data[i * 4 + 3] >= 16 ? 1 : 0;
+  for (let pass = 0; pass < depth; pass += 1) {
+    const next = filled.slice();
+    for (let y = 0; y < h; y += 1) {
+      for (let x = 0; x < w; x += 1) {
+        const i = y * w + x;
+        if (filled[i]) continue;
+        let r = 0, g = 0, b = 0, n = 0;
+        for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          const j = ny * w + nx;
+          if (!filled[j]) continue;
+          r += data[j * 4]; g += data[j * 4 + 1]; b += data[j * 4 + 2]; n += 1;
+        }
+        if (n === 0) continue;
+        data[i * 4] = r / n; data[i * 4 + 1] = g / n; data[i * 4 + 2] = b / n;
+        next[i] = 1;
+      }
+    }
+    filled.set(next);
+  }
+  return data;
+}
+
+/** A character frame upscaled: colour (bled under the transparent pixels, then gently sharpened)
+ *  and alpha (only resampled, so the outline stays smooth) scaled apart and joined again. */
+async function upscaleFrame(rgba, w, h, W, H) {
+  const src = bleedColour(Buffer.from(rgba), w, h);
+  const raw = { raw: { width: w, height: h, channels: 4 } };
+  const rgb = await sharp(src, raw).removeAlpha().resize(W, H, { kernel: 'lanczos3' }).sharpen({ sigma: 0.6, m1: 0.4, m2: 0.8 }).raw().toBuffer();
+  const alpha = await sharp(src, raw).extractChannel(3).resize(W, H, { kernel: 'lanczos3' }).raw().toBuffer();
+  const out = Buffer.alloc(W * H * 4);
+  for (let i = 0; i < W * H; i += 1) {
+    out[i * 4] = rgb[i * 3];
+    out[i * 4 + 1] = rgb[i * 3 + 1];
+    out[i * 4 + 2] = rgb[i * 3 + 2];
+    out[i * 4 + 3] = alpha[i] < 6 ? 0 : alpha[i];
+  }
+  return out;
+}
+
 async function writeWebp(img, rel, { maxWidth, quality = 86, alpha = true, exact = false } = {}) {
   const file = path.join(OUT, `${rel}.webp`);
   await mkdir(path.dirname(file), { recursive: true });
@@ -522,7 +568,7 @@ async function writeWebp(img, rel, { maxWidth, quality = 86, alpha = true, exact
   if (!alpha) pipeline = pipeline.removeAlpha();
   // exact: keep the colour under transparent pixels (else the encoder may refill it, and lossy
   // half-resolution colour bleeds that into the visible edge).
-  await pipeline.webp({ quality, alphaQuality: 90, effort: 5, exact }).toFile(file);
+  await pipeline.webp({ quality, alphaQuality: quality >= 92 ? 100 : 90, effort: 5, exact }).toFile(file);
   return { src: `assets/art/${rel}.webp`, width, height };
 }
 
@@ -1044,18 +1090,17 @@ async function run() {
         continue;
       }
       const aligned = alignFrames(img, boxes);
-      // Each pose is only ~400 px tall in the sheet but shown up to ~550 px: upscale once here with a
-      // high-quality filter + light sharpening (crisper than the browser stretching it on screen).
+      // Each pose is only ~400 px tall in the sheet but shown much bigger: upscale once here with a
+      // high-quality filter (crisper than the browser stretching it on screen). Colour and alpha are
+      // scaled apart: the colour is first spread out under the transparent pixels (they still held
+      // the key colour, which the filter blended into the edge as a magenta / green fringe) and
+      // gently sharpened; the alpha is only resampled (sharpening it made jagged, ringing outlines).
       const k = job.upscale ?? 1.6;
       if (k !== 1) {
         const W = Math.round(aligned.width * k);
         const H = Math.round(aligned.height * k);
         for (const f of aligned.frames) {
-          f.data = await sharp(f.data, { raw: { width: f.width, height: f.height, channels: 4 } })
-            .resize(W, H, { kernel: 'lanczos3' })
-            .sharpen({ sigma: 0.6, m1: 0.6, m2: 1.2 })
-            .raw()
-            .toBuffer();
+          f.data = await upscaleFrame(f.data, f.width, f.height, W, H);
           f.width = W;
           f.height = H;
           f.top = Math.round(f.top * k);
@@ -1077,7 +1122,9 @@ async function run() {
       });
       const frames = {};
       for (let i = 0; i < names.length; i += 1) {
-        frames[names[i]] = (await writeWebp(aligned.frames[i], `characters/${job.id}/${names[i]}`)).src;
+        // Characters are shown big: higher quality, lossless-quality alpha, and the bled colour under
+        // the transparent pixels kept (exact), so lossy colour never pulls a dark rim into the edge.
+        frames[names[i]] = (await writeWebp(aligned.frames[i], `characters/${job.id}/${names[i]}`, { quality: 92, exact: true })).src;
       }
       // A back-view walk needs two different steps. If the second painted step is missing (Bolt's
       // second back frame is his doorbell ring) or nearly the same as the first, use the first step
@@ -1086,7 +1133,7 @@ async function run() {
       const backBIndex = names.indexOf('back-b');
       const backB = backBIndex >= 0 ? aligned.frames[backBIndex] : null;
       if (backA && (!backB || legDifference(backA, backB) < 0.1)) {
-        frames['back-b'] = (await writeWebp(mirrorAbout(backA, aligned.footX, aligned.baselineY), `characters/${job.id}/back-b`)).src;
+        frames['back-b'] = (await writeWebp(mirrorAbout(backA, aligned.footX, aligned.baselineY), `characters/${job.id}/back-b`, { quality: 92, exact: true })).src;
         console.log(`  ${job.id}: back-b = mirrored back-a (${backB ? 'steps too similar' : 'no second back step'})`);
       }
       const idle = aligned.frames[0];

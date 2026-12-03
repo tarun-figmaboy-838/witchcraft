@@ -1163,3 +1163,23 @@
 /* The amount chip is already big lettering: a slightly tighter stack. */
 .bubble__amount .sfrac__num,
 .bubble__amount .sfrac__den { font-size: 0.74em; }
+
+/* ================================================================ focus words in dialogue
+ * Amounts, + Add / − Remove, Undo / Serve, key ideas ("too much", "top number") and potion names
+ * stand out in speech bubbles (components/emphasis.ts): their own colour (Add green and Remove red,
+ * like the buttons), bold, and a soft marker behind. Every colour keeps ≥ 4.5:1 on the plain,
+ * happy and oops bubbles, marker included (tests/unit/contrast.test.ts).
+ */
+:is(.bubble, .practice__line) .kw {
+  font-weight: 900;
+  border-radius: 0.3em;
+  padding: 0 0.14em;
+  margin: 0 -0.04em;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+:is(.bubble, .practice__line) .kw--frac { color: #5a24a8; }
+:is(.bubble, .practice__line) .kw--add { color: #0f5c32; }
+:is(.bubble, .practice__line) .kw--remove { color: #8f1730; }
+:is(.bubble, .practice__line) .kw--action { color: #164c82; }
+:is(.bubble, .practice__line) .kw--idea { color: #733900; }
+:is(.bubble, .practice__line) .kw--potion { color: #7a2280; }

@@ -31,6 +31,12 @@ const PAIRS: ReadonlyArray<readonly [string, string, string, number]> = [
   ['target tag', '#3a1f03', '#ffe59a', 4.5],
   ['gap tag', '#6b1a2c', '#ffd9de', 4.5],
   ['amount chip', '#2d1f55', '#e5d9fb', 4.5],
+  ['focus word: amount (oops bubble + marker, worst case)', '#5a24a8', '#e2bdd6', 4.5],
+  ['focus word: + Add (oops bubble + marker, worst case)', '#0f5c32', '#d7c5c5', 4.5],
+  ['focus word: − Remove (oops bubble + marker, worst case)', '#8f1730', '#e9bbc5', 4.5],
+  ['focus word: Undo / Serve (oops bubble + marker, worst case)', '#164c82', '#d8c3d0', 4.5],
+  ['focus word: idea (oops bubble + marker, worst case)', '#733900', '#e5c0be', 4.5],
+  ['focus word: potion name (oops bubble + marker, worst case)', '#7a2280', '#e6bdd0', 4.5],
   ['coin counter', '#fff3d0', '#271c45', 4.5],
   ['caption on intro scrim', '#fff3d6', '#0a081c', 4.5],
   // Ending subtitles and sound captions on their dark plates (night sky behind the plate).

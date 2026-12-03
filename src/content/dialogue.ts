@@ -24,6 +24,18 @@ export const ORDER_REQUESTS: Readonly<Record<CustomerId, OrderRequest>> = {
   hissa: { amount: '3/7 cup', text: 'My jug has too little. Can you make it just right?', retryText: 'Sss… still too little. Just right, please?' },
 };
 
+/**
+ * Focus words in speech bubbles (coloured, bold, a soft marker — components/emphasis.ts): amounts
+ * (any fraction) are found by themselves; these are the actions (the "+" / "−" before Add / Remove
+ * go with them) and the ideas (two-word phrases). A potion's name ("… Potion") stands out too.
+ */
+export const EMPHASIS = {
+  add: ['add'],
+  remove: ['remove'],
+  action: ['undo', 'serve'],
+  ideas: [['too', 'much'], ['too', 'little'], ['too', 'many'], ['just', 'right'], ['top', 'number'], ['bottom', 'number'], ['equal', 'parts'], ['1', 'cup']],
+} as const;
+
 /** Second-miss hints (one per customer), from the concept sheet. */
 export const SECOND_MISS_HINTS: Readonly<Record<CustomerId, string>> = {
   nibbles: 'No portion is 5/8. Which two make 5/8?',

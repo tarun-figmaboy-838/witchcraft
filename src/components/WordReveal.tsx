@@ -4,6 +4,7 @@
  * `seconds`. Screen readers get the whole line at once; reduced motion shows it immediately (CSS).
  */
 import type { CSSProperties } from 'react';
+import { segmentLine } from './emphasis';
 import { FractionText } from './StackedFraction';
 
 interface Props {
@@ -17,18 +18,18 @@ interface Props {
 }
 
 export function WordReveal({ text, seconds, className, delay = 0, times }: Props) {
-  const words = text.split(/(\s+)/).filter((w) => w.length > 0);
-  const count = words.filter((w) => !/^\s+$/.test(w)).length || 1;
+  // Words, spaces, and focus phrases kept whole (amounts, + Add, "too much": CSS .kw in bubbles).
+  const pieces = segmentLine(text);
+  const count = pieces.reduce((n, p) => n + p.words, 0) || 1;
   // Even pacing: finish a little before the voice does (people read slightly ahead of speech).
   const step = (Math.max(0.6, seconds) * 0.88) / count;
-  let index = 0;
-  const parts = words.map((w, i) => {
-    if (/^\s+$/.test(w)) return <span key={i}> </span>;
-    const at = delay + (times?.[index] ?? index * step);
-    index += 1;
+  const parts = pieces.map((piece, i) => {
+    if (piece.words === 0) return <span key={i}> </span>;
+    // A phrase pops in when its first word is said.
+    const at = delay + (times?.[piece.first] ?? piece.first * step);
     return (
-      <span key={i} className="word" style={{ ['--d' as string]: `${at.toFixed(3)}s` } as CSSProperties}>
-        <FractionText text={w} />
+      <span key={i} className={`word${piece.kind ? ` kw kw--${piece.kind}` : ''}`} style={{ ['--d' as string]: `${at.toFixed(3)}s` } as CSSProperties}>
+        <FractionText text={piece.text} />
       </span>
     );
   });

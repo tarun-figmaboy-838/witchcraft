@@ -4,6 +4,7 @@
  * get the plain "3/5".
  */
 import { Fragment } from 'react';
+import { segmentLine } from './emphasis';
 
 export function StackedFraction({ num, den }: { readonly num: string; readonly den: string }) {
   return (
@@ -28,6 +29,23 @@ export function FractionText({ text }: { readonly text: string }) {
         const m = /^(\d+)\/(\d+)$/.exec(part);
         return m ? <StackedFraction key={i} num={m[1]!} den={m[2]!} /> : <Fragment key={i}>{part}</Fragment>;
       })}
+    </>
+  );
+}
+
+/** A dialogue line shown at once: fractions stacked, focus words marked (as in WordReveal). */
+export function DialogueText({ text }: { readonly text: string }) {
+  return (
+    <>
+      {segmentLine(text).map((piece, i) =>
+        piece.kind ? (
+          <span key={i} className={`kw kw--${piece.kind}`}>
+            <FractionText text={piece.text} />
+          </span>
+        ) : (
+          <FractionText key={i} text={piece.text} />
+        ),
+      )}
     </>
   );
 }

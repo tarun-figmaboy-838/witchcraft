@@ -7,7 +7,7 @@ import { CharacterSprite } from '../components/CharacterSprite';
 import { RecipeStrip } from '../components/GameUi';
 import { Icon } from '../components/Icon';
 import { PotionJug } from '../components/PotionJug';
-import { FractionText } from '../components/StackedFraction';
+import { DialogueText } from '../components/StackedFraction';
 import { PortionLineup } from '../components/PortionLineup';
 import { cardColor } from '../game/mix';
 import { BOTTLES_SHOW_MS } from '../content/timings';
@@ -28,7 +28,7 @@ export default function PracticeBench({ onDone }: { readonly onDone: () => void 
       <div className="practice__guide">
         <CharacterSprite id="willa" metre="110px" expression={p.result?.correct ? 'happy' : 'talk'} motion="idle" className="practice__guide-sprite" />
         <p key={p.line} className="practice__line" aria-live="polite" data-testid="practice-line">
-          <strong>Willa:</strong> <FractionText text={p.line} />
+          <strong>Willa:</strong> <DialogueText text={p.line} />
         </p>
       </div>
       <div className="practice__bench">

@@ -214,6 +214,14 @@ redeploy never shows stale art; versioned files are cached for a year (`vercel.j
   hiding the clouds); clouds now fade out when the camera is above them and their cut-off painting
   edges are feathered; ground-mist sheets stand upright like the trees (a sheet tilted to a camera
   looking down sliced through the treetops) and fade when the camera looks steeply down.
+- **3 Dec 2026, focus words in dialogue:** speech bubbles (and the Help practice line) mark the
+  words to focus on — amounts (purple), + Add (green) and − Remove (red) like their buttons, Undo /
+  Serve (blue), key ideas such as "too much", "just right", "top number", "equal parts", "1 cup"
+  (amber) and potion names (plum) — bold with a soft marker; a phrase is one highlight that pops in
+  with its first spoken word (`components/emphasis.ts`, word lists in `EMPHASIS`,
+  `content/dialogue.ts`). Every colour ≥ 4.5:1 on the plain, happy and oops bubbles with the marker
+  (contrast test); a unit test checks which words are marked. Screenshotted: Bolt's and Nibbles'
+  requests, the tutorial, the Help practice line.
 - Before that: `npm run validate` (typecheck, lint, 96 unit tests, build): passing.
 - Browser tests (Playwright, `tests/e2e/journey.spec.ts`, run with reduced motion): 32/32 on four
   projects (Chromium, Firefox, WebKit iPad, Chromium phone) at `f59f5fc`; 8/8 on Chromium after the

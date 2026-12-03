@@ -126,12 +126,13 @@ export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metr
     let width = 0;
     let height = 0;
 
-    // Canvas resolution: the screen's pixel ratio, but never sharper than the painting itself (a
-    // bigger canvas only costs drawing time) and within the device's render budget.
+    // Canvas resolution: the screen's pixel ratio, within the device's render budget. Not capped at
+    // the painting's own size: a canvas at 1× on a 2× screen was stretched again by the browser
+    // (soft, pixelated characters); drawn at the screen's ratio the painting is enlarged once, with
+    // the rig's high-quality smoothing.
     const resize = () => {
       const r = canvas.getBoundingClientRect();
-      const paintingPx = data.height * (1 + CANVAS_PAD.top);
-      const dpr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, renderBudget().spriteDpr, paintingPx / Math.max(1, r.height)));
+      const dpr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, renderBudget().spriteDpr));
       width = Math.max(1, Math.round(r.width * dpr));
       height = Math.max(1, Math.round(r.height * dpr));
       if (canvas.width !== width || canvas.height !== height) {

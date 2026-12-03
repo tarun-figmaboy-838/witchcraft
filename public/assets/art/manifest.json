@@ -20,12 +20,12 @@
       "contentTop": 13,
       "poseSheet": true,
       "mouthSide": {
-        "cx": 326,
-        "cy": 329,
+        "cx": 327,
+        "cy": 330,
         "rx": 42,
-        "ry": 26,
-        "tx": 326,
-        "ty": 329,
+        "ry": 25,
+        "tx": 327,
+        "ty": 330,
         "rot": 0,
         "scale": 1
       },
