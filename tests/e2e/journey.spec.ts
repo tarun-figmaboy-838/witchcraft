@@ -17,8 +17,8 @@ const SOLUTIONS: ReadonlyArray<readonly Step[]> = [
   [['add', '9/12'], ['remove', '2/12']],
   [['add', '4/5'], ['remove', '3/5']],
   [['add', '3/3'], ['add', '1/3']],
-  [['add', '5/6'], ['remove', '1/6']],
-  [['add', '5/7'], ['remove', '2/7']],
+  [['add', '3/6']],
+  [['add', '2/7']],
 ];
 
 test.beforeEach(async ({ page }) => {

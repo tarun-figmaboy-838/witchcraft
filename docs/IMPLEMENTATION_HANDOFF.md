@@ -195,7 +195,9 @@ redeploy never shows stale art; versioned files are cached for a year (`vercel.j
   and the Chromium browser tests (8/8) pass. On portrait phones the second jug used to stick out of the screen
   (right edge 416 px on a 390 px screen); the two-jug layout is now smaller and further left
   (356 px).
-- **3 Dec 2026, revised levels 7 and 8; auto jug; bubble pointer; fog and clouds:** Snaggle's target
+- **3 Dec 2026, revised levels 7 and 8; auto jug; bubble pointer; fog and clouds:** (The revised
+  storyboard is the source of truth for these targets: they were briefly matched back to an older
+  feedback sheet's 5/6 and 4/7, then re-applied on request.) Snaggle's target
   is now 4/6 (start 1/6, cards 1/6, 3/6, 5/6 — e.g. 1/6 + 3/6) and Hissa's 3/7 (start 1/7, cards 2/7,
   4/7, 5/7 — 1/7 + 2/7, or 1/7 + 4/7 − 2/7). Bolt already matched the revised spec (7/10 − 4/10 =
   3/10); the reviewer's "1/10 + 3/10 + 4/10" makes 8/10 and there is no 3/10 card — not accepted.
@@ -247,13 +249,6 @@ redeploy never shows stale art; versioned files are cached for a year (`vercel.j
   walk-in ends at 2.67 s, arms swung until 3.6 s — the motion waited for the arrival timer, which
   also waits for the art); the walk now stops when the walk-in animation ends (filmed: standing
   still from 2.8 s).
-- **3 Dec 2026, levels 7 and 8 back to the feedback sheet:** the user's feedback sheet (all
-  customers: right ways, lines, hints) has Snaggle 1/6 → 5/6 and Hissa 1/7 → 4/7; on request the two
-  levels were matched to it again (undoing the revised-storyboard change to 4/6 and 3/7 above):
-  orders, request amounts, second-miss hints ("The jug has 1/6. Snaggle wants 5/6. How much
-  more?", "You need 3/7 more. There is no 3/7. Add one portion, then take one away."), the tests and
-  the earlier voice clips restored. Levels 1–6 already matched the sheet (numbers, every listed
-  right way, hints); the reaction lines stay the current cast's.
 - Before that: `npm run validate` (typecheck, lint, 96 unit tests, build): passing.
 - Browser tests (Playwright, `tests/e2e/journey.spec.ts`, run with reduced motion): 32/32 on four
   projects (Chromium, Firefox, WebKit iPad, Chromium phone) at `f59f5fc`; 8/8 on Chromium after the
