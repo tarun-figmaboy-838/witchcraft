@@ -4,6 +4,7 @@
  * `seconds`. Screen readers get the whole line at once; reduced motion shows it immediately (CSS).
  */
 import type { CSSProperties } from 'react';
+import { FractionText } from './StackedFraction';
 
 interface Props {
   readonly text: string;
@@ -27,7 +28,7 @@ export function WordReveal({ text, seconds, className, delay = 0, times }: Props
     index += 1;
     return (
       <span key={i} className="word" style={{ ['--d' as string]: `${at.toFixed(3)}s` } as CSSProperties}>
-        {w}
+        <FractionText text={w} />
       </span>
     );
   });

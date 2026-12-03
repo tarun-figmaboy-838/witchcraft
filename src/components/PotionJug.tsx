@@ -11,7 +11,7 @@
  * Orders past one cup show two one-cup vessels; the second fills only after the first is full.
  * Painted glass (Figma AI sprite) sits in front of the liquid. Presentation only.
  */
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { layerUrl, useArt } from '../content/art';
 import { formatAmountWithMixed, formatFraction, splitIntoVessels } from '../game/rules';
@@ -112,6 +112,7 @@ export function PotionJug({ denominator, units, previousUnits, liquidColor, poti
         targetLabel={targetInThis && target !== null ? formatFraction(target, denominator) : null}
         gapLabel={targetInThis && target !== null ? `${diff} ${diff === 1 ? 'part' : 'parts'} ${units > target ? 'too much' : 'short'}` : null}
         timing={timingFor(index)}
+        risen={previousUnits !== null && previousUnits < units}
       />
     );
   };
@@ -142,6 +143,8 @@ export function PotionJug({ denominator, units, previousUnits, liquidColor, poti
 interface VesselProps {
   /** This jug's own pour timing (its level rises only while the stream lands in it). */
   readonly timing: { readonly delay: number; readonly ms: number } | null;
+  /** The level just rose (a pour): a jug that appears now starts empty and fills. */
+  readonly risen: boolean;
   readonly index: number;
   readonly denominator: number;
   readonly units: number;
@@ -166,8 +169,20 @@ const CUP_TOP = 13;
 const CUP_BOTTOM = 89.5;
 const BOWL_LIP = 93;
 
-function Vessel({ index, denominator, units, cells, color, layers, tone, amountLabel, targetLevel, targetLabel, gapLabel, timing }: VesselProps) {
+function Vessel({ index, denominator, units, cells, color, layers, tone, amountLabel, targetLevel, targetLabel, gapLabel, timing, risen }: VesselProps) {
   const art = useArt();
+  // The second jug appears when a pour runs past one cup. CSS can't animate the level of an
+  // element that has just been added, so it would show up already holding its share before the
+  // stream reaches it: start it empty for two frames, then the level rises with the stream.
+  const [entering, setEntering] = useState(() => risen && units > 0);
+  useEffect(() => {
+    if (!entering) return undefined;
+    let id = requestAnimationFrame(() => {
+      id = requestAnimationFrame(() => setEntering(false));
+    });
+    return () => cancelAnimationFrame(id);
+  }, [entering]);
+  const shown = entering ? 0 : units;
   const glass = layerUrl(art, 'ui/jug-glass');
   const level = (u: number) => CUP_BOTTOM - ((CUP_BOTTOM - CUP_TOP) * u) / denominator; // % from top
   const ticks = Array.from({ length: denominator }, (_, i) => i + 1);
@@ -182,11 +197,11 @@ function Vessel({ index, denominator, units, cells, color, layers, tone, amountL
     .map((l) => ({ from: Math.max(0, l.from - index * denominator), to: Math.min(denominator, l.to - index * denominator), color: l.color, key: `${l.from}-${l.color}` }))
     .filter((l) => l.to > l.from);
   const topColor = local[local.length - 1]?.color ?? color;
-  const liquidH = units > 0 ? ((BOWL_LIP - CUP_BOTTOM) + ((CUP_BOTTOM - CUP_TOP) * units) / denominator) / boxH : 0;
+  const liquidH = shown > 0 ? ((BOWL_LIP - CUP_BOTTOM) + ((CUP_BOTTOM - CUP_TOP) * shown) / denominator) / boxH : 0;
   const style = {
     ...(timing ? { ['--pour-delay' as string]: `${timing.delay}ms`, ['--pour-ms' as string]: `${timing.ms}ms` } : {}),
     ['--liquid' as string]: topColor,
-    ['--fill' as string]: (units / denominator).toFixed(4),
+    ['--fill' as string]: (shown / denominator).toFixed(4),
     ['--liquid-h' as string]: `${(liquidH * 100).toFixed(2)}%`,
     ['--cup-top' as string]: `${CUP_TOP}%`,
     ['--cup-bottom' as string]: `${CUP_BOTTOM}%`,
@@ -195,7 +210,7 @@ function Vessel({ index, denominator, units, cells, color, layers, tone, amountL
   } as CSSProperties;
 
   return (
-    <div className={`vessel vessel--${tone}${units > 0 ? ' has-liquid' : ''}`} style={style} data-testid={`vessel-${index}`} data-units={units}>
+    <div className={`vessel vessel--${tone}${shown > 0 ? ' has-liquid' : ''}`} style={style} data-testid={`vessel-${index}`} data-units={units}>
       <span className="vessel__glow" aria-hidden="true" />
       <div className="vessel__liquid-box" aria-hidden="true">
         <div className="vessel__liquid">
@@ -224,7 +239,7 @@ function Vessel({ index, denominator, units, cells, color, layers, tone, amountL
         </div>
       </div>
 
-      {units > 0 && <span className="vessel__mist" style={{ top: `calc(${level(units)}% - 3.5%)` }} aria-hidden="true" />}
+      {shown > 0 && <span className="vessel__mist" style={{ top: `calc(${level(shown)}% - 3.5%)` }} aria-hidden="true" />}
 
       {glass ? (
         <img className="vessel__glass" src={glass} alt="" draggable={false} aria-hidden="true" />

@@ -116,9 +116,11 @@ manifest are in `public/assets/art/`.
 ## Ending art (2 Dec 2026)
 
 Two Figma AI images (gpt-image-2.5-flare) made for the closing cutscene, on the Tokens page:
-`53:2` "Ending art / Willa door pose sheet (willa-door.png)" — Willa's full-body door poses (front:
-idle, talk, wave, thanks, sneeze; yawn and back views) and `54:2` "Ending art / Door tag + sneeze
-puff (ending-props.png)" — the blank door tag and the sneeze puff.
+`56:2` (the Willa door pose sheet, willa-door.png; generated 3 Dec 2026, not yet renamed or moved
+next to the other ending art) — Willa's full-body door poses, 2 rows of 6 (front: idle, talk, wave, thanks, sneeze, yawn; walk-a, walk-b towards the viewer; back views:
+idle, wave, two walking steps; it replaced the first 10-pose sheet `53:2`, which had no front walk)
+and `54:2` "Ending art / Door tag + sneeze puff (ending-props.png)" — the blank door tag and the
+sneeze puff.
 Their PNGs are `design/art/source/willa-door.png` and `ending-props.png`. The ending itself is not
 drawn in the Screens page (it is a 3D cutscene; see docs/IMPLEMENTATION_HANDOFF.md).
 

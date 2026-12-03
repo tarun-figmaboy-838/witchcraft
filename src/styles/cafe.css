@@ -1052,7 +1052,9 @@
 }
 @container stage (max-aspect-ratio: 0.9) {
   .work { left: 60%; height: 46%; }
-  .work--two { left: 61%; height: 40%; }
+  /* Two jugs: a little smaller and further left, so the second jug stays on a phone screen (the
+     café is wider than the screen there). */
+  .work--two { left: 56.5%; height: 36%; }
   .customer { left: 38%; }
 }
 /* Short landscape (phones sideways): one row of compact cards between the mode switch and the
@@ -1333,3 +1335,71 @@
 /* The next customer's jug waits out of sight until they arrive, then pops onto the counter. */
 .work { transition: opacity 420ms ease, scale 520ms var(--ease-spring); }
 .work.is-awaiting { opacity: 0; scale: 0.9; pointer-events: none; }
+
+/* ================================================================ the portions line-up
+ * While a customer orders, the counter shows the portions this order can use (PortionLineup):
+ * parchment cards with the same tinted bottle and stacked fraction as the tray cards. They pop up
+ * one after another; when the jug comes in they drop away towards the tray.
+ */
+.lineup {
+  position: absolute;
+  left: 50%;
+  bottom: 3%;
+  /* --shift / --fit keep it on screen (set by PortionLineup when it appears). */
+  translate: calc(-50% + var(--shift, 0px)) 0;
+  scale: var(--fit, 1);
+  transform-origin: 50% 100%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1cqh;
+  pointer-events: none;
+}
+.lineup__title {
+  padding: 0.3cqh 1.6cqh;
+  border-radius: 999px;
+  background: #1f1734;
+  color: #fff3d6;
+  font-family: var(--font-game);
+  font-size: clamp(14px, 2.3cqh, 22px);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(0.8cqh);
+  transition: opacity 240ms ease, transform 320ms var(--ease-spring);
+}
+.lineup.is-on .lineup__title { opacity: 1; transform: none; transition-delay: 120ms; }
+.lineup__row { display: flex; align-items: flex-end; gap: 1.2cqh; }
+.lineup__item {
+  display: flex;
+  align-items: center;
+  gap: 0.6cqh;
+  height: 15cqh;
+  padding: 0 0.6cqh;
+  /* The tray cards' painted card face. */
+  border: 1.2cqh solid transparent;
+  border-image: var(--img-card-front) 44 fill / 1.2cqh stretch;
+  background: linear-gradient(#fff8e8, #eedcb7) padding-box;
+  filter: drop-shadow(0 1cqh 1.4cqh rgba(12, 8, 28, 0.45));
+  opacity: 0;
+  transform: translateY(45%) scale(0.6);
+  transition: opacity 220ms ease calc(var(--i) * 60ms), transform 380ms cubic-bezier(0.5, 0, 0.75, 0) calc(var(--i) * 60ms);
+}
+.lineup.is-on .lineup__item {
+  opacity: 1;
+  transform: none;
+  transition: opacity 260ms ease calc(200ms + var(--i) * 110ms), transform 520ms var(--ease-spring) calc(200ms + var(--i) * 110ms);
+}
+.lineup__bottle { height: 100%; flex: none; filter: drop-shadow(0 2px 2px rgba(29, 21, 49, 0.35)); }
+.lineup__frac { font-family: var(--font-game); font-weight: 400; }
+.lineup__frac .pcard__num { font-size: clamp(18px, 4.2cqh, 34px); }
+.lineup__frac .pcard__den { font-size: clamp(14px, 3.2cqh, 26px); }
+.lineup__frac .pcard__bar { width: 120%; }
+/* The jug (and its equation) wait while the portions are shown, then pop in. */
+.jugs,
+.work__recipe { transition: opacity 300ms ease, scale 420ms var(--ease-spring); }
+.work.is-lineup .jugs,
+.work.is-lineup .work__recipe { opacity: 0; scale: 0.85; }
+:root.reduced-motion .lineup__item,
+:root.reduced-motion .lineup__title { transition-duration: 1ms; transition-delay: 0ms; transform: none; }

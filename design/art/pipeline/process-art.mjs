@@ -63,14 +63,15 @@ const JOBS = [
     names: ['idle', 'talk', 'happy', 'oops', 'side-idle', 'side-talk', 'side-happy', 'side-oops'],
   },
   { kind: 'layer', src: 'willa-title.png', keys: ['magenta'], out: 'characters/willa-title', maxWidth: 700 },
-  // Willa FULL-BODY for the ending outside the café door: every pose painted together — row 1 faces
-  // the viewer (idle, talk, wave, thank-you, sneeze), row 2 is a yawn plus four back views.
+  // Willa FULL-BODY for the ending outside the café door: every pose painted together (2 rows of 6) —
+  // row 1 faces the viewer (idle, talk, wave, thank-you, sneeze, yawn), row 2 is her walk towards
+  // the viewer (two steps) plus four back views (standing, waving, two walking steps).
   {
     kind: 'pose-sheet',
     id: 'willa-door',
     src: 'willa-door.png',
     keys: ['magenta'],
-    names: ['idle', 'talk', 'wave', 'thanks', 'sneeze', 'yawn', 'back-idle', 'back-wave', 'back-a', 'back-b'],
+    names: ['idle', 'talk', 'wave', 'thanks', 'sneeze', 'yawn', 'walk-a', 'walk-b', 'back-idle', 'back-wave', 'back-a', 'back-b'],
   },
   // Ending props: the blank hanging door tag (CLOSED / OPEN are real text on it) and a comic sneeze puff.
   { kind: 'objects', src: 'ending-props.png', keys: ['green'], dir: 'props', names: ['door-tag', 'sneeze-puff'], flood: true, ink: '#3b2418' },

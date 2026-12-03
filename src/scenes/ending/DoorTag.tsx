@@ -160,19 +160,34 @@ export function DoorTag({ art, clock, door, reducedMotion }: TagProps) {
   );
 }
 
-/** Where the sneeze puffs burst out around the shut door (door-relative), and how big. */
-const PUFFS: readonly { readonly x: number; readonly y: number; readonly s: number; readonly dx: number; readonly dy: number }[] = [
-  { x: -0.06, y: 0.92, s: 0.75, dx: -0.4, dy: 0.25 },
-  { x: 1.06, y: 0.88, s: 0.7, dx: 0.4, dy: 0.25 },
-  { x: -0.1, y: 0.5, s: 0.85, dx: -0.5, dy: 0.05 },
-  { x: 1.1, y: 0.46, s: 0.8, dx: 0.5, dy: 0.05 },
-  { x: 0.5, y: 1.04, s: 0.9, dx: 0, dy: 0.45 },
-  { x: 0.2, y: 0.02, s: 0.6, dx: -0.3, dy: -0.05 },
-  { x: 0.8, y: 0.03, s: 0.6, dx: 0.3, dy: -0.05 },
-  { x: 0.5, y: 0.64, s: 0.55, dx: 0.1, dy: 0.3 },
+/**
+ * The sneeze blasts out of the gaps round the shut door: where each puff comes out (door-relative:
+ * x across, y up), which way it flies (metres), how big it grows, a tiny delay, and whether it is
+ * the mirrored painting (so no two neighbours look alike).
+ */
+const PUFFS: readonly { readonly x: number; readonly y: number; readonly s: number; readonly dx: number; readonly dy: number; readonly delay: number; readonly flip: boolean }[] = [
+  // over the top of the door
+  { x: 0.18, y: 1.02, s: 0.6, dx: -0.28, dy: 0.42, delay: 0.02, flip: false },
+  { x: 0.55, y: 1.04, s: 0.76, dx: 0.05, dy: 0.55, delay: 0, flip: true },
+  { x: 0.88, y: 1.02, s: 0.58, dx: 0.3, dy: 0.4, delay: 0.04, flip: false },
+  // the hinge side and the latch side
+  { x: -0.05, y: 0.74, s: 0.7, dx: -0.55, dy: 0.18, delay: 0.01, flip: true },
+  { x: -0.06, y: 0.32, s: 0.64, dx: -0.6, dy: 0.02, delay: 0.05, flip: false },
+  { x: 1.05, y: 0.7, s: 0.72, dx: 0.55, dy: 0.2, delay: 0.03, flip: false },
+  { x: 1.06, y: 0.3, s: 0.62, dx: 0.6, dy: 0, delay: 0.06, flip: true },
+  // under the door
+  { x: 0.3, y: 0.01, s: 0.48, dx: -0.35, dy: -0.04, delay: 0.07, flip: false },
+  { x: 0.72, y: 0.01, s: 0.5, dx: 0.35, dy: -0.04, delay: 0.08, flip: true },
 ];
+/** How long a puff lasts (seconds). */
+const PUFF_LIFE = 1.9;
 
-/** The comic sneeze: painted puffs burst out round the door frame and drift away. */
+const fade = (a: number, b: number, x: number) => {
+  const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return k * k * (3 - 2 * k);
+};
+
+/** The comic sneeze: painted puffs blast out round the door, slow down, swell and thin away. */
 export function SneezePuffs({ art, clock, door }: { art: ArtManifest; clock: MutableRefObject<SceneClock>; door: DoorGeometry }) {
   const img = art.layers['props/sneeze-puff']!;
   const tex = useLoader(THREE.TextureLoader, assetUrl(img.src));
@@ -182,14 +197,18 @@ export function SneezePuffs({ art, clock, door }: { art: ArtManifest; clock: Mut
     const t = clock.current.t;
     meshes.current.forEach((m, i) => {
       const p = PUFFS[i]!;
-      const k = (t - BEATS.sneeze - i * 0.035) / 1.6;
-      m.visible = k > 0 && k < 1;
+      const d = t - BEATS.sneeze - p.delay;
+      m.visible = d > 0 && d < PUFF_LIFE;
       if (!m.visible) return;
-      const grow = 1 - (1 - Math.min(1, k * 2.2)) ** 3;
-      m.scale.setScalar(p.s * (0.25 + 0.75 * grow));
-      m.position.set(door.x0 + p.x * door.w + p.dx * k, door.y0 + p.y * door.h + p.dy * k, door.z + 0.16 + i * 0.01);
-      m.rotation.z = (i % 2 ? 1 : -1) * k * 0.5;
-      (m.material as THREE.MeshBasicMaterial).opacity = k < 0.12 ? k / 0.12 : 1 - ((k - 0.12) / 0.88) ** 1.5;
+      const k = d / PUFF_LIFE;
+      // The blast: out fast, then slowing (like air from a gap); afterwards a slow drift and rise.
+      const burst = 1 - Math.exp(-d * 7);
+      const travel = burst + 0.35 * k;
+      const size = p.s * (0.22 + 0.78 * burst + 0.22 * k);
+      m.scale.set(p.flip ? -size : size, size, 1);
+      m.position.set(door.x0 + p.x * door.w + p.dx * travel, door.y0 + p.y * door.h + p.dy * travel + 0.12 * k * k, door.z + 0.16 + i * 0.01 + 0.3 * burst);
+      m.rotation.z = (p.flip ? 1 : -1) * (0.35 * burst + 0.25 * k);
+      (m.material as THREE.MeshBasicMaterial).opacity = fade(0, 0.05, d) * (1 - fade(0.35, 1, k));
     });
   });
   return (

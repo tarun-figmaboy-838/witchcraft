@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import voiceManifest from '../../public/assets/audio/vo/manifest.json';
-import { BEATS, DOZER, ENDING_CUES, ENDING_LINES, MONSTER_SPOTS, SHOTS, WILLA_GONE, WILLA_STANDS } from '../../src/content/ending';
+import { BEATS, DOZER, ENDING_CUES, ENDING_LINES, MONSTER_SPOTS, SHOTS, TURN_STAGGER, WILLA_GONE, WILLA_STANDS } from '../../src/content/ending';
 import type { CustomerId } from '../../src/game/types';
 import { doorOpen, leaving, monsterAct, tagShows, willaAct } from '../../src/scenes/ending/acting';
 import { irisLayout } from '../../src/scenes/ending/irisLayout';
-import { VOICE_CAST } from '../../src/content/voice';
+import { VOICE_CAST, speakable } from '../../src/content/voice';
+import { estimateWordTimes } from '../../src/audio/wordTiming';
+import type { SpeechSpans } from '../../src/audio/wordTiming';
 
 /**
  * The closing cutscene's story, checked on the pure acting functions (no renderer): every moment
@@ -60,11 +62,17 @@ describe('ending: the customers', () => {
     }
   });
 
-  it('every customer has left before the bedtime shot; the dozer leaves last', () => {
+  it('every customer has left before the bedtime shot; the dozer wakes and turns last, in step', () => {
     const bedtime = SHOTS.find((s) => s.name === 'front-bedtime')!.from;
     for (const id of IDS) expect(leaving(id).at).toBeLessThan(bedtime);
-    for (const id of IDS) if (id !== DOZER) expect(leaving(id).at).toBeLessThan(leaving(DOZER).at);
+    const others = Math.max(...IDS.filter((id) => id !== DOZER).map((id) => leaving(id).at));
+    // He turns on the next beat of the group's turning — not seconds later.
+    expect(leaving(DOZER).at - others).toBeGreaterThan(0);
+    expect(leaving(DOZER).at - others).toBeLessThanOrEqual(TURN_STAGGER + 0.05);
+    expect(BEATS.zuzuWakes).toBeLessThan(leaving(DOZER).at);
     expect(monsterAct(DOZER, BEATS.zuzuDozes + 1).pose).toBe('oops');
+    // His happy painting is a sideways dash: never used for a standing cheer or the wake-up.
+    for (let t = 0; t < bedtime; t += 0.05) expect(monsterAct(DOZER, t).pose).not.toBe('happy');
   });
 });
 
@@ -84,6 +92,20 @@ describe('ending: timeline', () => {
       const clip = manifest[line.id];
       expect(clip, line.id).toBeDefined();
       expect(clip!.duration / VOICE_CAST[line.speaker].rate).toBeLessThanOrEqual(line.for + 0.15);
+    }
+  });
+
+  it('the sneeze hits on the "achoo" the voice says, and the door only rattles, never opens', () => {
+    const line = ENDING_LINES.find((l) => l.id === 'end-sneeze')!;
+    const clip = (voiceManifest as unknown as Record<string, { text: string; speech: SpeechSpans }>)[line.id]!;
+    const words = estimateWordTimes(clip.text, clip.text, clip.speech, speakable)!;
+    const achoo = line.at + words[words.length - 1]!;
+    // On its "choo" — not after the voice has finished (it used to hit 0.6 s after the word).
+    expect(BEATS.sneeze).toBeGreaterThanOrEqual(achoo);
+    expect(BEATS.sneeze).toBeLessThanOrEqual(achoo + 0.4);
+    for (let t = BEATS.sneeze; t < BEATS.sneeze + 2; t += 0.01) {
+      expect(doorOpen(t)).toBeGreaterThanOrEqual(0);
+      expect(doorOpen(t)).toBeLessThan(0.08);
     }
   });
 

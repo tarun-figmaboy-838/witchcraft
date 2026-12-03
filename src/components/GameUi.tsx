@@ -9,6 +9,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { layerUrl, useArt } from '../content/art';
 import type { Equation } from '../game/rules';
 import { Icon } from './Icon';
+import { FractionText } from './StackedFraction';
 import { WordReveal } from './WordReveal';
 import { wordTimes } from '../audio/vo';
 import { markTalking, stopTalking } from '../audio/talking';
@@ -409,10 +410,14 @@ export function SpeechBubble({ speaker, speakerId, amount, children, tone = 'nor
       <span className="visually-hidden">
         {speaker} says: {text}
       </span>
-      {amount && <span className="bubble__amount fraction">{amount}</span>}
+      {amount && (
+        <span className="bubble__amount fraction">
+          <FractionText text={amount} />
+        </span>
+      )}
       {children !== null && children !== undefined && (
         <span className="bubble__text" aria-hidden={shown ? true : undefined}>
-          {shown && started ? <WordReveal key={chunk} text={shown} seconds={seconds} delay={shownTimes ? 0 : chunk === 0 ? revealLead : 0} times={shownTimes} /> : children}
+          {shown && started ? <WordReveal key={chunk} text={shown} seconds={seconds} delay={shownTimes ? 0 : chunk === 0 ? revealLead : 0} times={shownTimes} /> : text !== null ? <FractionText text={text} /> : children}
         </span>
       )}
     </div>

@@ -4,11 +4,12 @@
  *
  * Outside the café at night (the intro's 3D world), in shots:
  *  1. front view — the door opens, Willa steps out and thanks the player, then the customers;
- *  2. back view  — over Willa's shoulder: the monsters say bye, Willa waves, they walk home
- *     (Zuzu nods off first, wakes with a start and hurries after them);
+ *  2. back view  — over Willa's shoulder: the monsters say bye, Willa waves, they turn for home
+ *     one after another (Zuzu nods off, wakes with a start, turns last and hurries after them);
  *  3. front view — Willa yawns, turns, walks in; the door shuts;
- *  4. the door tag — Willa turns it to CLOSED from inside and we zoom in; a huge sneeze inside
- *     rattles the door, puffs burst out and the tag swings and ends crooked (still CLOSED);
+ *  4. the door tag — Willa turns it to CLOSED from inside and we zoom in; on "Ah… ahh…" the
+ *     camera creeps closer and the sign trembles; on the "CHOO" the door rattles, puffs blast
+ *     out of the gaps round it, the camera is blown back, and the tag swings and ends crooked;
  *     "Bless me! Good night, everyone!" — then an iris closes on the tag: the end card.
  * Times are seconds from the start; voice slots follow the Kokoro clip lengths
  * (public/assets/audio/vo/manifest.json). Skip lands on the end card. Presentation only.
@@ -41,7 +42,7 @@ export const ENDING_LINES: readonly EndingLine[] = [
   { id: 'end-bye', speaker: 'willa', at: 23.1, for: 2.1, text: 'Bye-bye! Get home safe!' },
   { id: 'end-bed', speaker: 'willa', at: 29.0, for: 2.6, text: 'Phew… what a night! Time for bed.' },
   { id: 'end-sneeze', speaker: 'willa', at: 37.6, for: 2.0, text: 'Ah… ahh… achoo!', inside: true },
-  { id: 'end-night', speaker: 'willa', at: 41.2, for: 2.6, text: 'Bless me! Good night, everyone!', inside: true },
+  { id: 'end-night', speaker: 'willa', at: 40.8, for: 2.6, text: 'Bless me! Good night, everyone!', inside: true },
 ];
 
 // ---- beats ---------------------------------------------------------------------------------------
@@ -54,16 +55,21 @@ export const BEATS = {
   cheers: [3.7, 12.1],
   /** Everyone turns for home (staggered), then walks down the path. */
   leave: 24.2,
-  /** Zuzu dozes off during the goodbyes, wakes with a start and hurries after the others. */
+  /** Zuzu dozes off during the goodbyes and wakes with a start as the others turn for home; he
+   *  turns on the next beat of their turning (last) and hurries after them. */
   zuzuDozes: 19.2,
-  zuzuWakes: 26.8,
+  zuzuWakes: 24.9,
   /** Willa turns round and walks back inside; the door shuts behind her. */
   willaIn: 31.8,
   doorShut: [33.3, 33.9],
   /** Willa turns the sign on the door from OPEN to CLOSED (from inside, with her magic). */
   tagClosed: 35.4,
-  /** The sneeze peak: the door rattles, puffs burst out, the tag swings and ends crooked. */
-  sneeze: 39.1,
+  /** Breathing in for the sneeze: the "Ah…" and the "ahh…" of the voice (end-sneeze at 37.6 + 0.3
+   *  and + 0.7 s into the clip). The sign trembles and the camera creeps in. */
+  sneezeInhales: [37.9, 38.3],
+  /** The sneeze peak, on the "CHOO" of the voice (1.15 s into the clip): the door rattles, puffs
+   *  burst out, the camera is blown back, the tag swings and ends crooked. */
+  sneeze: 38.75,
   /** The iris closes on the tag; then the end card. */
   iris: 45.2,
   endCard: 46.6,
@@ -76,25 +82,29 @@ export interface EndingCue {
   readonly caption?: string;
 }
 
+/** One walking step (the painting changes foot every step), seconds. */
+export const STEP_SECONDS = 0.26;
+/** Footsteps on Willa's steps: she starts walking at `from` and lands a foot every step. */
+const footsteps = (from: number, count: number): EndingCue[] =>
+  Array.from({ length: count }, (_, i) => ({ t: from + (i + 1) * STEP_SECONDS, sfx: 'footstep' as const }));
+
 export const ENDING_CUES: readonly EndingCue[] = [
   { t: 0.8, sfx: 'doorCreak', caption: '[the door creaks open]' },
-  { t: 2.5, sfx: 'footstep' },
-  { t: 2.85, sfx: 'footstep' },
-  { t: 3.2, sfx: 'footstep' },
+  // Out of the doorway (WILLA_PATH: 2.2 → 3.3) and back in (31.9 → 33.0).
+  ...footsteps(BEATS.willaOut, 4),
   { t: 3.8, sfx: 'twinkle' },
-  { t: 26.8, sfx: 'hiccup', caption: '[Zuzu wakes with a snort]' },
-  { t: 32.1, sfx: 'footstep' },
-  { t: 32.5, sfx: 'footstep' },
-  { t: 32.9, sfx: 'footstep' },
+  { t: 24.9, sfx: 'hiccup', caption: '[Zuzu wakes with a snort]' },
+  ...footsteps(31.9, 4),
   { t: 33.3, sfx: 'whoosh' },
   { t: 33.9, sfx: 'doorShut', caption: '[thud — ting-a-ling!]' },
   { t: 33.92, sfx: 'bellSqueak' },
   { t: 35.4, sfx: 'sparkle', caption: '[Willa turns the sign: CLOSED]' },
   { t: 36.6, sfx: 'owlHoot', caption: '[hoo-hoo]' },
-  { t: 39.1, sfx: 'puff', caption: '[the door rattles, the sign swings]' },
-  { t: 39.12, sfx: 'whoosh' },
-  { t: 39.2, sfx: 'bellSqueak' },
-  { t: 40.5, sfx: 'pop' },
+  { t: 38.75, sfx: 'puff', caption: '[the door rattles, the sign swings]' },
+  { t: 38.76, sfx: 'doorRattle' },
+  { t: 38.77, sfx: 'whoosh' },
+  { t: 38.85, sfx: 'bellSqueak' },
+  { t: 40.1, sfx: 'pop' },
   { t: 45.2, sfx: 'whoosh' },
 ];
 
@@ -107,6 +117,9 @@ export interface EndingCameraKey {
   readonly fov: number;
   /** Where depth of field is sharp: a world point. */
   readonly focus: Vec3;
+  /** How the camera moves into this key: smoothly (default), or 'out' — fast at first, then
+   *  settling (blown back by the sneeze). */
+  readonly ease?: 'out';
 }
 
 export interface EndingShot {
@@ -162,18 +175,18 @@ export const SHOTS: readonly EndingShot[] = [
     ],
   },
   {
-    // Offsets from the tag's centre: the whole door while the sign turns to CLOSED, a quiet push
-    // in, a comic whip back when Willa sneezes (to see the puffs burst round the door), back in on
-    // the crooked CLOSED sign, then far enough for the iris.
+    // Offsets from the tag's centre: the whole door while the sign turns to CLOSED, a slow creep
+    // in on "Ah… ahh…", blown back on the "CHOO" (to see the puffs burst round the door), back in
+    // on the crooked CLOSED sign, then far enough for the iris.
     name: 'tag',
     from: 34.6,
     onTag: true,
     keys: [
       { t: 34.6, pos: [0.25, 0.2, 3.8], target: [0, 0.05, 0], fov: 40, focus: [0, 0, 0] },
       { t: 36.0, pos: [0.22, 0.18, 3.6], target: [0, 0.05, 0], fov: 40, focus: [0, 0, 0] },
-      { t: 38.4, pos: [0.05, 0.02, 1.9], target: [0, 0, 0], fov: 32, focus: [0, 0, 0] },
-      { t: 39.1, pos: [0.03, 0.02, 1.8], target: [0, 0, 0], fov: 32, focus: [0, 0, 0] },
-      { t: 39.55, pos: [0, 0.35, 3.7], target: [0, 0.3, 0], fov: 44, focus: [0, 0, 0] },
+      { t: 37.6, pos: [0.16, 0.12, 3.0], target: [0, 0.04, 0], fov: 38, focus: [0, 0, 0] },
+      { t: 38.75, pos: [0.03, 0.02, 1.8], target: [0, 0, 0], fov: 32, focus: [0, 0, 0] },
+      { t: 39.4, pos: [0, 0.35, 3.7], target: [0, 0.3, 0], fov: 44, focus: [0, 0, 0], ease: 'out' },
       { t: 41.4, pos: [0, 0.3, 3.5], target: [0, 0.28, 0], fov: 42, focus: [0, 0, 0] },
       { t: 42.9, pos: [0, 0.02, 1.85], target: [0, 0, 0], fov: 32, focus: [0, 0, 0] },
       { t: 44.6, pos: [0, 0, 1.8], target: [0, 0, 0], fov: 31, focus: [0, 0, 0] },
@@ -239,11 +252,17 @@ export const MONSTER_SPOTS: Readonly<Record<CustomerId, readonly [number, number
   snaggle: [3.75, 2.25],
 };
 
-/** Walking speed home, metres per second (Zuzu runs to catch up). */
+/** Walking speed home, metres per second; Zuzu hurries to catch up (he reaches the back of the
+ *  group about when the shot ends). */
 export const WALK_SPEED = 1.15;
-export const ZUZU_RUN_SPEED = 2.1;
-/** The customers who doze while the others leave. */
+export const ZUZU_RUN_SPEED = 1.65;
+/** The customers turn for home one after another, this many seconds apart (back row first). */
+export const TURN_STAGGER = 0.16;
+/** The customer who dozes while the others leave. */
 export const DOZER: CustomerId = 'zuzu';
+/** Customers whose happy painting isn't a standing cheer (Zuzu's is his zoomies dash): they cheer
+ *  and startle awake with a hop in their standing painting. */
+export const CHEERS_STANDING: readonly CustomerId[] = ['zuzu'];
 
 // ---- the tag on the door -------------------------------------------------------------------------
 

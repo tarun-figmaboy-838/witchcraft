@@ -7,9 +7,11 @@
 import * as THREE from 'three';
 import {
   BEATS,
+  CHEERS_STANDING,
   DOZER,
   ENDING_LINES,
   MONSTER_SPOTS,
+  TURN_STAGGER,
   WALK_SPEED,
   WILLA_GONE,
   WILLA_PATH,
@@ -44,16 +46,26 @@ const ring = (t: number, at: number, amp: number, freq: number, decay: number) =
 
 // ---- the café door, bell and tag -----------------------------------------------------------------
 
+/** How often the shut door bangs back into its frame after the sneeze (seconds; the doorRattle
+ *  sound knocks at the same beat). */
+const RATTLE_PERIOD = 0.25;
+
 /** 0 shut … 1 open: opens for Willa, slams shut behind her, rattles when she sneezes inside. */
 export function doorOpen(t: number): number {
   const open = smoothstep(BEATS.doorOpen[0], BEATS.doorOpen[1], t) * (1 - easeIn(BEATS.doorShut[0], BEATS.doorShut[1], t));
-  const rattle = t > BEATS.sneeze && t < BEATS.sneeze + 1.2 ? Math.abs(Math.sin((t - BEATS.sneeze) * 24)) * 0.045 * Math.exp(-(t - BEATS.sneeze) * 3.5) : 0;
+  // Blown ajar and banging back into the frame, smaller each time (smooth, never below shut).
+  const dt = t - BEATS.sneeze;
+  const rattle = dt > 0 && dt < 1.4 ? 0.06 * Math.exp(-dt * 3.2) * (1 - Math.cos((dt / RATTLE_PERIOD) * Math.PI * 2)) * 0.5 : 0;
   return open + rattle;
 }
 
+/** A small shiver on each breath in before the sneeze ("Ah…", "ahh…"), the second one bigger. */
+const inhales = (t: number, amp: number, freq: number) =>
+  BEATS.sneezeInhales.reduce((sum, at, i) => sum + ring(t, at, amp * (1 + i * 0.7), freq, 3.2), 0);
+
 /** The shop bell jingles as the door shuts and again when the sneeze shakes the door. */
 export function bellAngle(t: number): number {
-  return ring(t, BEATS.doorShut[1], 0.3, 14, 2.2) + ring(t, BEATS.sneeze, 0.36, 15, 2.0);
+  return ring(t, BEATS.doorShut[1], 0.3, 14, 2.2) + inhales(t, 0.05, 16) + ring(t, BEATS.sneeze, 0.36, 15, 2.0);
 }
 
 /**
@@ -74,7 +86,7 @@ export function tagShows(t: number): 'OPEN' | 'CLOSED' {
  *  swings it hard and it ends hanging crooked. */
 export function tagSwing(t: number, reduced: boolean): number {
   const sway = reduced ? 0 : Math.sin(t * 1.3) * 0.025;
-  const kicks = ring(t, BEATS.doorShut[1], 0.22, 9, 2.4) + ring(t, BEATS.tagClosed, 0.12, 8, 2.6) + ring(t, BEATS.sneeze, 0.5, 9, 1.6);
+  const kicks = ring(t, BEATS.doorShut[1], 0.22, 9, 2.4) + ring(t, BEATS.tagClosed, 0.12, 8, 2.6) + inhales(t, 0.04, 10) + ring(t, BEATS.sneeze, 0.5, 9, 1.6);
   const crooked = 0.16 * smoothstep(BEATS.sneeze + 1.0, BEATS.sneeze + 1.6, t);
   return (reduced ? 0 : kicks) + sway + crooked;
 }
@@ -142,13 +154,18 @@ function pathX(z: number): number {
 }
 
 const IDS = Object.keys(MONSTER_SPOTS) as CustomerId[];
-/** The back row turns for home first. */
-const LEAVE_ORDER = [...IDS].sort((a, b) => MONSTER_SPOTS[b][1] - MONSTER_SPOTS[a][1]);
+/** The back row turns for home first; the dozer is asleep and turns on the next beat after them. */
+const LEAVE_ORDER = IDS.filter((id) => id !== DOZER).sort((a, b) => MONSTER_SPOTS[b][1] - MONSTER_SPOTS[a][1]);
+/** The dozer's startled hop on waking, before he turns. */
+const STARTLE = 0.4;
 
-/** When a customer turns for home, and how fast they walk. */
-export function leaving(id: CustomerId): { readonly at: number; readonly speed: number } {
-  if (id === DOZER) return { at: BEATS.zuzuWakes + 0.6, speed: ZUZU_RUN_SPEED };
-  return { at: BEATS.leave + LEAVE_ORDER.indexOf(id) * 0.16, speed: WALK_SPEED };
+/** When a customer turns for home, how long they stand turned before walking, and how fast. */
+export function leaving(id: CustomerId): { readonly at: number; readonly speed: number; readonly pause: number } {
+  if (id === DOZER) {
+    const at = Math.max(BEATS.zuzuWakes + STARTLE, BEATS.leave + LEAVE_ORDER.length * TURN_STAGGER);
+    return { at, speed: ZUZU_RUN_SPEED, pause: 0.15 };
+  }
+  return { at: BEATS.leave + LEAVE_ORDER.indexOf(id) * TURN_STAGGER, speed: WALK_SPEED, pause: 0.3 };
 }
 
 export function monsterAct(id: CustomerId, t: number): ActorState {
@@ -158,11 +175,12 @@ export function monsterAct(id: CustomerId, t: number): ActorState {
   let pose: PoseName = 'idle';
   let motion: ActorState['motion'] = 'idle';
   let motionStart = 0;
+  const happy: PoseName = CHEERS_STANDING.includes(id) ? 'idle' : 'happy';
   // Cheers: a happy hop each, a little out of step.
   for (const at of BEATS.cheers) {
     const start = at + index * 0.07;
     if (t >= start && t < start + 0.95) {
-      pose = 'happy';
+      pose = happy;
       motion = 'bounce';
       motionStart = start;
     }
@@ -170,7 +188,7 @@ export function monsterAct(id: CustomerId, t: number): ActorState {
   // After their own goodbye: a happy hop.
   const line = ENDING_LINES.find((l) => l.speaker === id);
   if (line && t >= line.at + line.for && t < line.at + line.for + 1.3) {
-    pose = 'happy';
+    pose = happy;
     motion = 'bounce';
     motionStart = line.at + line.for;
   }
@@ -179,15 +197,16 @@ export function monsterAct(id: CustomerId, t: number): ActorState {
     pose = 'oops';
     motion = 'sleepy';
     motionStart = BEATS.zuzuDozes;
-  } else if (id === DOZER && t >= BEATS.zuzuWakes && t < BEATS.zuzuWakes + 0.6) {
-    pose = 'happy';
+  } else if (id === DOZER && t >= BEATS.zuzuWakes) {
+    // Startled awake: one hop in his standing painting, then he turns after the others.
+    pose = happy;
     motion = 'bounce';
     motionStart = BEATS.zuzuWakes;
   }
   const leave = leaving(id);
   if (t < leave.at) return { visible: true, x: sx, y: 0, z: sz, faceX: toWilla.x, faceZ: toWilla.y, pose, motion, motionStart };
   // Turn for home, then walk down the path into the mist.
-  const walkStart = leave.at + 0.3;
+  const walkStart = leave.at + leave.pause;
   const d = Math.max(0, t - walkStart) * leave.speed;
   const z = sz + d;
   const x = THREE.MathUtils.lerp(sx, sx * 0.5 + pathX(z), smoothstep(0, 6, d));

@@ -24,6 +24,9 @@ export const ORDER_REQUESTS: Readonly<Record<CustomerId, OrderRequest>> = {
   hissa: { amount: '4/7 cup', text: 'My jug has too little. Can you make it just right?', retryText: 'Sss… still too little. Just right, please?' },
 };
 
+/** Over the portion bottles shown on the counter while a customer orders (PortionLineup). */
+export const PORTION_LINEUP_TITLE = 'Your portions';
+
 /** Second-miss hints (one per customer), from the concept sheet. */
 export const SECOND_MISS_HINTS: Readonly<Record<CustomerId, string>> = {
   nibbles: 'No portion is 5/8. Which two make 5/8?',

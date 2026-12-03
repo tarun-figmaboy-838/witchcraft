@@ -20,7 +20,9 @@ and invariants: [CLAUDE.md](../CLAUDE.md). Rules: [GAME_RULES.md](GAME_RULES.md)
    pops in word by word with Willa's voice clip; practice makes 1/4 cup with Add, Remove and Undo.
 4. **Café** (`CafeScene.tsx`, `world/CafeWorld.tsx`): eight orders. Customers walk in through the
    door (bubble and voice wait until they are drawn and at the counter) and leave showing their
-   back-view walk. The pour (`PourFx.tsx`): a glass bottle with a live potion (level with gravity,
+   back-view walk. While a customer orders, the counter shows the portions this order can use
+   (`PortionLineup.tsx`); the jug comes in when Add or Remove is chosen. Fractions in dialogue are
+   stacked like the cards (`StackedFraction.tsx`). The pour (`PourFx.tsx`): a glass bottle with a live potion (level with gravity,
    sloshing, draining), a glittering gravity-arc stream that lands on the jug's live surface; a pour
    past one cup fills the first jug, then the second (`pourPlan`). Undo changes the level at once.
    Correct serve: the layers swirl into one potion, the monster drinks, a magic aura and sparkles.
@@ -146,6 +148,31 @@ redeploy never shows stale art; versioned files are cached for a year (`vercel.j
   the new one in all seven cases (tutorial remove / undo / remove again, café undo, try again,
   remove, Help practice). The tutorial's scoop-out stream was the card's colour (pink over teal);
   scooping out now shows the colour of the potion taken (the top layer), as in the café.
+- **3 Dec 2026, ending polish, two-jug pour, fractions, portion line-up:** `npm run validate`
+  (typecheck, lint, 123 unit tests, build) and the Chromium browser tests (8/8) pass; Firefox,
+  WebKit iPad and Chromium phone were not re-run. Ending, filmed frame by frame on the dev server
+  (clock held at chosen times through a temporary hook, since removed): Willa now walks out of the
+  door on two painted front steps (her door sheet was repainted with Figma AI as 12 poses — the
+  old one had no front walk, so she slid out standing) and her footsteps land on her steps; Zuzu's
+  wake-up used his "happy" painting, a sideways zoomies dash with stars, which popped in like a
+  glitch — he now startles awake in his standing painting (also for the cheers) and turns on the
+  next beat of the group's turning (25.3 s, 0.16 s after the last one; it was 27.4 s, 2.1 s
+  after) and catches up by the cut; the sneeze hit 0.6 s after the voice's "achoo" — it now lands
+  on the "CHOO" (38.75 s, measured from the clip's loudness), with a slow push-in and the sign
+  trembling on "Ah… ahh…", the camera blown back with a fast-start ease, a damped shake that
+  starts from rest (the old one jumped on its first frame), a smooth door rattle with matching
+  wooden knocks, and puffs blasting out of the gaps round the door, slowing, swelling and thinning.
+  Unit tests: the sneeze lands within 0.4 s after "achoo"; the dozer turns within one stagger
+  beat of the group and never shows his dash painting. Two jugs: a pour past one cup showed the
+  second jug already holding its share before the stream reached it (CSS can't animate a level on
+  a just-added element) — measured in Chromium, the second jug now stays at 0 px until the stream
+  moves to it at ≈ 2.7 s, then fills (5 → 47 px). Dialogue fractions are drawn stacked like the
+  cards (amount chip, word-by-word lines, Help practice line). While a customer orders, the
+  counter shows "Your portions" (the order's bottles and fractions); the jug comes in when Add or
+  Remove is chosen, or after the request (checked at 1280×720, 390×844 and 360×740; it slides and
+  shrinks to stay on screen). On portrait phones the second jug used to stick out of the screen
+  (right edge 416 px on a 390 px screen); the two-jug layout is now smaller and further left
+  (356 px).
 - Before that: `npm run validate` (typecheck, lint, 96 unit tests, build): passing.
 - Browser tests (Playwright, `tests/e2e/journey.spec.ts`, run with reduced motion): 32/32 on four
   projects (Chromium, Firefox, WebKit iPad, Chromium phone) at `f59f5fc`; 8/8 on Chromium after the

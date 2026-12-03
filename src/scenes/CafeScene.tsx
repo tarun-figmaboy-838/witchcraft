@@ -7,7 +7,7 @@ import { audio } from '../audio/AudioEngine';
 import { useGameAudio } from '../audio/useGameAudio';
 import { lineSeconds, partTiming } from '../audio/vo';
 import { CUSTOMERS } from '../content/characters';
-import { FEEDBACK, INSTRUCTIONS, ORDER_REQUESTS, REWARD } from '../content/dialogue';
+import { FEEDBACK, INSTRUCTIONS, ORDER_REQUESTS, PORTION_LINEUP_TITLE, REWARD } from '../content/dialogue';
 import { CUSTOMER_SWAP_MS, arrivalDelayMs } from '../content/timings';
 import type { CustomerId } from '../game/types';
 import { whenSpriteReady } from '../game/spriteReady';
@@ -19,6 +19,7 @@ import { GhostHand } from '../components/GhostHand';
 import { magicBurst, smokePuff } from '../components/MagicFx';
 import { PourFx } from '../components/PourFx';
 import type { PourTrigger } from '../components/PourFx';
+import { PortionLineup } from '../components/PortionLineup';
 import { PotionJug } from '../components/PotionJug';
 import { Tray } from '../components/Tray';
 import { useGame } from '../game/GameContext';
@@ -204,6 +205,9 @@ export function CafeScene() {
               ? request.retryText
               : request.text;
   const showAmount = mood === 'arriving' || mood === 'waiting';
+  // While the customer orders (first try), the counter shows the portions this order can use; the
+  // jug comes in as soon as the player chooses Add or Remove, or once the request has been said.
+  const lineup = (mood === 'arriving' || mood === 'waiting') && misses === 0 && state.history.length === 0 && state.mode === null && requestShown;
   // Big magic moments: a correct potion bursts with stars from the jug; a mishap puffs smoke.
   useEffect(() => {
     if (state.phase !== 'success' && state.phase !== 'feedback') return;
@@ -331,7 +335,13 @@ export function CafeScene() {
           {/* The work area: equation above the jug(s), coins on the counter in front of them. */}
           {/* A new customer's jug (and any potion already in it) appears only once they have walked
               in with it — never before (it used to show the next order's potion during the swap). */}
-          <div className={`work${twoVessels ? ' work--two' : ''}${mood === 'arriving' && state.orderIndex > 0 ? ' is-awaiting' : ''}`}>
+          <div className={`work${twoVessels ? ' work--two' : ''}${mood === 'arriving' && state.orderIndex > 0 ? ' is-awaiting' : ''}${lineup ? ' is-lineup' : ''}`}>
+            <PortionLineup
+              title={PORTION_LINEUP_TITLE}
+              portions={order.cards.map((card) => ({ id: card.id, units: card.units, color: cardColor(order, card.id) }))}
+              denominator={order.denominator}
+              on={lineup}
+            />
             <div className="work__recipe">
               <RecipeStrip equation={selectEquation(state)} tone={tone} emptyText="The jug is empty." />
             </div>

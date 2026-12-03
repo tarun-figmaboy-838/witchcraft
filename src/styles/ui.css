@@ -1138,3 +1138,16 @@
 
 /* A voiced bubble waits (invisible, already laid out) until its voice starts. */
 .bubble.is-waiting { visibility: hidden; animation: none; }
+
+/* ================================================================ fractions in dialogue
+ * Drawn like the portion cards (StackedFraction): top number, a bar, bottom number — never "3/5"
+ * on one line. Same colour as the words around it (same contrast); game lettering like the cards.
+ */
+.sfrac { display: inline-block; vertical-align: middle; margin: 0 0.1em; }
+.sfrac__stack { display: inline-flex; flex-direction: column; align-items: center; font-family: var(--font-game); font-weight: 400; font-variant-numeric: tabular-nums; line-height: 0.92; }
+.sfrac__num,
+.sfrac__den { font-size: 0.92em; }
+.sfrac__bar { align-self: stretch; height: max(2px, 0.1em); margin: 0.07em -0.1em; border-radius: 1px; background: currentColor; }
+/* The amount chip is already big lettering: a slightly tighter stack. */
+.bubble__amount .sfrac__num,
+.bubble__amount .sfrac__den { font-size: 0.74em; }

@@ -48,7 +48,8 @@ export type SfxName =
   | 'pourStream'
   | 'splash'
   | 'slurp'
-  | 'doorShut';
+  | 'doorShut'
+  | 'doorRattle';
 
 type Ctx = AudioContext;
 
@@ -568,6 +569,15 @@ const SFX: Record<SfxName, (a: AudioEngine, ctx: Ctx, out: AudioNode, t: number)
     a.tone(ctx, out, { type: 'sine', from: 120, to: 48, start: t, dur: 0.28, gain: 0.22, attack: 0.004 });
     a.noiseBurst(ctx, out, { start: t, dur: 0.14, gain: 0.12, filter: 'lowpass', freq: 520, freqTo: 160, q: 0.7 });
     a.noiseBurst(ctx, out, { start: t + 0.07, dur: 0.03, gain: 0.05, filter: 'highpass', freq: 2600, q: 0.8 });
+  },
+  // The shut door banging in its frame after the sneeze: wooden knocks, fading (in step with the
+  // door's rattle in ending/acting.ts: it hits the frame every 0.25 s).
+  doorRattle: (a, ctx, out, t) => {
+    [0.16, 0.1, 0.06, 0.035].forEach((g, i) => {
+      const s = t + i * 0.25;
+      a.tone(ctx, out, { type: 'sine', from: 140 - i * 8, to: 62, start: s, dur: 0.12, gain: g, attack: 0.003 });
+      a.noiseBurst(ctx, out, { start: s, dur: 0.08, gain: g * 0.7, filter: 'lowpass', freq: 900, freqTo: 220, q: 0.9 });
+    });
   },
   puff: (a, ctx, out, t) => a.noiseBurst(ctx, out, { start: t, dur: 0.35, gain: 0.09, filter: 'lowpass', freq: 900, freqTo: 200, q: 0.8 }),
   whoosh: (a, ctx, out, t) => a.noiseBurst(ctx, out, { start: t, dur: 0.6, gain: 0.08, filter: 'bandpass', freq: 300, freqTo: 1600, q: 1.5 }),

@@ -17,8 +17,9 @@
 - **Characters:** one sheet per character with 4 poses painted together, `idle | talk | happy |
   oops` — the same drawing, so the design never changes between frames. Willa has a second,
   FULL-BODY sheet for the ending outside the door (`willa-door.png` → `characters/willa-door/`):
-  `idle | talk | wave | thanks | sneeze` facing the viewer and `yawn | back-idle | back-wave |
-  back-a | back-b` (generated with Figma AI, gpt-image-2.5-flare, file node `53:2`; it matches her
+  `idle | talk | wave | thanks | sneeze | yawn` facing the viewer, then `walk-a | walk-b` (walking
+  towards the viewer — she steps out of the door with them) and `back-idle | back-wave | back-a |
+  back-b` (2 rows of 6, generated with Figma AI, gpt-image-2.5-flare, file node `56:2`; it matches her
   current design: teal hat with the gold crescent band, potion-pocket apron). "talk" is painted in
   exactly the idle pose with the mouth open. Frames share one canvas; `footX`/`baselineY` give the
   anchor, `contentHeight` scales the sprite to the character's world height (`WORLD_HEIGHT_M` in
@@ -78,7 +79,7 @@
 | `fx/potion-texture` | Swirl texture inside the potion (tinted by the potion colour) |
 | `fx/fog-a…d`, `fx/lamp-pool`, `fx/candle`, `fx/moonbeam`, `fx/magic-glow`, `fx/motes` | Painted fog and light as colour + transparency (`glow-alpha.mjs`), screen/additive blended — no black boxes |
 | `fx/glitter` | Seamless glitter tile in the potions, pour stream and magic entrances (`make-glitter.mjs`) |
-| `characters/willa-door/*` | Willa full-body at the café door (ending): front poses, yawn and back views |
+| `characters/willa-door/*` | Willa full-body at the café door (ending): front poses, yawn, a front walk and back views |
 | `props/door-tag` | Blank hanging wooden door tag (ending; `ending-props.png`, Figma AI node `54:2`); OPEN / CLOSED are real text drawn on it (`ending/DoorTag.tsx`) |
 | `props/sneeze-puff` | Comic sneeze puff that bursts round the door (ending; same sheet) |
 | `tour/pano`, `tour/interior` | Intro house tour (half-cylinder walk-through) and the café seen through the open door |

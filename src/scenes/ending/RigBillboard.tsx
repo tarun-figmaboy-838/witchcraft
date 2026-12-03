@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { audio } from '../../audio/AudioEngine';
 import { isTalking } from '../../audio/talking';
 import { assetUrl } from '../../content/assets';
+import { STEP_SECONDS } from '../../content/ending';
 import type { ArtCharacterId, ArtManifest } from '../../content/art';
 import { RIG_STYLE, poseOffsets, syllableOpenness } from '../../components/rig';
 import type { RigMotion } from '../../components/rig';
@@ -63,7 +64,6 @@ interface Props {
   readonly tint?: string;
 }
 
-const STEP_SECONDS = 0.26;
 const POP_SECONDS = 0.26;
 
 function loadImage(url: string): Promise<HTMLImageElement | null> {

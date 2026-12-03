@@ -55,7 +55,8 @@ function cameraAt(t: number, reducedMotion: boolean): { shot: (typeof SHOTS)[num
   const b = keys[Math.min(i + 1, keys.length - 1)]!;
   const raw = b.t === a.t ? 1 : Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t)));
   if (reducedMotion) return { shot, key: raw < 0.5 ? a : b };
-  const s = raw * raw * (3 - 2 * raw);
+  // Smooth in and out — or, into a key marked 'out', fast at first then settling (blown back).
+  const s = b.ease === 'out' ? 1 - (1 - raw) ** 3 : raw * raw * (3 - 2 * raw);
   const mix = (p: Vec3, q: Vec3): Vec3 => [p[0] + (q[0] - p[0]) * s, p[1] + (q[1] - p[1]) * s, p[2] + (q[2] - p[2]) * s];
   return { shot, key: { t, pos: mix(a.pos, b.pos), target: mix(a.target, b.target), fov: a.fov + (b.fov - a.fov) * s, focus: mix(a.focus, b.focus) } };
 }
@@ -100,12 +101,15 @@ function EndingCamera({ clock, reducedMotion, tagCenter, focusTarget, tagScreen 
         target.addScaledVector(right, shiftX).addScaledVector(camera.up, -shiftY);
       }
     }
-    // A bump: the door slamming, and the big sneeze.
+    // A jolt: the door slamming, and the big sneeze. A damped wobble that starts from rest (its
+    // phase counts from the hit, so the first frame doesn't jump) and dies away.
     if (!reducedMotion) {
-      const kick = (at: number, amp: number) => (t > at && t < at + 1 ? amp * Math.exp(-(t - at) * 5) : 0);
-      const amp = kick(BEATS.sneeze, 0.035) + kick(BEATS.doorShut[1], 0.012);
-      pos.x += Math.sin(t * 63) * amp;
-      pos.y += Math.sin(t * 47 + 1) * amp;
+      const jolt = (at: number, amp: number, hz: number) => {
+        const d = t - at;
+        return d > 0 && d < 1.5 ? amp * Math.exp(-d * 4.2) * Math.sin(d * hz * Math.PI * 2) : 0;
+      };
+      pos.x += jolt(BEATS.sneeze, 0.03, 7) + jolt(BEATS.doorShut[1], 0.01, 9);
+      pos.y += jolt(BEATS.sneeze, 0.022, 5.5) + jolt(BEATS.doorShut[1], 0.008, 7);
     }
     // A gentle handheld drift on the wider shots.
     if (!reducedMotion && !shot.onTag) {
