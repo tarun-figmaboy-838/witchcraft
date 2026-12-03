@@ -1336,70 +1336,61 @@
 .work { transition: opacity 420ms ease, scale 520ms var(--ease-spring); }
 .work.is-awaiting { opacity: 0; scale: 0.9; pointer-events: none; }
 
-/* ================================================================ the portions line-up
- * While a customer orders, the counter shows the portions this order can use (PortionLineup):
- * parchment cards with the same tinted bottle and stacked fraction as the tray cards. They pop up
- * one after another; when the jug comes in they drop away towards the tray.
+/* ================================================================ the portion bottles
+ * Bottles standing on the counter like a café display (PortionLineup) — big, no labels: a front
+ * row and a back row (every second bottle stands a little further back: higher and smaller), a
+ * little overlapping, where the jug is: while a customer orders and again while serving. They
+ * pop up one after another and drop away when the jug comes in.
  */
 .lineup {
   position: absolute;
   left: 50%;
-  bottom: 3%;
+  bottom: 0;
   /* --shift / --fit keep it on screen (set by PortionLineup when it appears). */
   translate: calc(-50% + var(--shift, 0px)) 0;
   scale: var(--fit, 1);
   transform-origin: 50% 100%;
   z-index: 3;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1cqh;
+  align-items: flex-end;
   pointer-events: none;
 }
-.lineup__title {
-  padding: 0.3cqh 1.6cqh;
-  border-radius: 999px;
-  background: #1f1734;
-  color: #fff3d6;
-  font-family: var(--font-game);
-  font-size: clamp(14px, 2.3cqh, 22px);
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  opacity: 0;
-  transform: translateY(0.8cqh);
-  transition: opacity 240ms ease, transform 320ms var(--ease-spring);
-}
-.lineup.is-on .lineup__title { opacity: 1; transform: none; transition-delay: 120ms; }
-.lineup__row { display: flex; align-items: flex-end; gap: 1.2cqh; }
 .lineup__item {
-  display: flex;
-  align-items: center;
-  gap: 0.6cqh;
-  height: 15cqh;
-  padding: 0 0.6cqh;
-  /* The tray cards' painted card face. */
-  border: 1.2cqh solid transparent;
-  border-image: var(--img-card-front) 44 fill / 1.2cqh stretch;
-  background: linear-gradient(#fff8e8, #eedcb7) padding-box;
-  filter: drop-shadow(0 1cqh 1.4cqh rgba(12, 8, 28, 0.45));
+  position: relative;
+  z-index: 2;
+  display: block;
+  /* Off: shrunk to a twist of magic (they vanish into sparkles and grow back out of them). */
   opacity: 0;
-  transform: translateY(45%) scale(0.6);
-  transition: opacity 220ms ease calc(var(--i) * 60ms), transform 380ms cubic-bezier(0.5, 0, 0.75, 0) calc(var(--i) * 60ms);
+  transform: translateY(10%) scale(0.15) rotate(-16deg);
+  transform-origin: 50% 70%;
+  transition: opacity 260ms ease calc(var(--i) * 40ms), transform 340ms cubic-bezier(0.5, 0, 0.75, 0) calc(var(--i) * 40ms);
 }
+/* The back row: a little further back on the counter (behind, slightly smaller, its base a hair
+   higher — still on the counter top). */
+.lineup__item:nth-child(even) { z-index: 1; translate: 0 -0.7cqh; scale: 0.9; }
+.lineup__item + .lineup__item { margin-left: -1.6cqh; }
 .lineup.is-on .lineup__item {
   opacity: 1;
   transform: none;
-  transition: opacity 260ms ease calc(200ms + var(--i) * 110ms), transform 520ms var(--ease-spring) calc(200ms + var(--i) * 110ms);
+  transition: opacity 260ms ease calc(200ms + var(--i) * 150ms), transform 600ms var(--ease-spring) calc(200ms + var(--i) * 150ms);
 }
-.lineup__bottle { height: 100%; flex: none; filter: drop-shadow(0 2px 2px rgba(29, 21, 49, 0.35)); }
-.lineup__frac { font-family: var(--font-game); font-weight: 400; }
-.lineup__frac .pcard__num { font-size: clamp(18px, 4.2cqh, 34px); }
-.lineup__frac .pcard__den { font-size: clamp(14px, 3.2cqh, 26px); }
-.lineup__frac .pcard__bar { width: 120%; }
-/* The jug (and its equation) wait while the portions are shown, then pop in. */
-.jugs,
+/* A big bottle standing on the counter: its box is exactly the painting (the bottle's usual box is
+   taller, with empty space under the glass — it looked like floating), a contact shadow and a soft
+   glow of its potion. */
+.lineup__bottle {
+  display: block;
+  aspect-ratio: 420 / 586;
+  height: 22cqh;
+  filter: drop-shadow(0 0.5cqh 0.4cqh rgba(10, 6, 24, 0.7)) drop-shadow(0 0 2cqh color-mix(in srgb, var(--potion) 50%, transparent));
+}
+/* The jug waits while the bottles are shown; it grows back with a twist once they have vanished
+   (sparkles in CafeScene), and shrinks away with a twist when they come. While serving, the
+   equation stays up (what was made), over the bottles. */
+.jugs { transform-origin: 50% 80%; transition: opacity 320ms ease 160ms, scale 620ms var(--ease-spring) 160ms, rotate 620ms var(--ease-spring) 160ms; }
 .work__recipe { transition: opacity 300ms ease, scale 420ms var(--ease-spring); }
-.work.is-lineup .jugs,
-.work.is-lineup .work__recipe { opacity: 0; scale: 0.85; }
+.work.is-lineup .jugs { opacity: 0; scale: 0.35; rotate: -12deg; transition: opacity 260ms ease, scale 340ms cubic-bezier(0.5, 0, 0.75, 0), rotate 340ms ease-in; }
+.work.is-lineup:not(.is-serving) .work__recipe { opacity: 0; scale: 0.85; }
 :root.reduced-motion .lineup__item,
-:root.reduced-motion .lineup__title { transition-duration: 1ms; transition-delay: 0ms; transform: none; }
+:root.reduced-motion .jugs { transition-duration: 1ms; transition-delay: 0ms; }
+:root.reduced-motion .lineup__item { transform: none; }
+:root.reduced-motion .work.is-lineup .jugs { scale: 1; rotate: 0deg; }

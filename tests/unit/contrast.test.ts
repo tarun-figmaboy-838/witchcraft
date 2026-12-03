@@ -31,7 +31,6 @@ const PAIRS: ReadonlyArray<readonly [string, string, string, number]> = [
   ['target tag', '#3a1f03', '#ffe59a', 4.5],
   ['gap tag', '#6b1a2c', '#ffd9de', 4.5],
   ['amount chip', '#2d1f55', '#e5d9fb', 4.5],
-  ['portion line-up title', '#fff3d6', '#1f1734', 4.5],
   ['coin counter', '#fff3d0', '#271c45', 4.5],
   ['caption on intro scrim', '#fff3d6', '#0a081c', 4.5],
   // Ending subtitles and sound captions on their dark plates (night sky behind the plate).

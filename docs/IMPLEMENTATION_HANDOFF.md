@@ -20,9 +20,12 @@ and invariants: [CLAUDE.md](../CLAUDE.md). Rules: [GAME_RULES.md](GAME_RULES.md)
    pops in word by word with Willa's voice clip; practice makes 1/4 cup with Add, Remove and Undo.
 4. **Café** (`CafeScene.tsx`, `world/CafeWorld.tsx`): eight orders. Customers walk in through the
    door (bubble and voice wait until they are drawn and at the counter) and leave showing their
-   back-view walk. While a customer orders, the counter shows the portions this order can use
-   (`PortionLineup.tsx`); the jug comes in when Add or Remove is chosen. Fractions in dialogue are
-   stacked like the cards (`StackedFraction.tsx`). The pour (`PourFx.tsx`): a glass bottle with a live potion (level with gravity,
+   back-view walk. Instead of the jug, the order's portion bottles stand on the counter like a café
+   display (`PortionLineup.tsx`, no labels — each has its card's colour): when a customer has come
+   in (the tray opens after the order dialogue, 6.5 s, so there is time to look) until Add or Remove
+   is chosen, and again while serving (drink, celebration, coins; a wrong serve brings the jug back
+   with its target line). Bottles and jug swap with sparkles and a twist, never suddenly. Fractions
+   in dialogue are stacked like the cards (`StackedFraction.tsx`). The pour (`PourFx.tsx`): a glass bottle with a live potion (level with gravity,
    sloshing, draining), a glittering gravity-arc stream that lands on the jug's live surface; a pour
    past one cup fills the first jug, then the second (`pourPlan`). Undo changes the level at once.
    Correct serve: the layers swirl into one potion, the monster drinks, a magic aura and sparkles.
@@ -148,7 +151,7 @@ redeploy never shows stale art; versioned files are cached for a year (`vercel.j
   the new one in all seven cases (tutorial remove / undo / remove again, café undo, try again,
   remove, Help practice). The tutorial's scoop-out stream was the card's colour (pink over teal);
   scooping out now shows the colour of the potion taken (the top layer), as in the café.
-- **3 Dec 2026, ending polish, two-jug pour, fractions, portion line-up:** `npm run validate`
+- **3 Dec 2026, ending polish, two-jug pour, fractions, portion bottles:** `npm run validate`
   (typecheck, lint, 123 unit tests, build) and the Chromium browser tests (8/8) pass; Firefox,
   WebKit iPad and Chromium phone were not re-run. Ending, filmed frame by frame on the dev server
   (clock held at chosen times through a temporary hook, since removed): Willa now walks out of the
@@ -167,10 +170,16 @@ redeploy never shows stale art; versioned files are cached for a year (`vercel.j
   second jug already holding its share before the stream reached it (CSS can't animate a level on
   a just-added element) — measured in Chromium, the second jug now stays at 0 px until the stream
   moves to it at ≈ 2.7 s, then fills (5 → 47 px). Dialogue fractions are drawn stacked like the
-  cards (amount chip, word-by-word lines, Help practice line). While a customer orders, the
-  counter shows "Your portions" (the order's bottles and fractions); the jug comes in when Add or
-  Remove is chosen, or after the request (checked at 1280×720, 390×844 and 360×740; it slides and
-  shrinks to stay on screen). On portrait phones the second jug used to stick out of the screen
+  cards (amount chip, word-by-word lines, Help practice line). The portion bottles (no labels, big,
+  standing on the counter — their box is now exactly the painting; the shared bottle box has empty
+  space under the glass and they looked like floating: measured, the front bottles' glass ends on
+  the jug's base line, 547 px at 1280×720 and 476 px at 390×844): shown from the customer's arrival
+  — the tray opens at 6.5 s (orderDialogue, was 2.6 s, which ended before a new customer had even
+  walked in) — until Add or Remove, and again from Serve through the coins; a wrong serve shows the
+  jug (target line and gap). Filmed: bottles grow in one by one, vanish in sparkles as the jug grows
+  in with a twist, and come back the same way on Serve; the customer stops walking once they are at
+  the counter (the longer phase used to keep their walk going). Checked at 1280×720 and 390×844 (it
+  slides and shrinks to stay on screen). On portrait phones the second jug used to stick out of the screen
   (right edge 416 px on a 390 px screen); the two-jug layout is now smaller and further left
   (356 px).
 - Before that: `npm run validate` (typecheck, lint, 96 unit tests, build): passing.

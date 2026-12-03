@@ -12,8 +12,10 @@ export interface PhaseTiming {
 
 /** Phases that end on their own after a fixed time. All other phases wait for the player. */
 export const TIMED_PHASES: Partial<Record<Phase, PhaseTiming>> = {
-  /** Customer walks up and states the order. */
-  orderDialogue: { normal: 2600, reduced: 500 },
+  /** Customer walks up (≈ 3.7 s after a swap, 0.7 s for the first) and states the order while
+   *  the portions they can use stand on the counter: the tray opens after this, so there is time
+   *  to see every bottle. */
+  orderDialogue: { normal: 6500, reduced: 500 },
   /** Liquid pours in or is scooped out. Input waits so one tap = one portion. */
   pouring: { normal: 3600, reduced: 150 },
   /** Customer drinks before the result shows. */
