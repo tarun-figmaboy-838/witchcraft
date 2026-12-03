@@ -179,7 +179,14 @@ redeploy never shows stale art; versioned files are cached for a year (`vercel.j
   jug (target line and gap). Filmed: bottles grow in one by one, vanish in sparkles as the jug grows
   in with a twist, and come back the same way on Serve; the customer stops walking once they are at
   the counter (the longer phase used to keep their walk going). Checked at 1280×720 and 390×844 (it
-  slides and shrinks to stay on screen). On portrait phones the second jug used to stick out of the screen
+  slides and shrinks to stay on screen). The tutorial and the Help practice start the same way: the bottles until the player
+  taps a button (the jug never comes in on its own); the tutorial's "Make 1/4 cup. First choose +
+  Add." now comes before "This jug is 1 cup in 4 equal parts…" (said once the jug is there; the two
+  voice clips swapped with their lines, voice tests pass). Intro: the lantern halos were centred on
+  the post, not its lantern, and drawn in the post's own plane, so the post's silhouette cut a dark
+  shape out of the glow; each halo now sits on its lantern glass (measured in the painting: 80 %
+  across, 33 % down) and a little in front of the post — filmed at 13.5, 17.25 and 21 s: round,
+  soft, no cut-out. On portrait phones the second jug used to stick out of the screen
   (right edge 416 px on a 390 px screen); the two-jug layout is now smaller and further left
   (356 px).
 - Before that: `npm run validate` (typecheck, lint, 96 unit tests, build): passing.

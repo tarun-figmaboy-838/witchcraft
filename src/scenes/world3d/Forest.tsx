@@ -98,9 +98,44 @@ export function PaintedForest({ art }: { art: ArtManifest }) {
       <BillboardSet url={url('forest/mushrooms')} items={layout.mushrooms} />
       <BillboardSet url={url('forest/bush')} items={layout.bushes} />
       <BillboardSet url={url('forest/stones')} items={layout.stones} />
-      {/* Lantern glows */}
-      {layout.lanterns.map((l, i) => (
-        <sprite key={i} position={[l.x, 1.75, l.z]} scale={[2.6, 2.6, 1]}>
+      <LanternGlows glow={glow} lanterns={layout.lanterns} aspect={LANTERN_POST_ASPECT} />
+    </>
+  );
+}
+
+/** The lantern-post painting (forest/lantern-post, 236 × 540) and where its lantern glass is in it
+ *  (measured: the brightest warm pixels), as fractions across and down. */
+const LANTERN_POST_ASPECT = 236 / 540;
+const LANTERN_GLASS = { across: 0.804, down: 0.332 } as const;
+
+/**
+ * Each lantern's halo sits on its lantern — not on the post (the glass hangs off the arm, to the
+ * side) — and a little in front of the post's painting: drawn in the same plane, the post's
+ * silhouette cut a dark shape out of the glow. The posts turn to face the camera, so the halo
+ * follows them every frame (refs, no React state).
+ */
+function LanternGlows({ glow, lanterns, aspect }: { glow: THREE.Texture; lanterns: readonly Billboard[]; aspect: number }) {
+  const { camera } = useThree();
+  const sprites = useRef<THREE.Sprite[]>([]);
+  useFrame(() => {
+    lanterns.forEach((l, i) => {
+      const sprite = sprites.current[i];
+      if (!sprite) return;
+      // The billboard's right (its local +X) and the way it faces (towards the camera).
+      const angle = Math.atan2(camera.position.x - l.x, camera.position.z - l.z);
+      const side = (LANTERN_GLASS.across - 0.5) * aspect * l.h;
+      const forward = 0.3;
+      sprite.position.set(
+        l.x + Math.cos(angle) * side + Math.sin(angle) * forward,
+        (1 - LANTERN_GLASS.down) * l.h,
+        l.z - Math.sin(angle) * side + Math.cos(angle) * forward,
+      );
+    });
+  });
+  return (
+    <>
+      {lanterns.map((l, i) => (
+        <sprite key={i} ref={(s) => s && (sprites.current[i] = s)} position={[l.x, (1 - LANTERN_GLASS.down) * l.h, l.z]} scale={[2.2, 2.2, 1]}>
           <spriteMaterial map={glow} transparent depthWrite={false} blending={THREE.AdditiveBlending} opacity={0.9} />
         </sprite>
       ))}

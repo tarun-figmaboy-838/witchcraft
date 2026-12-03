@@ -121,23 +121,6 @@
   "tut-1": {
     "speaker": "willa",
     "voice": "af_heart",
-    "duration": 5,
-    "text": "This jug is 1 cup in 4 equal parts. Each part is 1/4.",
-    "spoken": "This jug is one cup in 4 equal parts. Each part is one fourth.",
-    "speech": [
-      [
-        0.31,
-        2.77
-      ],
-      [
-        3.18,
-        4.43
-      ]
-    ]
-  },
-  "tut-2": {
-    "speaker": "willa",
-    "voice": "af_heart",
     "duration": 3.25,
     "text": "Make 1/4 cup. First choose + Add.",
     "spoken": "Make one fourth of a cup. First choose Add.",
@@ -149,6 +132,23 @@
       [
         1.81,
         2.77
+      ]
+    ]
+  },
+  "tut-2": {
+    "speaker": "willa",
+    "voice": "af_heart",
+    "duration": 5,
+    "text": "This jug is 1 cup in 4 equal parts. Each part is 1/4.",
+    "spoken": "This jug is one cup in 4 equal parts. Each part is one fourth.",
+    "speech": [
+      [
+        0.31,
+        2.77
+      ],
+      [
+        3.18,
+        4.43
       ]
     ]
   },

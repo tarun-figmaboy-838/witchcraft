@@ -7,11 +7,14 @@ import { RecipeStrip } from '../components/GameUi';
 import { Icon } from '../components/Icon';
 import { PotionJug } from '../components/PotionJug';
 import { FractionText } from '../components/StackedFraction';
+import { PortionLineup } from '../components/PortionLineup';
+import { cardColor } from '../game/mix';
 import { Tray } from '../components/Tray';
 import { usePractice } from '../game/usePractice';
 
 export default function PracticeBench({ onDone }: { readonly onDone: () => void }) {
   const p = usePractice(false);
+  const bottlesOn = (p.history.length === 0 && p.mode === null) || (p.served && Boolean(p.result?.correct));
   return (
     <div className="practice" data-testid="practice">
       <div className="practice__guide">
@@ -21,7 +24,9 @@ export default function PracticeBench({ onDone }: { readonly onDone: () => void 
         </p>
       </div>
       <div className="practice__bench">
-        <div className="practice__jug">
+        {/* The portion bottles first; the jug comes in when a button is tapped (as in the café). */}
+        <div className={`practice__jug${bottlesOn ? ' is-lineup' : ''}`}>
+          <PortionLineup portions={p.order.cards.map((card) => ({ id: card.id, color: cardColor(p.order, card.id) }))} on={bottlesOn} jugColor={p.order.liquidColor} sparkle />
           <PotionJug denominator={p.order.denominator} units={p.units} previousUnits={p.previousUnits} liquidColor={p.order.liquidColor} potionName={p.order.potionName} tone={p.tone} layers={p.layers} />
         </div>
         <div className="practice__side">

@@ -16,7 +16,7 @@ import { ORDER_COUNT, ORDERS } from '../content/orders';
 import type { Expression, Motion } from '../components/CharacterSprite';
 import { CoinGroup, RecipeStrip, SpeechBubble, TopBar } from '../components/GameUi';
 import { GhostHand } from '../components/GhostHand';
-import { magicBurst, smokePuff, sparkleBurst } from '../components/MagicFx';
+import { magicBurst, smokePuff } from '../components/MagicFx';
 import { PourFx } from '../components/PourFx';
 import type { PourTrigger } from '../components/PourFx';
 import { PortionLineup } from '../components/PortionLineup';
@@ -215,44 +215,6 @@ export function CafeScene() {
   // line and gap show what went wrong.
   const servingDisplay = state.phase === 'serving' || state.phase === 'success' || state.phase === 'reward';
   const bottlesOn = lineup || servingDisplay;
-  // The bottles and the jug never just swap: each bottle sparkles (in its colour, with a twinkle) as
-  // it pops up or vanishes, and the jug sparkles as it appears or goes.
-  const bottlesWere = useRef(bottlesOn);
-  useEffect(() => {
-    const was = bottlesWere.current;
-    bottlesWere.current = bottlesOn;
-    if (was === bottlesOn || !arrived) return undefined;
-    const timers: number[] = [];
-    const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
-    const centre = (el: Element | null | undefined, fy: number) => {
-      const r = el?.getBoundingClientRect();
-      return r && r.width > 0 ? { x: r.left + r.width / 2, y: r.top + r.height * fy } : null;
-    };
-    const bottles = [...document.querySelectorAll('.lineup__item')];
-    const jugSparkle = () => {
-      const p = centre(document.querySelector('[data-testid="jugs"]'), 0.6);
-      if (!p) return;
-      audio.play('sparkle');
-      sparkleBurst(p.x, p.y, order.liquidColor, 16);
-    };
-    const bottleSparkle = (i: number) => {
-      const p = centre(bottles[i], 0.55);
-      if (!p) return;
-      audio.play('twinkle');
-      sparkleBurst(p.x, p.y, cardColor(order, order.cards[i]?.id ?? ''), 8);
-    };
-    if (bottlesOn) {
-      // The jug goes (it was on the counter while serving), the bottles pop up one by one (their
-      // CSS pop: 200 ms + 150 ms each).
-      if (state.phase === 'serving') jugSparkle();
-      bottles.forEach((_, i) => later(320 + i * 150, () => bottleSparkle(i)));
-    } else {
-      // The bottles vanish together, then the jug appears.
-      bottles.forEach((_, i) => later(i * 40, () => bottleSparkle(i)));
-      later(220, jugSparkle);
-    }
-    return () => timers.forEach((id) => window.clearTimeout(id));
-  }, [bottlesOn, arrived, order, state.phase]);
   // Big magic moments: a correct potion bursts with stars from the jug; a mishap puffs smoke.
   useEffect(() => {
     if (state.phase !== 'success' && state.phase !== 'feedback') return;
@@ -381,7 +343,7 @@ export function CafeScene() {
           {/* A new customer's jug (and any potion already in it) appears only once they have walked
               in with it — never before (it used to show the next order's potion during the swap). */}
           <div className={`work${twoVessels ? ' work--two' : ''}${!arrived ? ' is-awaiting' : ''}${bottlesOn ? ' is-lineup' : ''}${servingDisplay ? ' is-serving' : ''}`}>
-            <PortionLineup portions={order.cards.map((card) => ({ id: card.id, color: cardColor(order, card.id) }))} on={bottlesOn} />
+            <PortionLineup portions={order.cards.map((card) => ({ id: card.id, color: cardColor(order, card.id) }))} on={bottlesOn} jugColor={order.liquidColor} sparkle={arrived} />
             <div className="work__recipe">
               <RecipeStrip equation={selectEquation(state)} tone={tone} emptyText="The jug is empty." />
             </div>

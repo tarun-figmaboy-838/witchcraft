@@ -28,12 +28,14 @@ export const PRACTICE_STEPS: readonly PracticeStep[] = [
     spotlight: null,
     waitFor: { kind: 'next' },
   },
+  // The counter shows the portion bottles until the player taps + Add — then the jug comes in and
+  // Willa explains it.
+  { text: 'Make 1/4 cup. First choose + Add.', spotlight: 'add', waitFor: { kind: 'mode', mode: 'add' } },
   {
     text: 'This jug is 1 cup in 4 equal parts. Each part is 1/4.',
     spotlight: null,
     waitFor: { kind: 'next' },
   },
-  { text: 'Make 1/4 cup. First choose + Add.', spotlight: 'add', waitFor: { kind: 'mode', mode: 'add' } },
   { text: 'Tap 3/4 to pour it in.', spotlight: 'p-c1', waitFor: { kind: 'history', history: [ADD_3] } },
   { text: 'Oops, 2 parts too many! Choose − Remove.', spotlight: 'remove', waitFor: { kind: 'mode', mode: 'remove' } },
   { text: 'Tap 2/4 to take it away.', spotlight: 'p-c2', waitFor: { kind: 'history', history: [ADD_3, REMOVE_2] } },

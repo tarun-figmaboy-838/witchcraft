@@ -13,11 +13,12 @@ import { CafeWorld } from './world/CafeWorld';
 import { RecipeStrip, SpeechBubble, TopBar } from '../components/GameUi';
 import { GhostHand } from '../components/GhostHand';
 import { Icon } from '../components/Icon';
+import { PortionLineup } from '../components/PortionLineup';
 import { PotionJug } from '../components/PotionJug';
 import { Tray } from '../components/Tray';
 import { useGame } from '../game/GameContext';
 import { selectCoins, selectCompletedCount } from '../game/selectors';
-import { liquidLayers } from '../game/mix';
+import { cardColor, liquidLayers } from '../game/mix';
 import { usePractice } from '../game/usePractice';
 import { ORDER_COUNT } from '../content/orders';
 
@@ -72,6 +73,10 @@ export default function TutorialScene() {
     return undefined;
   }, [p.history, p.cards, p.previousUnits, p.units, p.order]);
   const warning = p.line !== p.step?.text ? p.line : null;
+  // Bottles first (until a button is tapped — the jug comes in then, never on its own) and again
+  // after a right serve, as in the café.
+  const servedRight = p.served && Boolean(p.result?.correct);
+  const bottlesOn = (p.history.length === 0 && p.mode === null) || servedRight;
   useEffect(() => {
     if (warning === INSTRUCTIONS.chooseMode) sayLine('ins-chooseMode');
     else if (warning === INSTRUCTIONS.notEnough) sayLine('ins-notEnough');
@@ -124,8 +129,10 @@ export default function TutorialScene() {
           <SpeechBubble key={p.line} speaker="Willa" speakerId="willa" revealSeconds={lineSeconds_} voiceId={lineId} anchor=".willa" tone={p.result?.correct ? 'happy' : 'normal'} className="bubble--willa">
             {p.line}
           </SpeechBubble>
-          {/* Same work area as the game: equation above the jug. */}
-          <div className="work">
+          {/* Same work area as the game: the portion bottles stand on the counter until the player taps
+              a button (then the jug comes in) and again after a right serve; equation above the jug. */}
+          <div className={`work${bottlesOn ? ' is-lineup' : ''}${servedRight ? ' is-serving' : ''}`}>
+            <PortionLineup portions={p.order.cards.map((card) => ({ id: card.id, color: cardColor(p.order, card.id) }))} on={bottlesOn} jugColor={p.order.liquidColor} sparkle />
             <div className="work__recipe">
               <RecipeStrip equation={p.equation} tone={p.tone} emptyText="The practice jug is empty." />
             </div>
