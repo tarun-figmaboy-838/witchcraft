@@ -579,6 +579,9 @@
 .frac__bar { align-self: stretch; height: max(2px, 0.11em); margin: 0.1em -0.12em; border-radius: 2px; background: #1d1531; }
 .recipe__term--result .frac__num { color: #23664a; }
 .recipe__term--result .frac__bar { background: #23664a; }
+/* The answer's bold wrapper centres it like the other terms (as a line box it sat the stack on the
+   top number's baseline, lower than the rest). */
+.recipe__term--result strong { display: inline-flex; align-items: center; }
 
 /* ================================================================ potion cards (painted)
  * A collectible card per portion: a vial filled to the amount (one tick per part) and a stacked
