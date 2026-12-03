@@ -162,3 +162,11 @@ drawn in the Screens page (it is a 3D cutscene; see docs/IMPLEMENTATION_HANDOFF.
 - **Overlap copied from the code.** On "Completion", the results card overlaps the top of the centred
   Willa at 1080p. The code renders it the same way.
 - No Code Connect mappings (not requested).
+
+## Crisp customers (3 Dec 2026)
+
+On the Tokens page: the eight new transparent pose sheets `60:2` (Nibbles), `60:3` (Bolt), `60:4`
+(Tutu), `60:5` (Howlie), `60:6` (Bonnie), `60:7` (Zuzu), `60:8` (Snaggle), `60:9` (Hissa) — saved as
+`design/art/source/sheet3-<id>.png`. Also there: the previous keyed sheets uploaded for an upscale
+test (`57:2`–`57:11`) and four test generations (`58:2`, `58:3`, `59:2`, `59:3`); none of those are
+used by the game.

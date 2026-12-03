@@ -14,7 +14,8 @@
   components), aligns character frames on one shared canvas by the feet, writes WebP to
   `public/assets/art/` and `public/assets/art/manifest.json`. `npm run assets:art` then runs
   `rig-prep.mjs` (below).
-- **Characters:** one sheet per character with 4 poses painted together, `idle | talk | happy |
+- **Characters:** the eight customers are `sheet3-<id>.png` — ten poses painted together on a real
+  transparent background (Figma AI, gpt-image-2.5-flare, 1536 × 1024; no chroma key). Earlier note: one sheet per character with 4 poses painted together, `idle | talk | happy |
   oops` — the same drawing, so the design never changes between frames. Willa has a second,
   FULL-BODY sheet for the ending outside the door (`willa-door.png` → `characters/willa-door/`):
   `idle | talk | wave | thanks | sneeze | yawn` facing the viewer, then `walk-a | walk-b` (walking

@@ -222,6 +222,24 @@ redeploy never shows stale art; versioned files are cached for a year (`vercel.j
   `content/dialogue.ts`). Every colour ≥ 4.5:1 on the plain, happy and oops bubbles with the marker
   (contrast test); a unit test checks which words are marked. Screenshotted: Bolt's and Nibbles'
   requests, the tutorial, the Help practice line.
+- **3 Dec 2026, crisp customers (new transparent art):** the eight monsters looked soft and damaged
+  at the counter: each pose had only ~300 × 400 px in its sheet (Figma AI caps at 1536 px wide —
+  tested flare / sunburst 1536 × 864, gemini 1376 × 768), the chroma key left a magenta / green
+  fringe and the pipeline sharpened the alpha (jagged outlines), and on 2× screens the canvas was
+  capped at the painting's size and stretched again. Now: every monster repainted with Figma AI as
+  one sheet of all ten poses with a real transparent background (`sheet3-<id>.png`, 1536 × 1024,
+  ~470 px per pose; no keying at all), upscaled with colour and alpha apart (colour bled under the
+  transparent pixels first; alpha never sharpened), WebP quality 92; character canvases drawn at
+  the screen's pixel ratio. Mouths found automatically except Bonnie and Hissa (manual anchors in
+  `rig-prep.mjs`; Bonnie's patch enlarged so her open mouth isn't clipped). Checked at 1440 × 900 @2×:
+  all eight at the counter, Bonnie and Hissa talking (8 frames each). Characters' art 3.8 → 6.0 MB.
+  Then: Bonnie repainted as a clearly young girl (the first transparent sheet gave her a puffy flower
+  cap that read as an old lady): a big round bare skull with a small daisy crown, baby face, rosy
+  cheeks; her mouth is found automatically now (only Hissa keeps a manual anchor). A review of all
+  80 frames found loose effects cut by the straight column slicing — a petal in Bonnie's pay pose, a
+  star in Howlie's oops, half a puff in Nibbles' oops: `wholePieces` now gives every separate piece
+  of a transparent sheet whole to one pose, and floating effects to the nearest happy / oops pose
+  (held things — coins, bottles — touch the body and stay). All 80 frames re-checked: clean.
 - Before that: `npm run validate` (typecheck, lint, 96 unit tests, build): passing.
 - Browser tests (Playwright, `tests/e2e/journey.spec.ts`, run with reduced motion): 32/32 on four
   projects (Chromium, Firefox, WebKit iPad, Chromium phone) at `f59f5fc`; 8/8 on Chromium after the

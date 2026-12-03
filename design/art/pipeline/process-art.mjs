@@ -43,15 +43,16 @@ const POSE_SHEET_FRAMES = (id) => [
  * `names` slices a sheet into named objects, left-to-right then top-to-bottom.
  */
 const JOBS = [
-  // One sheet per character with ALL poses painted together (sheet2-<id>.png): idle, talk, two walk
-  // steps, drink, pay (Willa: cast), happy, oops, two back-view walk steps (Bolt: back + ring).
+  // One sheet per character with ALL poses painted together (sheet3-<id>.png, Figma AI, 1536 × 1024,
+  // generated with a real transparent background — no chroma key to cut out, so no keyed edges or
+  // fringe): idle, talk, two walk steps, drink, pay, happy, oops, two back-view walk steps (Bolt:
+  // back + ring). The earlier keyed sheets (sheet2-<id>.png) are kept as sources of record.
   ...['nibbles', 'bolt', 'tutu', 'howlie', 'bonnie', 'zuzu', 'snaggle', 'hissa'].map((id) => ({
     kind: 'pose-sheet',
     id,
-    src: `sheet2-${id}.png`,
-    keys: ['bolt', 'zuzu'].includes(id) ? ['magenta'] : ['green'],
-    // Howlie's happy pose was painted in front of a solid cream moonbeam (≈ 253, 229, 160).
-    ...(id === 'howlie' ? { backing: { happy: (r, g, b) => (r > 236 && g > 212 && g < 242 && b > 128 && b < 186 && g - b > 45) || (r > 185 && g > 190 && b < 165 && g - b > 40 && r - b > 40) } } : {}),
+    src: `sheet3-${id}.png`,
+    keys: ['alpha'],
+    wholePieces: true,
   })),
   // Willa (always behind the counter): WAIST-UP, two view angles painted together — row 1 faces the
   // player, row 2 faces the customer (viewer's left). Her full-body title pose is separate.
@@ -822,8 +823,127 @@ function removeSpecks(frame) {
 }
 
 /** Put frames on one shared canvas aligned by feet so swapping frames never jumps. */
+/**
+ * Every separate piece of a sheet (a figure, a sparkle, a bat, a note) goes WHOLE to one cell — the
+ * cell its centre falls in, else the nearest — instead of cutting the sheet in straight columns
+ * (effects floating between two poses were split, or landed in the neighbour's frame). Soft edge
+ * pixels go with the piece they border. Returns one isolated image + content box per cell.
+ */
+function assignPieces(img, boxes, names = []) {
+  const { width: W, height: H, data } = img;
+  const owner = new Int16Array(W * H).fill(-1);
+  const pieces = [];
+  const seen = new Uint8Array(W * H);
+  const solid = (i) => data[i * 4 + 3] > 24;
+  for (let start = 0; start < W * H; start += 1) {
+    if (seen[start] || !solid(start)) continue;
+    const pixels = [];
+    const stack = [start];
+    seen[start] = 1;
+    let sx = 0, sy = 0;
+    while (stack.length) {
+      const p = stack.pop();
+      pixels.push(p);
+      const x = p % W, y = (p - x) / W;
+      sx += x; sy += y;
+      for (let dy = -1; dy <= 1; dy += 1) {
+        for (let dx = -1; dx <= 1; dx += 1) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+          const q = ny * W + nx;
+          if (!seen[q] && solid(q)) { seen[q] = 1; stack.push(q); }
+        }
+      }
+    }
+    const cx = sx / pixels.length, cy = sy / pixels.length;
+    let best = 0, bestD = Infinity;
+    boxes.forEach((b, k) => {
+      const dx = Math.max(b.left - cx, 0, cx - (b.left + b.width));
+      const dy = Math.max(b.top - cy, 0, cy - (b.top + b.height));
+      const d = Math.hypot(dx, dy) - (dx === 0 && dy === 0 ? 1e6 : 0);
+      if (d < bestD) { bestD = d; best = k; }
+    });
+    let minX = W, minY = H, maxX = -1, maxY = -1;
+    for (const p of pixels) {
+      const x = p % W, y = (p - x) / W;
+      if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+    pieces.push({ pixels, cx, cy, cell: best, box: { minX, minY, maxX, maxY } });
+  }
+  // Floating effects (sparkles, notes, bats) belong to the reactions: a loose piece outside its
+  // cell's body goes to the nearest happy / oops pose in reach (held things — coins, a bottle —
+  // sit on the body and stay).
+  const body = boxes.map((_, k) => pieces.filter((pc) => pc.cell === k).sort((a, b) => b.pixels.length - a.pixels.length)[0]);
+  const effects = names.map((n, k) => (n === 'happy' || n === 'oops' ? k : -1)).filter((k) => k >= 0);
+  // Where each body is, grown by 3 px: a piece touching it is held (coins in a hand).
+  const touch = new Int8Array(W * H).fill(-1);
+  body.forEach((b, k) => {
+    if (!b) return;
+    for (const p of b.pixels) {
+      const x = p % W, y = (p - x) / W;
+      for (let dy = -3; dy <= 3; dy += 1) {
+        for (let dx = -3; dx <= 3; dx += 1) {
+          const nx = x + dx, ny = y + dy;
+          if (nx >= 0 && ny >= 0 && nx < W && ny < H) touch[ny * W + nx] = k;
+        }
+      }
+    }
+  });
+  // Distance from a point to a body's pixels (sampled), for choosing the nearest reaction.
+  const bodyDistance = (b, x, y) => {
+    let d = Infinity;
+    for (let i = 0; i < b.pixels.length; i += 7) {
+      const p = b.pixels[i], px = p % W, py = (p - px) / W;
+      const e = (px - x) ** 2 + (py - y) ** 2;
+      if (e < d) d = e;
+    }
+    return Math.sqrt(d);
+  };
+  for (const pc of pieces) {
+    const own = body[pc.cell];
+    if (!own || pc === own || effects.length === 0) continue;
+    if (pc.pixels.some((p) => touch[p] === pc.cell)) continue;
+    let to = -1, toD = 260;
+    for (const k of effects) {
+      if (!body[k]) continue;
+      const d = bodyDistance(body[k], pc.cx, pc.cy);
+      if (d < toD) { toD = d; to = k; }
+    }
+    if (to >= 0) pc.cell = to;
+  }
+  for (const pc of pieces) for (const p of pc.pixels) owner[p] = pc.cell;
+  // Faint edge pixels: the owner of a solid neighbour within 2 px.
+  for (let i = 0; i < W * H; i += 1) {
+    if (owner[i] !== -1 || data[i * 4 + 3] === 0) continue;
+    const x = i % W, y = (i - x) / W;
+    search: for (let r = 1; r <= 2; r += 1) {
+      for (let dy = -r; dy <= r; dy += 1) {
+        for (let dx = -r; dx <= r; dx += 1) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+          const o = owner[ny * W + nx];
+          if (o !== -1 && solid(ny * W + nx)) { owner[i] = o; break search; }
+        }
+      }
+    }
+  }
+  return boxes.map((_, k) => {
+    const out = { width: W, height: H, data: Buffer.alloc(W * H * 4) };
+    let minX = W, minY = H, maxX = -1, maxY = -1;
+    for (let i = 0; i < W * H; i += 1) {
+      if (owner[i] !== k) continue;
+      data.copy(out.data, i * 4, i * 4, i * 4 + 4);
+      const x = i % W, y = (i - x) / W;
+      if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+    return { img: out, box: { left: minX, top: minY, width: maxX - minX + 1, height: maxY - minY + 1 } };
+  });
+}
+
+/** Frames on one shared canvas, feet aligned. `img` is the sheet, or one isolated image per box. */
 function alignFrames(img, boxes) {
-  const feet = boxes.map((box) => footCentre(img, box));
+  const src = (i) => (Array.isArray(img) ? img[i] : img);
+  const feet = boxes.map((box, i) => footCentre(src(i), box));
   const leftExtent = Math.max(...boxes.map((b, i) => feet[i] - b.left));
   const rightExtent = Math.max(...boxes.map((b, i) => b.left + b.width - feet[i]));
   const height = Math.max(...boxes.map((b) => b.height));
@@ -834,8 +954,9 @@ function alignFrames(img, boxes) {
     const out = Buffer.alloc(width * canvasHeight * 4);
     const dx = Math.round(pad + leftExtent - (feet[i] - box.left));
     const dy = canvasHeight - pad - box.height; // bottoms aligned
+    const from = src(i);
     for (let y = 0; y < box.height; y += 1) {
-      img.data.copy(out, ((dy + y) * width + dx) * 4, ((box.top + y) * img.width + box.left) * 4, ((box.top + y) * img.width + box.left + box.width) * 4);
+      from.data.copy(out, ((dy + y) * width + dx) * 4, ((box.top + y) * from.width + box.left) * 4, ((box.top + y) * from.width + box.left + box.width) * 4);
     }
     return { data: out, width, height: canvasHeight, top: dy, contentHeight: box.height };
   });
@@ -1089,7 +1210,14 @@ async function run() {
         console.warn(`! ${job.id}: found ${boxes.length} poses, expected ${names.length} — skipped`);
         continue;
       }
-      const aligned = alignFrames(img, boxes);
+      // Transparent sheets: every separate piece (sparkles, bats, notes) whole, with its own pose.
+      let sources = null;
+      if (job.wholePieces) {
+        const owned = assignPieces(img, boxes, names);
+        boxes = owned.map((o) => o.box);
+        sources = owned.map((o) => o.img);
+      }
+      const aligned = alignFrames(sources ?? img, boxes);
       // Each pose is only ~400 px tall in the sheet but shown much bigger: upscale once here with a
       // high-quality filter (crisper than the browser stretching it on screen). Colour and alpha are
       // scaled apart: the colour is first spread out under the transparent pixels (they still held

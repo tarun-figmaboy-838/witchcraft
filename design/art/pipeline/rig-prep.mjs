@@ -32,7 +32,11 @@ const KEEP = ['idle', 'talk', 'happy', 'oops'];
  * automatically (the region where the two frames differ most); add an entry here only to
  * override a bad detection. `patch` [cx, cy, rx, ry] moves the blended ellipse.
  */
-const MOUTH = {};
+const MOUTH = {
+  // Transparent-PNG sheets (sheet3-*): the automatic search locked onto Hissa's chin. Her mouth,
+  // read off a pixel grid of the idle and talk frames:
+  hissa: { idle: [292, 248], talk: [290, 252], rx: 28, ry: 17 },
+};
 
 /** Characters with a painted key-colour rim (teal/cyan) around a non-green body. */
 const SPILL = new Set(['zizi', 'borka']);
