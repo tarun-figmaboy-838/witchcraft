@@ -6,6 +6,28 @@ import type { MutableRefObject } from 'react';
 import { useFrame, useLoader, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { radialTexture, seeded, smooth } from './paint';
+
+/**
+ * The cloud paintings are cut off at their image borders (bright pixels on the edge rows), so as
+ * planes they showed straight edges — flat stickers. Feather them while drawing: fade the colour
+ * and alpha towards every edge (most along the bottom, where the paintings are cut flat).
+ */
+function featherEdges(material: THREE.Material) {
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      `#include <map_fragment>
+      {
+        vec2 e = vMapUv;
+        float feather = smoothstep(0.0, 0.22, e.x) * smoothstep(0.0, 0.22, 1.0 - e.x)
+          * smoothstep(0.0, 0.42, e.y) * smoothstep(0.0, 0.2, 1.0 - e.y);
+        diffuseColor.a *= feather;
+      }`,
+    );
+  };
+  material.customProgramCacheKey = () => 'feather-edges';
+  material.needsUpdate = true;
+}
 import type { SceneClock } from './paint';
 
 export function Sky({ moonUrl, cloudUrls, panoramaUrl, clock }: { moonUrl: string; cloudUrls: string[]; panoramaUrl: string; clock: MutableRefObject<SceneClock> }) {
@@ -52,8 +74,13 @@ export function Sky({ moonUrl, cloudUrls, panoramaUrl, clock }: { moonUrl: strin
       const p = cloudPlacements[i]!;
       mesh.position.x = p.x + ((t * p.speed + 40) % 90) - 40;
       mesh.lookAt(camera.position);
-      // A cloud right beside the camera dissolves (no huge crisp shape at the screen edge).
-      (mesh.material as THREE.MeshBasicMaterial).opacity = 0.55 * smooth(p.s * 0.45, p.s * 1.1, mesh.position.distanceTo(camera.position));
+      // A cloud right beside the camera dissolves (no huge crisp shape at the screen edge), and a
+      // cloud is sky: seen from above (the opening dive looks straight down through them) a flat
+      // painting turned to the camera showed as a stretched pale column — it fades out instead and
+      // the real mist below carries the dive.
+      const near = smooth(p.s * 0.45, p.s * 1.1, mesh.position.distanceTo(camera.position));
+      const below = smooth(p.y + 4, p.y - 6, camera.position.y);
+      (mesh.material as THREE.MeshBasicMaterial).opacity = 0.55 * near * below;
     });
     if (stars.current) (stars.current.material as THREE.PointsMaterial).opacity = 0.45 + Math.sin(t * 1.7) * 0.2;
     if (dome.current) dome.current.rotation.y = t * 0.006; // the painted clouds drift slowly
@@ -82,7 +109,7 @@ export function Sky({ moonUrl, cloudUrls, panoramaUrl, clock }: { moonUrl: strin
       {cloudPlacements.map((p, i) => (
         <mesh key={i} ref={(m) => m && (cloudRefs.current[i] = m)} position={[p.x, p.y, p.z]}>
           <planeGeometry args={[p.s, p.s * 0.36]} />
-          <meshBasicMaterial map={clouds[p.tex]} transparent opacity={0.55} fog={false} depthWrite={false} />
+          <meshBasicMaterial ref={(m) => m && featherEdges(m)} map={clouds[p.tex]} transparent opacity={0.55} fog={false} depthWrite={false} />
         </mesh>
       ))}
     </>

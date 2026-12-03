@@ -186,6 +186,19 @@ function speakerPoint(world: HTMLElement, who: HTMLElement): { readonly x: numbe
  * never covers the jug or its board. Screen measurements are converted to the world's own pixels
  * (the intro zooms the world).
  */
+/**
+ * Where the pointer's tip is, in the bubble's own pixels from its left border edge. The CSS keeps
+ * the pointer clear of the rounded corners, which can move it from --tail-x: callers shift the
+ * bubble by the difference so the tip still points at the speaker.
+ */
+function tipOffset(el: HTMLElement): number | null {
+  const tail = getComputedStyle(el, '::before');
+  const left = parseFloat(tail.left);
+  const width = parseFloat(tail.width);
+  if (!Number.isFinite(left) || !Number.isFinite(width)) return null;
+  return (parseFloat(getComputedStyle(el).borderLeftWidth) || 0) + left + width / 2;
+}
+
 function fitBubble(el: HTMLElement, anchor: number, headY: number | null) {
   const world = el.closest('.world') as HTMLElement | null;
   const frame = el.closest('.world-frame');
@@ -216,7 +229,10 @@ function fitBubble(el: HTMLElement, anchor: number, headY: number | null) {
     el.style.left = `${anchor * 100}%`;
     el.style.right = 'auto';
     el.style.maxWidth = `${Math.floor(side / zoom)}px`;
-    const xShift = `${tailLeft ? -(1 - TAIL) * 100 : -TAIL * 100}%`;
+    el.style.translate = `${tailLeft ? -(1 - TAIL) * 100 : -TAIL * 100}% 0`;
+    // The tip where it really is (kept clear of the corners) goes on the speaker.
+    const tip = tipOffset(el);
+    const xShift = tip === null ? `${tailLeft ? -(1 - TAIL) * 100 : -TAIL * 100}%` : `${(-tip).toFixed(1)}px`;
     el.style.translate = `${xShift} 0`;
     el.style.transformOrigin = `${tailLeft ? (1 - TAIL) * 100 : TAIL * 100}% 100%`;
     // Never above the top of the scene or under a top bar: measure the bubble's layout box (not
@@ -280,6 +296,13 @@ function fitBubble(el: HTMLElement, anchor: number, headY: number | null) {
   const tipAt = Math.min(0.88, Math.max(0.12, (x - left) / Math.max(1, width)));
   el.style.setProperty('--tail-x', `${(tipAt * 100).toFixed(1)}%`);
   el.style.transformOrigin = `${(tipAt * 100).toFixed(1)}% 100%`;
+  // Kept clear of the corners the tip may sit a little off: slide the bubble so it is on the
+  // speaker (as far as the bubble's span allows).
+  const tip = tipOffset(el);
+  if (tip !== null) {
+    const shifted = Math.min(spanHi - width, Math.max(spanLo, x - tip * zoom));
+    if (Math.abs(shifted - left) > 0.5) el.style.left = `${(shifted - wr.left) / zoom}px`;
+  }
 }
 
 export function SpeechBubble({ speaker, speakerId, amount, children, tone = 'normal', className, style, revealSeconds, revealLead = 0, voiceId, anchor }: BubbleProps) {

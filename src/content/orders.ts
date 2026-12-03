@@ -94,7 +94,7 @@ export const ORDERS: readonly OrderDefinition[] = [
     // Fennick's own jug already holds 1/6. That liquid is not a card: the 1/6 card below is
     // a separate, still-available portion.
     startUnits: 1,
-    targetUnits: 5,
+    targetUnits: 4,
     cards: cards(7, [1, 3, 5]),
     requestKind: 'tooLittle',
     liquidColor: '#FF8A5C',
@@ -106,7 +106,7 @@ export const ORDERS: readonly OrderDefinition[] = [
     potionName: 'Calm-Hiss Potion',
     denominator: 7,
     startUnits: 1,
-    targetUnits: 4,
+    targetUnits: 3,
     cards: cards(8, [2, 4, 5]),
     requestKind: 'tooLittle',
     liquidColor: '#D987E8',

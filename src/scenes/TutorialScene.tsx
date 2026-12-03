@@ -73,10 +73,10 @@ export default function TutorialScene() {
     return undefined;
   }, [p.history, p.cards, p.previousUnits, p.units, p.order]);
   const warning = p.line !== p.step?.text ? p.line : null;
-  // Bottles first (until a button is tapped — the jug comes in then, never on its own) and again
-  // after a right serve, as in the café.
+  // Bottles first, during Willa's first line; the jug comes in by itself as she starts explaining
+  // it (sooner on Add / Remove). Again after a right serve, as in the café.
   const servedRight = p.served && Boolean(p.result?.correct);
-  const bottlesOn = (p.history.length === 0 && p.mode === null) || servedRight;
+  const bottlesOn = (stepIndex <= 0 && p.history.length === 0 && p.mode === null) || servedRight;
   useEffect(() => {
     if (warning === INSTRUCTIONS.chooseMode) sayLine('ins-chooseMode');
     else if (warning === INSTRUCTIONS.notEnough) sayLine('ins-notEnough');

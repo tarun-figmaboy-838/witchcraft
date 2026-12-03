@@ -24,6 +24,10 @@ export const TIMED_PHASES: Partial<Record<Phase, PhaseTiming>> = {
   success: { normal: 2800, reduced: 700 },
 };
 
+/** How long the portion bottles stand on the counter before the jug comes in by itself (the
+ *  player can bring it sooner by choosing Add or Remove). Café and Help practice. */
+export const BOTTLES_SHOW_MS = { normal: 3500, reduced: 400 } as const;
+
 export function phaseDuration(phase: Phase, reducedMotion: boolean): number | null {
   const timing = TIMED_PHASES[phase];
   if (!timing) return null;

@@ -8,7 +8,7 @@ import { useGameAudio } from '../audio/useGameAudio';
 import { lineSeconds, partTiming } from '../audio/vo';
 import { CUSTOMERS } from '../content/characters';
 import { FEEDBACK, INSTRUCTIONS, ORDER_REQUESTS, REWARD } from '../content/dialogue';
-import { CUSTOMER_SWAP_MS, arrivalDelayMs } from '../content/timings';
+import { BOTTLES_SHOW_MS, CUSTOMER_SWAP_MS, arrivalDelayMs } from '../content/timings';
 import type { CustomerId } from '../game/types';
 import { whenSpriteReady } from '../game/spriteReady';
 import { preloadCharacter, useArt } from '../content/art';
@@ -206,10 +206,23 @@ export function CafeScene() {
               : request.text;
   const showAmount = mood === 'arriving' || mood === 'waiting';
   // When a customer has come in (first try), the counter shows the portions this order can use
-  // instead of the jug — for the whole order dialogue (the tray waits: time to see every bottle) and
-  // until the player chooses Add or Remove, when the jug comes in (choosing is free and can be
-  // changed, so a customer's own jug is one tap away).
-  const lineup = arrived && (mood === 'arriving' || mood === 'waiting') && misses === 0 && state.history.length === 0 && state.mode === null;
+  // instead of the jug for a few seconds; then the jug comes in by itself (sooner if the player
+  // chooses Add or Remove). The wait stops while a menu is open.
+  const [bottlesSeen, setBottlesSeen] = useState<string | null>(null);
+  const bottlesLeft = useRef(0);
+  useEffect(() => {
+    bottlesLeft.current = state.settings.reducedMotion ? BOTTLES_SHOW_MS.reduced : BOTTLES_SHOW_MS.normal;
+  }, [order.id, state.settings.reducedMotion]);
+  useEffect(() => {
+    if (!arrived || paused || bottlesSeen === order.id) return undefined;
+    const started = performance.now();
+    const id = window.setTimeout(() => setBottlesSeen(order.id), Math.max(0, bottlesLeft.current));
+    return () => {
+      window.clearTimeout(id);
+      bottlesLeft.current -= performance.now() - started;
+    };
+  }, [arrived, paused, bottlesSeen, order.id]);
+  const lineup = arrived && bottlesSeen !== order.id && (mood === 'arriving' || mood === 'waiting') && misses === 0 && state.history.length === 0 && state.mode === null;
   // Serving: the jug goes and all the bottles stand on the counter again while the customer drinks,
   // through a right answer's celebration and coins. A wrong answer brings the jug back: its target
   // line and gap show what went wrong.

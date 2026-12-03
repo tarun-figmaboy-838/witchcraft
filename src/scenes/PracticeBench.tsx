@@ -2,6 +2,7 @@
  * Free practice inside the Help dialog (the guided tutorial uses the same logic in the café
  * scene — see TutorialScene). Local state only; never saved.
  */
+import { useEffect, useState } from 'react';
 import { CharacterSprite } from '../components/CharacterSprite';
 import { RecipeStrip } from '../components/GameUi';
 import { Icon } from '../components/Icon';
@@ -9,12 +10,19 @@ import { PotionJug } from '../components/PotionJug';
 import { FractionText } from '../components/StackedFraction';
 import { PortionLineup } from '../components/PortionLineup';
 import { cardColor } from '../game/mix';
+import { BOTTLES_SHOW_MS } from '../content/timings';
 import { Tray } from '../components/Tray';
 import { usePractice } from '../game/usePractice';
 
 export default function PracticeBench({ onDone }: { readonly onDone: () => void }) {
   const p = usePractice(false);
-  const bottlesOn = (p.history.length === 0 && p.mode === null) || (p.served && Boolean(p.result?.correct));
+  // The bottles first for a few seconds, then the jug comes in by itself (sooner on Add / Remove).
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setShown(true), document.documentElement.classList.contains('reduced-motion') ? BOTTLES_SHOW_MS.reduced : BOTTLES_SHOW_MS.normal);
+    return () => window.clearTimeout(id);
+  }, []);
+  const bottlesOn = (!shown && p.history.length === 0 && p.mode === null) || (p.served && Boolean(p.result?.correct));
   return (
     <div className="practice" data-testid="practice">
       <div className="practice__guide">
@@ -24,7 +32,7 @@ export default function PracticeBench({ onDone }: { readonly onDone: () => void 
         </p>
       </div>
       <div className="practice__bench">
-        {/* The portion bottles first; the jug comes in when a button is tapped (as in the café). */}
+        {/* The portion bottles first; then the jug comes in (as in the café). */}
         <div className={`practice__jug${bottlesOn ? ' is-lineup' : ''}`}>
           <PortionLineup portions={p.order.cards.map((card) => ({ id: card.id, color: cardColor(p.order, card.id) }))} on={bottlesOn} jugColor={p.order.liquidColor} sparkle />
           <PotionJug denominator={p.order.denominator} units={p.units} previousUnits={p.previousUnits} liquidColor={p.order.liquidColor} potionName={p.order.potionName} tone={p.tone} layers={p.layers} />

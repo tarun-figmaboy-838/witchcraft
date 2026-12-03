@@ -195,6 +195,25 @@ redeploy never shows stale art; versioned files are cached for a year (`vercel.j
   and the Chromium browser tests (8/8) pass. On portrait phones the second jug used to stick out of the screen
   (right edge 416 px on a 390 px screen); the two-jug layout is now smaller and further left
   (356 px).
+- **3 Dec 2026, revised levels 7 and 8; auto jug; bubble pointer; fog and clouds:** Snaggle's target
+  is now 4/6 (start 1/6, cards 1/6, 3/6, 5/6 — e.g. 1/6 + 3/6) and Hissa's 3/7 (start 1/7, cards 2/7,
+  4/7, 5/7 — 1/7 + 2/7, or 1/7 + 4/7 − 2/7). Bolt already matched the revised spec (7/10 − 4/10 =
+  3/10); the reviewer's "1/10 + 3/10 + 4/10" makes 8/10 and there is no 3/10 card — not accepted.
+  Request amounts, second-miss hints, "wanted", Undo tips and the reachable "You made …" lines were
+  rebuilt with Kokoro (12 clips; 2 stale ones removed) and their speech measured; unit tests cover
+  the new tables, solver lengths, both Hissa paths and the dead-end Undo; the browser journey plays
+  all eight orders with the new answers (8/8, 24 coins). Played in Chromium: Bolt wrong serve →
+  "Bolt wanted 3/10. You made 1/10. That is too little. Try again." The jug now comes in by itself
+  3.5 s after the bottles appear (café, from the customer's arrival — measured bottles 3.7 → 7.2 s;
+  Help practice 3.5 s; tutorial with "This jug is 1 cup…", its lines back in their first order);
+  Add / Remove brings it sooner. Speech-bubble pointer: two exact triangles (ink, and a fill inset by
+  one line width) instead of a turned square plus a patch, which showed a box and a step at 3× zoom;
+  the darker bottom lip was removed (it stopped short on both sides of the pointer like a tab); the
+  pointer stays clear of the rounded corners and the bubble shifts so its tip still hits the
+  speaker. Intro: the pale column in the opening dive was a sky cloud seen from above (proved by
+  hiding the clouds); clouds now fade out when the camera is above them and their cut-off painting
+  edges are feathered; ground-mist sheets stand upright like the trees (a sheet tilted to a camera
+  looking down sliced through the treetops) and fade when the camera looks steeply down.
 - Before that: `npm run validate` (typecheck, lint, 96 unit tests, build): passing.
 - Browser tests (Playwright, `tests/e2e/journey.spec.ts`, run with reduced motion): 32/32 on four
   projects (Chromium, Firefox, WebKit iPad, Chromium phone) at `f59f5fc`; 8/8 on Chromium after the

@@ -13,6 +13,7 @@ import type { SceneClock } from './paint';
 
 export function Atmosphere({ clock, art }: { clock: MutableRefObject<SceneClock>; art: ArtManifest }) {
   const { scene, camera } = useThree();
+  const view = useMemo(() => new THREE.Vector3(), []);
   const fog = useMemo(() => new THREE.FogExp2('#272350', 0.02), []);
   const fireflies = useRef<THREE.Points>(null);
   const sheets = useRef<THREE.Mesh[]>([]);
@@ -64,13 +65,17 @@ export function Atmosphere({ clock, art }: { clock: MutableRefObject<SceneClock>
     base.forEach(([x, y, z, ph], i) => pos.setXYZ(i, x + Math.sin(t * 0.6 + ph) * 0.8, y + Math.sin(t * 0.9 + ph * 2) * 0.4, z + Math.cos(t * 0.5 + ph) * 0.8));
     pos.needsUpdate = true;
     if (fireflies.current) (fireflies.current.material as THREE.PointsMaterial).opacity = 0.65 + Math.sin(t * 3) * 0.25;
+    // Ground mist stands upright and turns only about its vertical axis, like the trees: a sheet
+    // tilted towards a camera looking down sliced through the treetops in hard straight lines (a
+    // pale "column" in the opening view). It fades out while the camera is high or looks steeply
+    // down (an upright sheet seen from above is only a slab) and drifts in as it swoops down.
+    camera.getWorldDirection(view);
+    const fade = smooth(30, 12, camera.position.y) * smooth(0.75, 0.45, Math.abs(view.y));
     sheets.current.forEach((m, i) => {
       const s = sheetSpots[i]!;
       m.position.x = s.x + Math.sin(t * s.speed + i) * 3;
-      // Always face the camera, and only near the ground: ground mist fades out while the camera
-      // is high (the opening view) and drifts in as it swoops down.
-      m.quaternion.copy(camera.quaternion);
-      (m.material as THREE.MeshBasicMaterial).opacity = 0.42 * smooth(30, 12, camera.position.y);
+      m.rotation.set(0, Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z), 0);
+      (m.material as THREE.MeshBasicMaterial).opacity = 0.42 * fade;
     });
   });
 
