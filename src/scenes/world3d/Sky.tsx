@@ -13,6 +13,10 @@ import { radialTexture, seeded, smooth } from './paint';
  * and alpha towards every edge (most along the bottom, where the paintings are cut flat).
  */
 function featherEdges(material: THREE.Material) {
+  // Once per material: the ref callback runs on every render, and marking the material for an
+  // update each time recompiled its shader again and again.
+  if (material.userData.feathered) return;
+  material.userData.feathered = true;
   material.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <map_fragment>',
