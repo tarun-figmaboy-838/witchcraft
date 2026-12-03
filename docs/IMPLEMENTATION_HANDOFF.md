@@ -247,6 +247,13 @@ redeploy never shows stale art; versioned files are cached for a year (`vercel.j
   walk-in ends at 2.67 s, arms swung until 3.6 s — the motion waited for the arrival timer, which
   also waits for the art); the walk now stops when the walk-in animation ends (filmed: standing
   still from 2.8 s).
+- **3 Dec 2026, levels 7 and 8 back to the feedback sheet:** the user's feedback sheet (all
+  customers: right ways, lines, hints) has Snaggle 1/6 → 5/6 and Hissa 1/7 → 4/7; on request the two
+  levels were matched to it again (undoing the revised-storyboard change to 4/6 and 3/7 above):
+  orders, request amounts, second-miss hints ("The jug has 1/6. Snaggle wants 5/6. How much
+  more?", "You need 3/7 more. There is no 3/7. Add one portion, then take one away."), the tests and
+  the earlier voice clips restored. Levels 1–6 already matched the sheet (numbers, every listed
+  right way, hints); the reaction lines stay the current cast's.
 - Before that: `npm run validate` (typecheck, lint, 96 unit tests, build): passing.
 - Browser tests (Playwright, `tests/e2e/journey.spec.ts`, run with reduced motion): 32/32 on four
   projects (Chromium, Firefox, WebKit iPad, Chromium phone) at `f59f5fc`; 8/8 on Chromium after the

@@ -47,8 +47,8 @@ describe('order data', () => {
       [0, 7, 12, [2, 5, 9]],
       [0, 1, 5, [2, 3, 4]],
       [0, 4, 3, [1, 2, 3]],
-      [1, 4, 6, [1, 3, 5]],
-      [1, 3, 7, [2, 4, 5]],
+      [1, 5, 6, [1, 3, 5]],
+      [1, 4, 7, [2, 4, 5]],
     ]);
   });
 
@@ -83,10 +83,9 @@ describe('example solutions from the specification all serve correctly', () => {
     [4, [['add', 3], ['remove', 2]]],
     [5, [['add', 3], ['add', 1]]],
     [5, [['add', 2], ['add', 3], ['remove', 1]]],
-    [6, [['add', 3]]],
-    [6, [['add', 1], ['add', 5], ['remove', 3]]],
-    [7, [['add', 2]]],
-    [7, [['add', 4], ['remove', 2]]],
+    [6, [['add', 1], ['add', 3]]],
+    [6, [['add', 5], ['remove', 1]]],
+    [7, [['add', 5], ['remove', 2]]],
   ];
   it.each(cases)('order %i: %j', (index, steps) => {
     const order = getOrder(index);
@@ -102,28 +101,11 @@ describe('unlisted but valid sequences are accepted (no answer whitelist)', () =
     expect(equationToString(buildEquation(order, history))).toBe('4/8 + 3/8 − 2/8 = 5/8');
   });
 
-  it('Snaggle: 1/6 (own jug) + 3/6 = 4/6, and 1/6 + 1/6 + 5/6 − 3/6 — the starting liquid never consumes the 1/6 card', () => {
+  it('Fennick: 1/6 (own jug) + 1/6 + 3/6 — the starting liquid never consumes the 1/6 card', () => {
     const order = getOrder(6);
-    const history = play(order, [['add', 3]]);
+    const history = play(order, [['add', 1], ['add', 3]]);
     expect(evaluateOrder(order, history).correct).toBe(true);
-    expect(equationToString(buildEquation(order, history))).toBe('1/6 + 3/6 = 4/6');
-    const longWay = play(order, [['add', 1], ['add', 5], ['remove', 3]]);
-    expect(evaluateOrder(order, longWay).correct).toBe(true);
-    expect(equationToString(buildEquation(order, longWay))).toBe('1/6 + 1/6 + 5/6 − 3/6 = 4/6');
-  });
-
-  it('Hissa: 1/7 (own jug) + 2/7 = 3/7, and 1/7 + 4/7 − 2/7 = 3/7 too; the old 4/7 answer is wrong', () => {
-    const order = getOrder(7);
-    expect(evaluateOrder(order, play(order, [['add', 2]])).correct).toBe(true);
-    expect(equationToString(buildEquation(order, play(order, [['add', 2]])))).toBe('1/7 + 2/7 = 3/7');
-    expect(evaluateOrder(order, play(order, [['add', 4], ['remove', 2]])).correct).toBe(true);
-    expect(evaluateOrder(order, play(order, [['add', 5], ['remove', 2]]))).toMatchObject({ correct: false, comparison: 'tooMuch' });
-  });
-
-  it('Bolt: 7/10 − 4/10 = 3/10 (and 1/10 + 3/10 + 4/10 = 8/10 is not an answer — there is no 3/10 card)', () => {
-    const order = getOrder(1);
-    expect(evaluateOrder(order, play(order, [['remove', 4]])).correct).toBe(true);
-    expect(order.cards.some((c) => c.units === 3)).toBe(false);
+    expect(equationToString(buildEquation(order, history))).toBe('1/6 + 1/6 + 3/6 = 5/6');
   });
 
   it('every legal sequence that reaches the target is correct, exhaustively for all orders', () => {
@@ -212,7 +194,6 @@ describe('formatting keeps the shared denominator', () => {
     expect(equationToString(buildEquation(hoot, play(hoot, [['add', 5], ['remove', 2]])))).toBe(
       '1/7 + 5/7 − 2/7 = 4/7',
     );
-    expect(equationToString(buildEquation(hoot, play(hoot, [['add', 2]])))).toBe('1/7 + 2/7 = 3/7');
   });
 
   it('writes amounts above one cup as improper and mixed numbers without simplifying', () => {
@@ -227,7 +208,7 @@ describe('formatting keeps the shared denominator', () => {
 describe('solver (hints and ghost hand)', () => {
   it('finds a shortest solution path from the start of every order', () => {
     const lengths = ORDERS.map((order) => findSolution(order, [])?.length);
-    expect(lengths).toEqual([2, 1, 2, 2, 2, 2, 1, 1]);
+    expect(lengths).toEqual([2, 1, 2, 2, 2, 2, 2, 2]);
   });
 
   it('accounts for current quantity and unused cards', () => {

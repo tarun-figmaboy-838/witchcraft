@@ -38,8 +38,8 @@ cups.
 | 4 | Howlie (werewolf pup) — Moon-Howl Potion | 0 | 7/12 | 2/12, 5/12, 9/12 |
 | 5 | Bonnie Bones (skeleton) — Giggle Potion | 0 | 1/5 | 2/5, 3/5, 4/5 |
 | 6 | Zuzu (sleepy zombie) — Zoomies Potion | 0 | 4/3 (= 1 1/3) | 1/3, 2/3, 3/3 |
-| 7 | Snaggle (gremlin) — own jug, too little (Fix-It) | 1/6 | 4/6 | 1/6, 3/6, 5/6 |
-| 8 | Hissa (little gorgon) — own jug, too little (Calm-Hiss) | 1/7 | 3/7 | 2/7, 4/7, 5/7 |
+| 7 | Snaggle (gremlin) — own jug, too little (Fix-It) | 1/6 | 5/6 | 1/6, 3/6, 5/6 |
+| 8 | Hissa (little gorgon) — own jug, too little (Calm-Hiss) | 1/7 | 4/7 | 2/7, 4/7, 5/7 |
 
 The cast are original "lil monsters" built on public-domain classic-monster archetypes (not any
 film's characters). Each correct potion has a success effect, each wrong one a harmless comic side

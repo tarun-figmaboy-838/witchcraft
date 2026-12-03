@@ -184,11 +184,13 @@ describe('wrong serves, resets and escalating help', () => {
     state = pour(state, 'add', 2);
     state = run(state, { type: 'REQUEST_HINT' });
     expect(state.requestedHint).toEqual({ kind: 'undo' });
-    // 7/7 with only 5/7 unused can't make 3/7; one Undo (5/7, with 2/7 and 5/7 unused) reopens a
-    // path: remove 2/7.
+    // One Undo (5/7 left with 2/7 and 5/7 unused) is still a dead end; two Undos reopen a path.
     state = tick(run(state, { type: 'UNDO' }));
     state = run(state, { type: 'REQUEST_HINT' });
-    expect(state.requestedHint).toMatchObject({ kind: 'step', step: { op: 'remove' } });
+    expect(state.requestedHint).toEqual({ kind: 'undo' });
+    state = tick(run(state, { type: 'UNDO' }));
+    state = run(state, { type: 'REQUEST_HINT' });
+    expect(state.requestedHint?.kind).toBe('step');
   });
 });
 

@@ -20,8 +20,8 @@ export const ORDER_REQUESTS: Readonly<Record<CustomerId, OrderRequest>> = {
   howlie: { amount: '7/12 cup', text: 'of Moon-Howl Potion, please! I can only yip.', retryText: 'of Moon-Howl Potion. Can I try again?' },
   bonnie: { amount: '1/5 cup', text: 'of Giggle Potion. Just a tiny bit!', retryText: 'of Giggle Potion. Just a tiny bit!' },
   zuzu: { amount: '4/3 cups', text: 'of Zoomies Potion, please! I’m sooo slow.', retryText: 'of Zoomies Potion… yawn… try again?' },
-  snaggle: { amount: '4/6 cup', text: 'My jug has too little. Can you make it just right?', retryText: 'Still too little! Just right, please?' },
-  hissa: { amount: '3/7 cup', text: 'My jug has too little. Can you make it just right?', retryText: 'Sss… still too little. Just right, please?' },
+  snaggle: { amount: '5/6 cup', text: 'My jug has too little. Can you make it just right?', retryText: 'Still too little! Just right, please?' },
+  hissa: { amount: '4/7 cup', text: 'My jug has too little. Can you make it just right?', retryText: 'Sss… still too little. Just right, please?' },
 };
 
 /**
@@ -44,8 +44,8 @@ export const SECOND_MISS_HINTS: Readonly<Record<CustomerId, string>> = {
   howlie: 'Which two portions make 7/12? Or: start big, then take some away.',
   bonnie: 'No portion is 1/5. Add one portion, then take one away.',
   zuzu: '4/3 is more than one jug. One full jug is 3/3. How much more?',
-  snaggle: 'The jug has 1/6. Snaggle wants 4/6. How much more?',
-  hissa: 'The jug has 1/7. Hissa wants 3/7. How much more?',
+  snaggle: 'The jug has 1/6. Snaggle wants 5/6. How much more?',
+  hissa: 'You need 3/7 more. There is no 3/7. Add one portion, then take one away.',
 };
 
 /** The game's name (title sign, page title). Change it here. */

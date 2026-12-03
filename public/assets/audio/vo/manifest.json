@@ -784,46 +784,42 @@
   "snaggle-request": {
     "speaker": "snaggle",
     "voice": "bm_fable",
-    "duration": 4.9,
-    "text": "My jug has too little. Can you make it just right? I need 4/6 cup.",
-    "spoken": "My jug has too little. Can you make it just right? I need four sixths of a cup.",
+    "duration": 5.05,
+    "text": "My jug has too little. Can you make it just right? I need 5/6 cup.",
+    "spoken": "My jug has too little. Can you make it just right? I need five sixths of a cup.",
     "speech": [
       [
         0.28,
         1.42
       ],
       [
-        1.56,
+        1.58,
         2.56
       ],
       [
-        2.69,
-        2.77
+        2.72,
+        2.79
       ],
       [
-        2.89,
-        4.32
+        2.91,
+        4.49
       ]
     ]
   },
   "snaggle-retry": {
     "speaker": "snaggle",
     "voice": "bm_fable",
-    "duration": 4.03,
-    "text": "4/6 cup Still too little! Just right, please?",
-    "spoken": "four sixths of a cup Still too little! Just right, please?",
+    "duration": 4.1,
+    "text": "5/6 cup Still too little! Just right, please?",
+    "spoken": "five sixths of a cup Still too little! Just right, please?",
     "speech": [
       [
         0.33,
-        2.15
+        2.16
       ],
       [
-        2.32,
-        3.26
-      ],
-      [
-        3.63,
-        3.69
+        2.33,
+        3.28
       ]
     ]
   },
@@ -860,9 +856,9 @@
   "hint-snaggle": {
     "speaker": "willa",
     "voice": "af_heart",
-    "duration": 4.78,
-    "text": "The jug has 1/6. Snaggle wants 4/6. How much more?",
-    "spoken": "The jug has one sixth. Snaggle wants four sixths. How much more?",
+    "duration": 4.88,
+    "text": "The jug has 1/6. Snaggle wants 5/6. How much more?",
+    "spoken": "The jug has one sixth. Snaggle wants five sixths. How much more?",
     "speech": [
       [
         0.32,
@@ -870,53 +866,53 @@
       ],
       [
         1.95,
-        3.38
+        3.44
       ],
       [
-        3.63,
-        4.27
+        3.7,
+        4.37
       ]
     ]
   },
   "hissa-request": {
     "speaker": "hissa",
     "voice": "bf_isabella",
-    "duration": 5.55,
-    "text": "My jug has too little. Can you make it just right? I need 3/7 cup.",
-    "spoken": "My jug has too little. Can you make it just right? I need three sevenths of a cup.",
+    "duration": 5.48,
+    "text": "My jug has too little. Can you make it just right? I need 4/7 cup.",
+    "spoken": "My jug has too little. Can you make it just right? I need four sevenths of a cup.",
     "speech": [
       [
         0.27,
         1.42
       ],
       [
-        1.86,
+        1.84,
         2.9
       ],
       [
-        3.23,
-        4.81
+        3.26,
+        4.76
       ]
     ]
   },
   "hissa-retry": {
     "speaker": "hissa",
     "voice": "bf_isabella",
-    "duration": 5.15,
-    "text": "3/7 cup Sss… still too little. Just right, please?",
-    "spoken": "three sevenths of a cup Sss... still too little. Just right, please?",
+    "duration": 5.18,
+    "text": "4/7 cup Sss… still too little. Just right, please?",
+    "spoken": "four sevenths of a cup Sss... still too little. Just right, please?",
     "speech": [
       [
-        0.29,
-        2.03
+        0.31,
+        2.08
       ],
       [
-        2.32,
-        3.1
+        2.4,
+        3.17
       ],
       [
-        3.47,
-        4.42
+        3.52,
+        4.46
       ]
     ]
   },
@@ -949,21 +945,21 @@
   "hint-hissa": {
     "speaker": "willa",
     "voice": "af_heart",
-    "duration": 4.75,
-    "text": "The jug has 1/7. Hissa wants 3/7. How much more?",
-    "spoken": "The jug has one seventh. Hissa wants three sevenths. How much more?",
+    "duration": 6.18,
+    "text": "You need 3/7 more. There is no 3/7. Add one portion, then take one away.",
+    "spoken": "You need three sevenths more. There is no three sevenths. Add one portion, then take one away.",
     "speech": [
       [
         0.32,
-        1.55
+        1.64
       ],
       [
-        1.92,
-        3.24
+        1.96,
+        3.28
       ],
       [
-        3.56,
-        4.24
+        3.7,
+        5.66
       ]
     ]
   },
@@ -3152,15 +3148,11 @@
     "speaker": "willa",
     "voice": "af_heart",
     "duration": 3.78,
-    "text": "These cards can’t make 4/6 now. Try Undo.",
-    "spoken": "These cards can’t make four sixths now. Try Undo.",
+    "text": "These cards can’t make 5/6 now. Try Undo.",
+    "spoken": "These cards can’t make five sixths now. Try Undo.",
     "speech": [
       [
         0.31,
-        1.32
-      ],
-      [
-        1.44,
         2.32
       ],
       [
@@ -3172,13 +3164,13 @@
   "want-snaggle": {
     "speaker": "narrator",
     "voice": "bm_george",
-    "duration": 2.85,
-    "text": "Snaggle wanted 4/6.",
-    "spoken": "Snaggle wanted four sixths.",
+    "duration": 3.03,
+    "text": "Snaggle wanted 5/6.",
+    "spoken": "Snaggle wanted five sixths.",
     "speech": [
       [
         0.28,
-        2.29
+        2.44
       ]
     ]
   },
@@ -3388,34 +3380,34 @@
   "tip-undo-7": {
     "speaker": "willa",
     "voice": "af_heart",
-    "duration": 3.78,
-    "text": "These cards can’t make 3/7 now. Try Undo.",
-    "spoken": "These cards can’t make three sevenths now. Try Undo.",
+    "duration": 3.8,
+    "text": "These cards can’t make 4/7 now. Try Undo.",
+    "spoken": "These cards can’t make four sevenths now. Try Undo.",
     "speech": [
       [
         0.33,
-        2.32
+        2.34
       ],
       [
-        2.65,
-        3.29
+        2.67,
+        3.32
       ]
     ]
   },
   "want-hissa": {
     "speaker": "narrator",
     "voice": "bm_george",
-    "duration": 2.78,
-    "text": "Hissa wanted 3/7.",
-    "spoken": "Hissa wanted three sevenths.",
+    "duration": 2.9,
+    "text": "Hissa wanted 4/7.",
+    "spoken": "Hissa wanted four sevenths.",
     "speech": [
       [
-        0.28,
-        1.17
+        0.29,
+        1.21
       ],
       [
-        1.29,
-        2.21
+        1.37,
+        2.33
       ]
     ]
   },
@@ -3540,25 +3532,12 @@
       ]
     ]
   },
-  "made-5-6": {
+  "made-4-6": {
     "speaker": "narrator",
     "voice": "bm_george",
     "duration": 2.3,
-    "text": "You made 5/6.",
-    "spoken": "You made five sixths.",
-    "speech": [
-      [
-        0.27,
-        1.77
-      ]
-    ]
-  },
-  "made-4-7": {
-    "speaker": "narrator",
-    "voice": "bm_george",
-    "duration": 2.4,
-    "text": "You made 4/7.",
-    "spoken": "You made four sevenths.",
+    "text": "You made 4/6.",
+    "spoken": "You made four sixths.",
     "speech": [
       [
         0.27,
@@ -3566,7 +3545,24 @@
       ],
       [
         0.87,
-        1.85
+        1.77
+      ]
+    ]
+  },
+  "made-3-7": {
+    "speaker": "narrator",
+    "voice": "bm_george",
+    "duration": 2.5,
+    "text": "You made 3/7.",
+    "spoken": "You made three sevenths.",
+    "speech": [
+      [
+        0.27,
+        0.75
+      ],
+      [
+        0.87,
+        1.95
       ]
     ]
   }
