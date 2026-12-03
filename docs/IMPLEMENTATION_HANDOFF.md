@@ -186,7 +186,13 @@ redeploy never shows stale art; versioned files are cached for a year (`vercel.j
   the post, not its lantern, and drawn in the post's own plane, so the post's silhouette cut a dark
   shape out of the glow; each halo now sits on its lantern glass (measured in the painting: 80 %
   across, 33 % down) and a little in front of the post — filmed at 13.5, 17.25 and 21 s: round,
-  soft, no cut-out. On portrait phones the second jug used to stick out of the screen
+  soft, no cut-out. Layout review of the bottles on the counter (1440×900, 1024×768, 844×390, 390×844,
+  360×740; arrival and serving): with four bottles the row crowded the customer's shoulder (and
+  covered Nibbles' cape when he celebrates) and the bottles overlapped into one blob; the row now
+  sits a little towards Willa's side, a bit smaller, with small gaps. On portrait phones the big
+  bottles covered the customer's face — they are smaller there and line up from the jug's right
+  edge. While serving, the equation comes down to sit just above the bottles. Validate (122 tests)
+  and the Chromium browser tests (8/8) pass. On portrait phones the second jug used to stick out of the screen
   (right edge 416 px on a 390 px screen); the two-jug layout is now smaller and further left
   (356 px).
 - Before that: `npm run validate` (typecheck, lint, 96 unit tests, build): passing.
