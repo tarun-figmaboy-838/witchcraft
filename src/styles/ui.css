@@ -380,8 +380,8 @@
   transition: background 240ms;
 }
 .recipe__body { display: inline-flex; align-items: center; gap: 1cqh; font-size: clamp(18px, 3.4cqh, 30px); font-weight: var(--fw-black); }
-.recipe__eq { display: inline-flex; gap: 0.8cqh; align-items: baseline; }
-.recipe__term { display: inline-flex; gap: 0.8cqh; animation: term-in 300ms var(--ease-spring) both; }
+.recipe__eq { display: inline-flex; gap: 0.8cqh; align-items: center; }
+.recipe__term { display: inline-flex; gap: 0.8cqh; align-items: center; animation: term-in 300ms var(--ease-spring) both; }
 .recipe__sign { color: var(--c-ink-soft); }
 .recipe__sign.is-plus { color: var(--c-add); }
 .recipe__sign.is-minus { color: var(--c-remove); }
@@ -569,10 +569,16 @@
 .portion.is-used { border-image: var(--img-btn-tile) 60 fill / 16px stretch; background: none; filter: grayscale(0.8) brightness(0.75); opacity: 0.7; transform: translateY(4px); }
 .portion:focus-visible { outline: 3px solid #ffd66b; outline-offset: 4px; box-shadow: none; }
 /* The card's equal-parts bar: filled parts = numerator, all parts = denominator. */
-.frac { display: inline-flex; align-items: baseline; }
+/* Equation fractions stacked like the cards: top number, a bar, bottom number. */
+.frac { display: inline-flex; }
+.frac__stack { display: inline-flex; flex-direction: column; align-items: center; line-height: 0.9; font-variant-numeric: tabular-nums; }
+.frac__num,
+.frac__den { font-size: 0.8em; }
 .frac__num { color: #1d1531; }
-.frac__bar, .frac__den { color: #574d6e; font-weight: 800; }
+.frac__den { color: #574d6e; }
+.frac__bar { align-self: stretch; height: max(2px, 0.11em); margin: 0.1em -0.12em; border-radius: 2px; background: #1d1531; }
 .recipe__term--result .frac__num { color: #23664a; }
+.recipe__term--result .frac__bar { background: #23664a; }
 
 /* ================================================================ potion cards (painted)
  * A collectible card per portion: a vial filled to the amount (one tick per part) and a stacked
@@ -1167,16 +1173,10 @@
 /* ================================================================ focus words in dialogue
  * Amounts, + Add / − Remove, Undo / Serve, key ideas ("too much", "top number") and potion names
  * stand out in speech bubbles (components/emphasis.ts): their own colour (Add green and Remove red,
- * like the buttons), bold, and a soft marker behind. Every colour keeps ≥ 4.5:1 on the plain,
- * happy and oops bubbles, marker included (tests/unit/contrast.test.ts).
+ * like the buttons) and bold — no fill behind them. Every colour keeps ≥ 4.5:1 on the plain, happy
+ * and oops bubbles (tests/unit/contrast.test.ts).
  */
-:is(.bubble, .practice__line) .kw {
-  font-weight: 900;
-  border-radius: 0.3em;
-  padding: 0 0.14em;
-  margin: 0 -0.04em;
-  background: color-mix(in srgb, currentColor 14%, transparent);
-}
+:is(.bubble, .practice__line) .kw { font-weight: 900; }
 :is(.bubble, .practice__line) .kw--frac { color: #5a24a8; }
 :is(.bubble, .practice__line) .kw--add { color: #0f5c32; }
 :is(.bubble, .practice__line) .kw--remove { color: #8f1730; }

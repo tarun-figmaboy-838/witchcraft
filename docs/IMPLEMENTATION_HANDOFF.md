@@ -217,9 +217,9 @@ redeploy never shows stale art; versioned files are cached for a year (`vercel.j
 - **3 Dec 2026, focus words in dialogue:** speech bubbles (and the Help practice line) mark the
   words to focus on — amounts (purple), + Add (green) and − Remove (red) like their buttons, Undo /
   Serve (blue), key ideas such as "too much", "just right", "top number", "equal parts", "1 cup"
-  (amber) and potion names (plum) — bold with a soft marker; a phrase is one highlight that pops in
+  (amber) and potion names (plum) — bold, no fill behind them; a phrase is one highlight that pops in
   with its first spoken word (`components/emphasis.ts`, word lists in `EMPHASIS`,
-  `content/dialogue.ts`). Every colour ≥ 4.5:1 on the plain, happy and oops bubbles with the marker
+  `content/dialogue.ts`). Every colour ≥ 4.5:1 on the plain, happy and oops bubbles
   (contrast test); a unit test checks which words are marked. Screenshotted: Bolt's and Nibbles'
   requests, the tutorial, the Help practice line.
 - **3 Dec 2026, crisp customers (new transparent art):** the eight monsters looked soft and damaged
@@ -240,6 +240,13 @@ redeploy never shows stale art; versioned files are cached for a year (`vercel.j
   star in Howlie's oops, half a puff in Nibbles' oops: `wholePieces` now gives every separate piece
   of a transparent sheet whole to one pose, and floating effects to the nearest happy / oops pose
   (held things — coins, bottles — touch the body and stay). All 80 frames re-checked: clean.
+- **3 Dec 2026, equation board and walk-in:** the equation board's fractions are stacked like the
+  cards and the dialogue (top number dark, bar, bottom number grey; the answer green; screen readers
+  still read "3/4"). Focus words in dialogue lost their shaded fill (colour and bold only). The
+  customer kept walking in place at the counter for about a second after the walk-in (measured:
+  walk-in ends at 2.67 s, arms swung until 3.6 s — the motion waited for the arrival timer, which
+  also waits for the art); the walk now stops when the walk-in animation ends (filmed: standing
+  still from 2.8 s).
 - Before that: `npm run validate` (typecheck, lint, 96 unit tests, build): passing.
 - Browser tests (Playwright, `tests/e2e/journey.spec.ts`, run with reduced motion): 32/32 on four
   projects (Chromium, Firefox, WebKit iPad, Chromium phone) at `f59f5fc`; 8/8 on Chromium after the

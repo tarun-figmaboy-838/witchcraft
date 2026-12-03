@@ -105,14 +105,18 @@ export function RecipeStrip({ equation, tone, emptyText }: { readonly equation: 
   );
 }
 
-/** Numerator emphasised (it changes); denominator muted (it stays the same). */
+/** Stacked like the portion cards: numerator emphasised (it changes) over a bar over the muted
+ *  denominator (it stays the same). Screen readers read the plain "3/4". */
 function Fraction({ text }: { readonly text: string }) {
   const [num, den] = text.split('/');
   return (
     <span className="frac">
-      <span className="frac__num">{num}</span>
-      <span className="frac__bar">/</span>
-      <span className="frac__den">{den}</span>
+      <span className="frac__stack" aria-hidden="true">
+        <span className="frac__num">{num}</span>
+        <span className="frac__bar" />
+        <span className="frac__den">{den}</span>
+      </span>
+      <span className="visually-hidden">{text}</span>
     </span>
   );
 }

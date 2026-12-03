@@ -173,6 +173,19 @@ export function CafeScene() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [order.id]);
   const arrived = arrivedOrder === order.id;
+  // The customer stops walking the moment their walk-in to the counter ends (the CSS animation on
+  // .customer.is-arriving) — not when the order's arrival timer fires, which can be a second or
+  // more later (it also waits for their art), so they stood at the counter still stepping.
+  const [walkedIn, setWalkedIn] = useState<string | null>(null);
+  useEffect(() => {
+    const onEnd = (event: AnimationEvent) => {
+      const el = event.target as Element | null;
+      if (el?.classList?.contains('customer') && !el.classList.contains('is-leaving')) setWalkedIn(order.id);
+    };
+    document.addEventListener('animationend', onEnd);
+    return () => document.removeEventListener('animationend', onEnd);
+  }, [order.id]);
+  const atCounter = arrived || walkedIn === order.id;
   const [requestShown, setRequestShown] = useState(true);
   const requestKey = `${order.id}-${misses}-${arrived}`;
   // The full request stays up for 6 s of play; a pause (menu open) stops the clock, so the words
@@ -321,7 +334,7 @@ export function CafeScene() {
           customerKey={order.id}
           customerExpression={EXPRESSION[mood]}
           // The first customer is already at the counter (from the intro/tutorial): no second walk-in.
-          customerMotion={paying && state.phase === 'reward' ? 'pay' : mood === 'arriving' && (state.orderIndex === 0 || arrived) ? 'idle' : MOTION[mood]}
+          customerMotion={paying && state.phase === 'reward' ? 'pay' : mood === 'arriving' && (state.orderIndex === 0 || atCounter) ? 'idle' : MOTION[mood]}
           customerArriving={mood === 'arriving' && state.orderIndex > 0}
           leavingCustomer={leaver}
           customerEnchanted={mood === 'success'}
