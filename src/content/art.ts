@@ -38,6 +38,32 @@ export interface CharacterFrames {
   };
   /** Mouth patch of the second view angle (side-idle / side-talk), when the character has one. */
   readonly mouthSide?: CharacterFrames['mouth'];
+  /** Painted eyes of the idle painting, for blinking (rig-prep.mjs `EYES`; src/components/blink.ts). */
+  readonly eyes?: readonly PaintedEye[];
+  /** Eyes of the second view angle (side-idle). */
+  readonly eyesSide?: readonly PaintedEye[];
+}
+
+/**
+ * One painted eye in source pixels, fitted by hand: centre, half-width, how far the eye reaches
+ * above the centre (lash tips / top of the outline) and below it (bottom of the outline), and the
+ * thickness of the dark lash line at the top.
+ */
+export interface PaintedEye {
+  readonly cx: number;
+  readonly cy: number;
+  readonly rx: number;
+  readonly up: number;
+  readonly down: number;
+  readonly lash: number;
+  /** Skin band above the eye stretched over it as the lid (share of the eye's height; default
+   *  0.35). Smaller when a crease, lid highlight or brow sits close above the eye. */
+  readonly skin?: number;
+  /** Slant (pixels down per pixel right) of an eye painted at an angle; default 0. */
+  readonly tilt?: number;
+  /** Columns the lid's skin is taken from, when hair or lashes touch part of the eye's top:
+   *  outside this range a column borrows the skin of the nearest column inside it. */
+  readonly skinCols?: readonly [number, number];
 }
 
 export interface LayerArt {

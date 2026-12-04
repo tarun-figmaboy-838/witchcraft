@@ -192,7 +192,8 @@ export function EndingWorld({ clock, art, effects, reducedMotion, crowdFps, ligh
       ))}
       <EndingCamera clock={clock} reducedMotion={reducedMotion} tagCenter={tagCenter} focusTarget={focusTarget} tagScreen={tagScreen} />
       {effects && (
-        <EffectComposer multisampling={0}>
+        // Multisampled: geometry and cut-out edges are antialiased (with 0 samples every edge was jagged).
+        <EffectComposer multisampling={4}>
           <DepthOfField target={focusTarget} focalLength={0.04} bokehScale={1.2} height={900} />
           <Bloom luminanceThreshold={0.72} luminanceSmoothing={0.2} intensity={0.75} mipmapBlur />
           <Vignette offset={0.25} darkness={0.7} />

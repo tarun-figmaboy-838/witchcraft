@@ -249,6 +249,22 @@ redeploy never shows stale art; versioned files are cached for a year (`vercel.j
   walk-in ends at 2.67 s, arms swung until 3.6 s — the motion waited for the arrival timer, which
   also waits for the art); the walk now stops when the walk-in animation ends (filmed: standing
   still from 2.8 s).
+- **4 Dec 2026, blinking eyes and a crisper intro:** every character blinks every few seconds
+  (sometimes twice) in the café and in the 3D intro and ending — Willa (front, side and door
+  paintings), Nibbles, Bolt, Tutu, Howlie, Bonnie and Snaggle. The blink is made from the
+  painting itself (`src/components/blink.ts`): per pixel column the skin above the eye stretches
+  down as the lid and the painted lash line rides down to the bottom of the eye; two stages (half,
+  shut) are built once per character and drawn over the idle painting like the mouth patch. Eyes
+  are fitted by hand in `rig-prep.mjs` (`EYES`) and checked with `blink-preview.mjs`
+  (`design/art/previews/rig-blinks.png`). Hissa (sunglasses) and Zuzu (his big eye has hair, not
+  skin, above it) do not blink. Intro vs ending: both use the same world, but the intro's high
+  opening shots looked down on upright tree paintings (smeared slivers) with jagged cut-out edges.
+  Now the 3D post-processing is multisampled (4×) and every cut-out painting uses alpha to
+  coverage (smooth edges, both scenes), billboard textures use full anisotropic filtering, and
+  billboards lean back towards a high camera (from 8 m up; ground shots unchanged). Executed:
+  `npm run validate` (136 unit tests incl. 3 new blink tests) passing; `npx playwright test
+  --project=chromium` 8/8 passing (under `caffeinate`); blinks and the intro checked in
+  screenshots (no new console errors).
 - **4 Dec 2026, level review fixes and crisp Willa:** a review of all eight levels found no maths
   errors (every level solvable, all legal routes accepted, hints match) but some story gaps, fixed:
   on Try again a customer's own jug (levels 2, 7, 8) is visibly magicked back to its start with

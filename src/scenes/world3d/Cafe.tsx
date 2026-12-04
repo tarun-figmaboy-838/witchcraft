@@ -135,13 +135,13 @@ export function PaintedCafe({ art, clock, doorOpen, bellAngle, onDoor }: CafePro
       {/* The café itself (one-sided: a camera standing in the doorway looks out past it) */}
       <mesh position={[0, CAFE_H / 2, CAFE_Z]}>
         <planeGeometry args={[cafeW, CAFE_H]} />
-        <meshBasicMaterial map={cafeTex} alphaTest={0.4} />
+        <meshBasicMaterial map={cafeTex} alphaTest={0.4} alphaToCoverage />
       </mesh>
       {/* Door leaf: a separate painted layer on a hinge */}
       <group ref={doorHinge} position={[door.x0, door.y0, door.z]}>
         <mesh position={[doorW / 2, doorH / 2, 0]}>
           <planeGeometry args={[doorW, doorH]} />
-          <meshBasicMaterial map={doorTex} alphaTest={0.4} side={THREE.DoubleSide} />
+          <meshBasicMaterial map={doorTex} alphaTest={0.4} alphaToCoverage side={THREE.DoubleSide} />
         </mesh>
         {onDoor}
       </group>
@@ -150,12 +150,12 @@ export function PaintedCafe({ art, clock, doorOpen, bellAngle, onDoor }: CafePro
       <group position={[door.x1 + 0.48, door.y1 - 0.6, CAFE_Z + 0.08]}>
         <mesh>
           <planeGeometry args={[0.66, 0.9]} />
-          <meshBasicMaterial map={bracketTex} alphaTest={0.4} />
+          <meshBasicMaterial map={bracketTex} alphaTest={0.4} alphaToCoverage />
         </mesh>
         <group ref={bell} position={[(0.66 - 0.5) * 0.66, (0.5 - 0.6) * 0.9, 0.005]}>
           <mesh position={[-(0.66 - 0.5) * 0.66, -(0.5 - 0.6) * 0.9, 0]}>
             <planeGeometry args={[0.66, 0.9]} />
-            <meshBasicMaterial map={bellTex} alphaTest={0.4} />
+            <meshBasicMaterial map={bellTex} alphaTest={0.4} alphaToCoverage />
           </mesh>
         </group>
       </group>
@@ -163,7 +163,7 @@ export function PaintedCafe({ art, clock, doorOpen, bellAngle, onDoor }: CafePro
       <group ref={sign} position={[left + 0.9, 3.9, CAFE_Z + 0.5]}>
         <mesh position={[0, -0.85, 0]}>
           <planeGeometry args={[1.4, 1.75]} />
-          <meshBasicMaterial map={signTex} alphaTest={0.4} />
+          <meshBasicMaterial map={signTex} alphaTest={0.4} alphaToCoverage />
         </mesh>
         <mesh position={[0, -1.12, 0.01]}>
           <planeGeometry args={[1.15, 0.58]} />

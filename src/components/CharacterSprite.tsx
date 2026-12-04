@@ -24,7 +24,9 @@ import type { CharacterId } from '../game/types';
 import { renderBudget } from './renderBudget';
 import { RIG_STYLE, poseOffsets, syllableOpenness } from './rig';
 import type { RigMotion } from './rig';
-import { CANVAS_PAD, bodySpan, buildMouthPatch, composePose, drawWarped } from './rigRender';
+import { blinkAmount, blinkStage, nextBlinkDelay } from './blink';
+import { CANVAS_PAD, bodySpan, buildBlinkPatches, buildMouthPatch, composePose, drawWarped } from './rigRender';
+import type { BlinkPatches } from './rigRender';
 import { tintedBottleCanvas } from './PotionBottle';
 import { ALL_POSES } from './rigRender';
 import type { PoseName } from './rigRender';
@@ -104,6 +106,12 @@ export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metr
     const imgs: Partial<Record<PoseName, HTMLImageElement>> = {};
     let patch: HTMLCanvasElement | null = null;
     let patchSide: HTMLCanvasElement | null = null;
+    let blink: BlinkPatches | null = null;
+    let blinkSide: BlinkPatches | null = null;
+    // Blinking: every few seconds (each character on its own rhythm), real time.
+    let blinkAt = -1e9;
+    let nextBlink = performance.now() + 800 + Math.random() * 2500;
+    let eyes = -1;
     let side = false;
     let prevSide = false;
     let flask: HTMLCanvasElement | null = null;
@@ -171,6 +179,8 @@ export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metr
       if (!alive) return;
       if (imgs.talk && data.mouth) patch = buildMouthPatch(imgs.talk, data.mouth);
       if (imgs['side-talk'] && data.mouthSide) patchSide = buildMouthPatch(imgs['side-talk'], data.mouthSide);
+      if (imgs.idle) blink = buildBlinkPatches(imgs.idle, data.eyes);
+      if (imgs['side-idle']) blinkSide = buildBlinkPatches(imgs['side-idle'], data.eyesSide);
       root.dataset.ready = 'true';
       if (readyKey) markSpriteReady(readyKey);
       void loadPoses(POSE_NAMES.filter((name) => !FIRST_POSES.includes(name)));
@@ -184,7 +194,7 @@ export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metr
 
     const compose = (now: number) => {
       const fade = Math.min(1, (now - poseChangedAt) / FADE_MS);
-      const key = `${pose}|${prevPose}|${side}|${prevSide}|${fade.toFixed(2)}|${open.toFixed(2)}`;
+      const key = `${pose}|${prevPose}|${side}|${prevSide}|${fade.toFixed(2)}|${open.toFixed(2)}|${eyes}`;
       if (key === lastKey) return;
       lastKey = key;
       // Facing the customer: the side-angle paintings (and their own mouth patch) stand in for the
@@ -195,21 +205,22 @@ export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metr
               frames: { ...imgs, idle: imgs['side-idle'], talk: imgs['side-talk'] ?? imgs['side-idle'], happy: imgs['side-happy'] ?? imgs['side-idle'], oops: imgs['side-oops'] ?? imgs['side-idle'] },
               patch: patchSide,
               mouth: data.mouthSide,
+              blink: blinkSide,
             }
-          : { frames: imgs, patch, mouth: data.mouth };
+          : { frames: imgs, patch, mouth: data.mouth, blink };
       if (fade < 1 && side !== prevSide) {
         composePose(sctx, view(prevSide), prevPose, prevPose, 1, 0);
         sctx.globalAlpha = 1;
         const tmp = document.createElement('canvas');
         tmp.width = src.width;
         tmp.height = src.height;
-        composePose(tmp.getContext('2d')!, view(side), pose, pose, 1, open);
+        composePose(tmp.getContext('2d')!, view(side), pose, pose, 1, open, eyes);
         sctx.globalAlpha = fade;
         sctx.drawImage(tmp, 0, 0);
         sctx.globalAlpha = 1;
         return;
       }
-      composePose(sctx, view(side), pose, prevPose, fade, open);
+      composePose(sctx, view(side), pose, prevPose, fade, open, eyes);
     };
 
     const tick = (now: number) => {
@@ -284,6 +295,11 @@ export function CharacterSprite({ id, expression = 'idle', motion = 'idle', metr
       lastMouth = now;
       open += (target - open) * (1 - Math.pow(1 - (target > open ? 0.55 : 0.3), steps));
       const shown = open < 0.04 ? 0 : open;
+      if (now >= nextBlink) {
+        blinkAt = now;
+        nextBlink = now + nextBlinkDelay();
+      }
+      eyes = blinkStage(blinkAmount(now - blinkAt));
       const keepOpen = open;
       open = shown;
       compose(now);

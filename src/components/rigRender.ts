@@ -3,11 +3,14 @@
  * exporter (design/art/pipeline/export-sprites.mjs → rig-export.html), so GIFs match the game.
  *
  *  composePose: the current pose into a source-size canvas — "talk" is idle + the aligned talk
- *               mouth (feathered), so the face never changes drawing; reactions cross-fade.
+ *               mouth (feathered), so the face never changes drawing; reactions cross-fade;
+ *               blinking closes the idle painting's own eyes (blink.ts).
  *  drawWarped:  that source onto the visible canvas in horizontal strips bent by the rig
  *               offsets (breathing, sway, hops, wobble…), plus the potion bottle when drinking.
  */
-import type { CharacterFrames } from '../content/art';
+import type { CharacterFrames, PaintedEye } from '../content/art';
+import { BLINK_STAGES, blinkBox, closeEyes } from './blink';
+import type { PixelBox } from './blink';
 import type { RigOffsets } from './rig';
 
 /** Every painted pose name. Willa's full-body door sheet (the ending) adds wave, thanks, sneeze,
@@ -57,21 +60,60 @@ export function buildMouthPatch(talk: Img, m: Mouth): HTMLCanvasElement {
   return c;
 }
 
+/** The idle painting's eyes closing: one patch per blink stage (BLINK_STAGES), drawn at `box`. */
+export interface BlinkPatches {
+  readonly box: PixelBox;
+  readonly stages: readonly HTMLCanvasElement[];
+}
+
+/** Blink patches for a painting (built once per character), or null without eyes. */
+export function buildBlinkPatches(img: Img, eyes: readonly PaintedEye[] | undefined): BlinkPatches | null {
+  if (!eyes?.length) return null;
+  try {
+    const box = blinkBox(eyes, img.width, img.height);
+    const c = document.createElement('canvas');
+    c.width = box.width;
+    c.height = box.height;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return null;
+    ctx.drawImage(img, -box.x, -box.y);
+    const open = ctx.getImageData(0, 0, box.width, box.height).data;
+    const stages = BLINK_STAGES.map((amount) => {
+      const stage = document.createElement('canvas');
+      stage.width = box.width;
+      stage.height = box.height;
+      stage.getContext('2d')!.putImageData(new ImageData(closeEyes(open, box, eyes, amount), box.width, box.height), 0, 0);
+      return stage;
+    });
+    return { box, stages };
+  } catch {
+    // Pixels unreadable (e.g. a cross-origin image): the character simply does not blink.
+    return null;
+  }
+}
+
 export interface PoseImages {
   readonly frames: Partial<Record<PoseName, Img>>;
   readonly patch: HTMLCanvasElement | null;
   readonly mouth: Mouth | undefined;
+  /** Eyes closing, for the idle painting (idle and talk). */
+  readonly blink?: BlinkPatches | null;
 }
 
-/** Draw `pose` (cross-fading from `prev` while fade < 1) with the mouth open by `open`. */
-export function composePose(sctx: CanvasRenderingContext2D, images: PoseImages, pose: PoseName, prev: PoseName, fade: number, open: number): void {
+/**
+ * Draw `pose` (cross-fading from `prev` while fade < 1) with the mouth open by `open` and, on
+ * the idle painting, the eyes at blink stage `blink` (-1: open).
+ */
+export function composePose(sctx: CanvasRenderingContext2D, images: PoseImages, pose: PoseName, prev: PoseName, fade: number, open: number, blink = -1): void {
   const { frames, patch, mouth } = images;
+  const lids = blink >= 0 ? images.blink?.stages[blink] : undefined;
   sctx.clearRect(0, 0, sctx.canvas.width, sctx.canvas.height);
   const draw = (name: PoseName, alpha: number) => {
     const base = name === 'talk' ? frames.idle : (frames[name] ?? frames.idle);
     if (!base) return;
     sctx.globalAlpha = alpha;
     sctx.drawImage(base, 0, 0);
+    if ((name === 'idle' || name === 'talk') && lids && images.blink) sctx.drawImage(lids, images.blink.box.x, images.blink.box.y);
     if ((name === 'idle' || name === 'talk') && patch && mouth && open > 0.02) {
       sctx.globalAlpha = alpha * open;
       sctx.drawImage(patch, mouth.cx - mouth.rx, mouth.cy - mouth.ry);

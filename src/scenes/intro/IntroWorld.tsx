@@ -256,7 +256,8 @@ export function IntroWorld({ clock, art, effects, reducedMotion, onReady }: Worl
       <Walkers art={art} clock={clock} />
       <CameraRig clock={clock} reducedMotion={reducedMotion} focusTarget={focusTarget} />
       {effects && (
-        <EffectComposer multisampling={0}>
+        // Multisampled: geometry and cut-out edges are antialiased (with 0 samples every edge was jagged).
+        <EffectComposer multisampling={4}>
           <DepthOfField target={focusTarget} focalLength={0.05} bokehScale={1.3} height={900} />
           <Bloom luminanceThreshold={0.72} luminanceSmoothing={0.2} intensity={0.75} mipmapBlur />
           <Vignette offset={0.25} darkness={0.7} />

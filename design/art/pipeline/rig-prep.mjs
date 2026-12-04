@@ -38,6 +38,71 @@ const MOUTH = {
   hissa: { idle: [292, 248], talk: [290, 252], rx: 28, ry: 17 },
 };
 
+/**
+ * Painted eyes for blinking (src/components/blink.ts), fitted by hand on a pixel grid of each
+ * idle painting (canvas pixels): centre, half-width, reach above (lash tips / top of the outline)
+ * and below (bottom of the outline), lash-line thickness; optional `skin` (lid skin band share),
+ * `tilt` (slanted eye) and `skinCols` (take the lid's skin only from these columns, when hair or
+ * long lashes touch the top of the eye). `side` = Willa's side-idle painting. Check them with
+ * `node design/art/pipeline/blink-preview.mjs` (design/art/previews/rig-blinks.png).
+ * Not blinking: Hissa (sunglasses) and Zuzu (zombie stare; his big eye has hair, not skin,
+ * above it).
+ */
+const EYES = {
+  willa: {
+    idle: [
+      { cx: 295, cy: 304, rx: 30, up: 17.5, down: 19, lash: 5, skin: 0.15, tilt: 0.1 },
+      { cx: 406, cy: 304, rx: 30, up: 17.5, down: 19, lash: 5, skin: 0.15, tilt: -0.1 },
+    ],
+    side: [
+      { cx: 246.5, cy: 309, rx: 16.5, up: 18, down: 18.5, lash: 4, skin: 0.1, skinCols: [244, 262] },
+      { cx: 332, cy: 313, rx: 27, up: 21, down: 18.5, lash: 8, skin: 0.08, tilt: -0.18, skinCols: [318, 342] },
+    ],
+  },
+  'willa-door': {
+    idle: [
+      { cx: 176.5, cy: 185, rx: 17.5, up: 11, down: 12, lash: 2.5, skin: 0.2 },
+      { cx: 242, cy: 185, rx: 15.5, up: 11, down: 12, lash: 2.5, skin: 0.2 },
+    ],
+  },
+  nibbles: {
+    idle: [
+      { cx: 224, cy: 204.5, rx: 33, up: 28.5, down: 30.5, lash: 5 },
+      { cx: 328, cy: 194.5, rx: 26, up: 33, down: 30.5, lash: 9, tilt: -0.15 },
+    ],
+  },
+  bolt: {
+    idle: [
+      { cx: 207.5, cy: 223, rx: 32, up: 28, down: 30, lash: 4 },
+      { cx: 309, cy: 203, rx: 29, up: 30, down: 32, lash: 7, tilt: -0.12 },
+    ],
+  },
+  tutu: {
+    idle: [
+      { cx: 232.5, cy: 215.5, rx: 38, up: 31, down: 35, lash: 6, tilt: 0.08 },
+      { cx: 356, cy: 188.5, rx: 31, up: 44, down: 36, lash: 20, tilt: -0.15, skin: 0.12, skinCols: [330, 374] },
+    ],
+  },
+  howlie: {
+    idle: [
+      { cx: 267, cy: 262, rx: 33.5, up: 33, down: 37, lash: 4 },
+      { cx: 385, cy: 261, rx: 24.5, up: 31, down: 33, lash: 4 },
+    ],
+  },
+  bonnie: {
+    idle: [
+      { cx: 262, cy: 287, rx: 44, up: 54, down: 43, lash: 20 },
+      { cx: 417, cy: 253, rx: 40, up: 58, down: 43, lash: 22 },
+    ],
+  },
+  snaggle: {
+    idle: [
+      { cx: 331, cy: 191, rx: 34, up: 29, down: 36, lash: 5 },
+      { cx: 437.5, cy: 169, rx: 25.5, up: 29, down: 36, lash: 5 },
+    ],
+  },
+};
+
 /** Characters with a painted key-colour rim (teal/cyan) around a non-green body. */
 const SPILL = new Set(['zizi', 'borka']);
 
@@ -309,6 +374,10 @@ async function run() {
     }
     ch.mouth = stored;
     ch.rig = { defringed: true };
+    if (EYES[id]?.idle) ch.eyes = EYES[id].idle;
+    else delete ch.eyes;
+    if (EYES[id]?.side) ch.eyesSide = EYES[id].side;
+    else delete ch.eyesSide;
 
     // Verification tile (zoomed on the mouth): idle with the ellipse · talk · idle + patch.
     const cw = Math.min(imgs.idle.width, Math.round(mouth.rx * 5));

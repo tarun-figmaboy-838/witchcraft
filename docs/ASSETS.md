@@ -28,6 +28,13 @@
 - **Rig preparation** (`design/art/pipeline/rig-prep.mjs [id…]`): removes key-colour fringes, finds
   the mouth (where talk differs from idle), aligns it and stores `mouth` in the manifest; preview
   in `design/art/previews/rig-mouths.png`. Manual anchors go in `MOUTH` if a detection is wrong.
+- **Blinking** (`src/components/blink.ts`): closes the idle painting's own eyes — per pixel
+  column the skin just above the eye stretches down as the lid and the painted lash line rides
+  down to the bottom of the eye (half and shut stages, built once per character). Eyes are fitted
+  by hand in `rig-prep.mjs` (`EYES`: centre, half-width, reach up/down, lash thickness; `skin`,
+  `tilt`, `skinCols` for tricky eyes) and written to the manifest (`eyes`, `eyesSide`); check them
+  with `node design/art/pipeline/blink-preview.mjs` → `design/art/previews/rig-blinks.png`. A
+  repainted character needs its eyes fitted again.
 - **Runtime rig** (`src/components/CharacterSprite.tsx`, `rig.ts`, `rigRender.ts`): bends one
   painting smoothly (breathing, sway, walking bob, hops, wobble, sip with a bottle) and lip-syncs by
   blending only the mouth patch, driven by the voice-over loudness.

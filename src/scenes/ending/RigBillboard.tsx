@@ -19,7 +19,8 @@ import { STEP_SECONDS } from '../../content/ending';
 import type { ArtCharacterId, ArtManifest } from '../../content/art';
 import { RIG_STYLE, poseOffsets, syllableOpenness } from '../../components/rig';
 import type { RigMotion } from '../../components/rig';
-import { CANVAS_PAD, bodySpan, buildMouthPatch, composePose, drawWarped } from '../../components/rigRender';
+import { blinkAmount, blinkStage, nextBlinkDelay } from '../../components/blink';
+import { CANVAS_PAD, bodySpan, buildBlinkPatches, buildMouthPatch, composePose, drawWarped } from '../../components/rigRender';
 import type { PoseImages, PoseName } from '../../components/rigRender';
 import type { SceneClock } from '../world3d/paint';
 
@@ -127,14 +128,15 @@ export function RigBillboard({ art, id, speaker, heightM, clock, act, backPose, 
         if (img) frames[names[i]!] = img;
       });
       const patch = frames.talk && data.mouth ? buildMouthPatch(frames.talk, data.mouth) : null;
-      images.current = { frames, patch, mouth: data.mouth };
+      const blink = frames.idle ? buildBlinkPatches(frames.idle, data.eyes) : null;
+      images.current = { frames, patch, mouth: data.mouth, blink };
     });
     return () => {
       alive = false;
     };
   }, [data]);
 
-  const live = useRef({ painting: 'idle' as PoseName, changedAt: -1e9, open: 0, lastDraw: -1e9, lastKey: '' });
+  const live = useRef({ painting: 'idle' as PoseName, changedAt: -1e9, open: 0, lastDraw: -1e9, lastKey: '', blinkAt: -1e9, nextBlink: performance.now() + 800 + Math.random() * 2500 });
   const style = RIG_STYLE[id === 'willa-door' ? 'willa' : id];
   const phase = (id.charCodeAt(0) * 0.37 + id.length) % (Math.PI * 2);
   const { span } = bodySpan(data);
@@ -180,12 +182,18 @@ export function RigBillboard({ art, id, speaker, heightM, clock, act, backPose, 
     }
     l.open += (target - l.open) * (target > l.open ? 0.55 : 0.3);
     const open = l.open < 0.04 ? 0 : l.open;
-    const key = `${painting}|${open.toFixed(2)}|${t.toFixed(3)}`;
+    // Blinking (real time, each character on its own rhythm).
+    if (now >= l.nextBlink) {
+      l.blinkAt = now;
+      l.nextBlink = now + nextBlinkDelay();
+    }
+    const eyes = blinkStage(blinkAmount(now - l.blinkAt));
+    const key = `${painting}|${open.toFixed(2)}|${t.toFixed(3)}|${eyes}`;
     if (key === l.lastKey) return;
     l.lastKey = key;
     l.lastDraw = now;
 
-    composePose(sctx, imgs, painting, painting, 1, open);
+    composePose(sctx, imgs, painting, painting, 1, open, eyes);
     const offsets = poseOffsets({
       motion: s.motion,
       t: t + phase,

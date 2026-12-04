@@ -7,7 +7,7 @@ import { useFrame, useLoader, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { assetUrl } from '../../content/assets';
 import type { ArtManifest } from '../../content/art';
-import { PATH, seeded } from './paint';
+import { PATH, seeded, smooth } from './paint';
 
 interface Billboard {
   readonly x: number;
@@ -55,21 +55,38 @@ function scatter() {
   return { trees, lanterns, mushrooms, bushes, stones };
 }
 
+/** How far a billboard leans back to face a high camera (share of the camera's elevation). Seen
+ *  from the intro's high shots, upright paintings stood almost edge-on and were smeared to a
+ *  sliver; leaning back they show their painted face. At eye level (camera below ~8 m) nothing
+ *  leans, so the ground shots are unchanged. */
+const LEAN = 0.55;
+
 /** One texture, many camera-facing (Y-axis) billboards, feet on the ground. One draw call. */
 function BillboardSet({ url, items, alphaTest = 0.45 }: { url: string; items: readonly Billboard[]; alphaTest?: number }) {
   const tex = useLoader(THREE.TextureLoader, url);
+  const { camera, gl } = useThree();
   tex.colorSpace = THREE.SRGBColorSpace;
+  // Sharp at steep angles (the high shots look down on the paintings), not a blurred low mip.
+  tex.anisotropy = gl.capabilities.getMaxAnisotropy();
   const mesh = useRef<THREE.InstancedMesh>(null);
-  const { camera } = useThree();
   const aspect = (tex.image as { width: number; height: number }).width / (tex.image as { width: number; height: number }).height;
   const geometry = useMemo(() => new THREE.PlaneGeometry(aspect, 1).translate(0, 0.5, 0), [aspect]);
   const m = useMemo(() => new THREE.Matrix4(), []);
   const q = useMemo(() => new THREE.Quaternion(), []);
   const up = useMemo(() => new THREE.Vector3(0, 1, 0), []);
+  const across = useMemo(() => new THREE.Vector3(1, 0, 0), []);
+  const tilt = useMemo(() => new THREE.Quaternion(), []);
   useFrame(() => {
     if (!mesh.current) return;
+    const high = smooth(8, 30, camera.position.y);
     items.forEach((b, i) => {
-      q.setFromAxisAngle(up, Math.atan2(camera.position.x - b.x, camera.position.z - b.z));
+      const dx = camera.position.x - b.x;
+      const dz = camera.position.z - b.z;
+      q.setFromAxisAngle(up, Math.atan2(dx, dz));
+      if (high > 0) {
+        const elevation = Math.atan2(camera.position.y, Math.hypot(dx, dz));
+        q.multiply(tilt.setFromAxisAngle(across, -elevation * LEAN * high));
+      }
       m.compose(new THREE.Vector3(b.x, 0, b.z), q, new THREE.Vector3(b.h, b.h, b.h));
       mesh.current!.setMatrixAt(i, m);
     });
@@ -78,7 +95,9 @@ function BillboardSet({ url, items, alphaTest = 0.45 }: { url: string; items: re
   if (items.length === 0) return null;
   return (
     <instancedMesh ref={mesh} args={[geometry, undefined, items.length]} frustumCulled={false}>
-      <meshBasicMaterial map={tex} alphaTest={alphaTest} side={THREE.DoubleSide} />
+      {/* Alpha to coverage: the cut-out edge is antialiased by the multisampled render (no jagged
+          stair-steps or dark fringe pixels round the branches). */}
+      <meshBasicMaterial map={tex} alphaTest={alphaTest} alphaToCoverage side={THREE.DoubleSide} />
     </instancedMesh>
   );
 }

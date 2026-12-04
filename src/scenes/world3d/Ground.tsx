@@ -39,6 +39,7 @@ export function GroundAndPath({ floorUrl, groundUrl, aerialUrl, clock }: { floor
     return new THREE.CanvasTexture(canvas);
   }, []);
   aerial.colorSpace = THREE.SRGBColorSpace;
+  aerial.anisotropy = 8;
   useFrame(() => {
     // The painted top view is only for the high shot; it dissolves as the camera dives in.
     if (aerialMat.current) aerialMat.current.opacity = smooth(16, 34, camera.position.y);
