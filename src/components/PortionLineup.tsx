@@ -19,6 +19,8 @@ import { PotionBottle } from './PotionBottle';
 export interface LineupPortion {
   readonly id: string;
   readonly color: string;
+  /** Already poured into the jug: shown empty. */
+  readonly empty?: boolean;
 }
 
 interface Props {
@@ -115,7 +117,7 @@ export function PortionLineup({ portions, on, jugColor, sparkle }: Props) {
     <div ref={ref} className={`lineup${on ? ' is-on' : ''}`} aria-hidden="true" data-testid="portion-lineup" data-on={on}>
       {portions.map((p, i) => (
         <span key={p.id} className="lineup__item" style={{ ['--i' as string]: i } as CSSProperties}>
-          <PotionBottle color={p.color} className="lineup__bottle" />
+          <PotionBottle color={p.color} className="lineup__bottle" empty={p.empty} />
         </span>
       ))}
     </div>

@@ -249,6 +249,20 @@ redeploy never shows stale art; versioned files are cached for a year (`vercel.j
   walk-in ends at 2.67 s, arms swung until 3.6 s — the motion waited for the arrival timer, which
   also waits for the art); the walk now stops when the walk-in animation ends (filmed: standing
   still from 2.8 s).
+- **4 Dec 2026, level review fixes and crisp Willa:** a review of all eight levels found no maths
+  errors (every level solvable, all legal routes accepted, hints match) but some story gaps, fixed:
+  on Try again a customer's own jug (levels 2, 7, 8) is visibly magicked back to its start with
+  sparkles (they had drunk it); while serving, the bottles poured into the jug stand empty; Bolt
+  (Un-Buzz) now says "Ahh… no more buzzing! Just right!" and Hissa (Calm-Hiss) "Sss… my snakes are
+  calm and happy!" (new Kokoro clips; captions to match). The Remove pour already showed an empty
+  bottle filling. Not changed (storyboard numbers): levels 7 and 8 are one-step levels after the
+  two-jug level 6. Willa repainted like the customers — café sheet (8 waist-up poses) and door sheet
+  (12 full-body poses) on real transparent backgrounds (`willa-poses3.png`, `willa-door3.png`);
+  transparent sheets are now sliced by figure (straight cuts failed on her tightly packed waist-up
+  rows); wand sparkle moved onto the new wand tips (checked on screen). Executed: `npm run
+  validate` (typecheck, lint, 133 unit tests, build) passing; `npx playwright test
+  --project=chromium` 8/8 passing (run under `caffeinate` — earlier failures were the Mac
+  sleeping mid-run).
 - Before that: `npm run validate` (typecheck, lint, 96 unit tests, build): passing.
 - Browser tests (Playwright, `tests/e2e/journey.spec.ts`, run with reduced motion): 32/32 on four
   projects (Chromium, Firefox, WebKit iPad, Chromium phone) at `f59f5fc`; 8/8 on Chromium after the

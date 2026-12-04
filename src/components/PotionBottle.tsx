@@ -7,7 +7,7 @@
 import type { CSSProperties } from 'react';
 import { layerUrl, useArt } from '../content/art';
 
-export function PotionBottle({ color, className, style }: { readonly color: string; readonly className?: string; readonly style?: CSSProperties }) {
+export function PotionBottle({ color, className, style, empty = false }: { readonly color: string; readonly className?: string; readonly style?: CSSProperties; /** Poured out: the glass without its potion. */ readonly empty?: boolean }) {
   const art = useArt();
   // The same clean glass bottle as the pour (design/art/pipeline/make-pour-bottle.mjs), capped
   // with its cork, holding the order's glittering potion.
@@ -16,7 +16,7 @@ export function PotionBottle({ color, className, style }: { readonly color: stri
   const inside = layerUrl(art, 'ui/potion-bottle-inside');
   const mask = inside ? { maskImage: `url("${inside}")`, WebkitMaskImage: `url("${inside}")` } : undefined;
   return (
-    <span className={`pbottle${className ? ` ${className}` : ''}`} style={{ ...style, ['--potion' as string]: color }} aria-hidden="true">
+    <span className={`pbottle${empty ? ' pbottle--empty' : ''}${className ? ` ${className}` : ''}`} style={{ ...style, ['--potion' as string]: color }} aria-hidden="true">
       {glass ? (
         <span className="pbottle__v">
           <span className="pbottle__pool" style={mask}>

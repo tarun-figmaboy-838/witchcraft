@@ -48,9 +48,9 @@ export const CUSTOMERS: Readonly<Record<CustomerId, CustomerProfile>> = {
     name: 'Bolt',
     description: 'Bolt, a small patchwork monster with neck bolts',
     voice: { pitch: 150, wave: 'sawtooth' },
-    successLine: 'Bzzt! Just the right zap!',
+    successLine: 'Ahh… no more buzzing! Just right!',
     mishapLine: 'BZZT! My hair zapped up!',
-    successCaption: 'Bolt’s neck bolts glow with happy golden sparks.',
+    successCaption: 'Bolt’s neck bolts glow a calm, happy gold.',
     mishapCaption: 'Bolt’s hair stands up, crackling with static.',
   },
   tutu: {
@@ -108,9 +108,9 @@ export const CUSTOMERS: Readonly<Record<CustomerId, CustomerProfile>> = {
     name: 'Hissa',
     description: 'Hissa, a little gorgon with friendly snakes for hair and sunglasses',
     voice: { pitch: 380, wave: 'triangle' },
-    successLine: 'Sss… my snakes are dancing!',
+    successLine: 'Sss… my snakes are calm and happy!',
     mishapLine: 'Hisss! My snakes are in a knot!',
-    successCaption: 'Hissa’s snakes sway happily, like a dance.',
+    successCaption: 'Hissa’s snakes sway gently, calm and happy.',
     mishapCaption: 'Hissa’s snakes tie themselves into knots.',
   },
 };

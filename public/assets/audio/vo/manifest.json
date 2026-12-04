@@ -385,17 +385,17 @@
   "bolt-success": {
     "speaker": "bolt",
     "voice": "am_michael",
-    "duration": 3.43,
-    "text": "Bzzt! Just the right zap!",
-    "spoken": "Bzzt! Just the right zap!",
+    "duration": 2.95,
+    "text": "Ahh… no more buzzing! Just right!",
+    "spoken": "Ahh... no more buzzing! Just right!",
     "speech": [
       [
-        0.4,
-        1.45
+        0.43,
+        0.77
       ],
       [
-        1.79,
-        2.73
+        0.9,
+        2.26
       ]
     ]
   },
@@ -923,13 +923,13 @@
   "hissa-success": {
     "speaker": "hissa",
     "voice": "bf_isabella",
-    "duration": 2.88,
-    "text": "Sss… my snakes are dancing!",
-    "spoken": "Sss... my snakes are dancing!",
+    "duration": 3.15,
+    "text": "Sss… my snakes are calm and happy!",
+    "spoken": "Sss... my snakes are calm and happy!",
     "speech": [
       [
-        0.25,
-        2.13
+        0.26,
+        2.42
       ]
     ]
   },

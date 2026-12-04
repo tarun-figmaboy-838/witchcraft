@@ -1221,12 +1221,13 @@
  * pose on screen (data-wand, set by CharacterSprite), as a fraction of the painting.
  */
 .wand-fx { position: absolute; left: var(--wx, 52.7%); top: var(--wy, 65%); width: 0; height: 0; z-index: 2; pointer-events: none; }
-.sprite--willa[data-wand='idle'] .wand-fx { --wx: 52.7%; --wy: 65%; }
-.sprite--willa[data-wand='happy'] .wand-fx { --wx: 86.7%; --wy: 7.5%; }
-.sprite--willa[data-wand='oops'] .wand-fx { --wx: 27%; --wy: 68%; }
-.sprite--willa[data-wand='side-idle'] .wand-fx { --wx: 31.7%; --wy: 53%; }
-.sprite--willa[data-wand='side-happy'] .wand-fx { --wx: 13.3%; --wy: 9.7%; }
-.sprite--willa[data-wand='side-oops'] .wand-fx { --wx: 27%; --wy: 63%; }
+/* Wand tips of the transparent café sheet (willa-poses3.png), read off a grid of each frame. */
+.sprite--willa[data-wand='idle'] .wand-fx { --wx: 58%; --wy: 64%; }
+.sprite--willa[data-wand='happy'] .wand-fx { --wx: 12%; --wy: 23%; }
+.sprite--willa[data-wand='oops'] .wand-fx { --wx: 27%; --wy: 57.5%; }
+.sprite--willa[data-wand='side-idle'] .wand-fx { --wx: 23%; --wy: 58.5%; }
+.sprite--willa[data-wand='side-happy'] .wand-fx { --wx: 20.3%; --wy: 59%; }
+.sprite--willa[data-wand='side-oops'] .wand-fx { --wx: 20.6%; --wy: 55%; }
 .sprite--willa:not([data-wand]) .wand-fx { display: none; }
 .wand-fx__glow {
   position: absolute;

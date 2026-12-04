@@ -59,8 +59,10 @@ const JOBS = [
   {
     kind: 'pose-sheet',
     id: 'willa',
-    src: 'willa-poses.png',
-    keys: ['magenta'],
+    // Repainted on a real transparent background (Figma AI, 1536 × 1024), like the customers.
+    src: 'willa-poses3.png',
+    keys: ['alpha'],
+    wholePieces: true,
     names: ['idle', 'talk', 'happy', 'oops', 'side-idle', 'side-talk', 'side-happy', 'side-oops'],
   },
   { kind: 'layer', src: 'willa-title.png', keys: ['magenta'], out: 'characters/willa-title', maxWidth: 700 },
@@ -70,8 +72,9 @@ const JOBS = [
   {
     kind: 'pose-sheet',
     id: 'willa-door',
-    src: 'willa-door.png',
-    keys: ['magenta'],
+    src: 'willa-door3.png',
+    keys: ['alpha'],
+    wholePieces: true,
     names: ['idle', 'talk', 'wave', 'thanks', 'sneeze', 'yawn', 'walk-a', 'walk-b', 'back-idle', 'back-wave', 'back-a', 'back-b'],
   },
   // Ending props: the blank hanging door tag (CLOSED / OPEN are real text on it) and a comic sneeze puff.
@@ -874,7 +877,7 @@ function assignPieces(img, boxes, names = []) {
   // cell's body goes to the nearest happy / oops pose in reach (held things — coins, a bottle —
   // sit on the body and stay).
   const body = boxes.map((_, k) => pieces.filter((pc) => pc.cell === k).sort((a, b) => b.pixels.length - a.pixels.length)[0]);
-  const effects = names.map((n, k) => (n === 'happy' || n === 'oops' ? k : -1)).filter((k) => k >= 0);
+  const effects = names.map((n, k) => (/(^|-)(happy|oops)$/.test(n) ? k : -1)).filter((k) => k >= 0);
   // Where each body is, grown by 3 px: a piece touching it is held (coins in a hand).
   const touch = new Int8Array(W * H).fill(-1);
   body.forEach((b, k) => {
@@ -1204,7 +1207,9 @@ async function run() {
       const names = job.names ?? POSE_SHEET_FRAMES(job.id);
       if (job.keys.includes('flood')) floodKey(img);
       else removeKeys(img, job.keys, { despill: true });
-      let boxes = sliceObjects(img, names.length);
+      // Transparent sheets: one figure = one connected piece, so slice by figure (straight cuts
+      // failed when rows are packed tight — Willa's waist-up café poses had no gap between rows).
+      let boxes = job.wholePieces ? sliceComponents(img, names.length) : sliceObjects(img, names.length);
       if (boxes.length !== names.length) boxes = sliceComponents(img, names.length);
       if (boxes.length !== names.length) {
         console.warn(`! ${job.id}: found ${boxes.length} poses, expected ${names.length} — skipped`);

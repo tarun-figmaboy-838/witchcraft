@@ -16,7 +16,7 @@ import { ORDER_COUNT, ORDERS } from '../content/orders';
 import type { Expression, Motion } from '../components/CharacterSprite';
 import { CoinGroup, RecipeStrip, SpeechBubble, TopBar } from '../components/GameUi';
 import { GhostHand } from '../components/GhostHand';
-import { magicBurst, smokePuff } from '../components/MagicFx';
+import { magicBurst, smokePuff, sparkleBurst } from '../components/MagicFx';
 import { PourFx } from '../components/PourFx';
 import type { PourTrigger } from '../components/PourFx';
 import { PortionLineup } from '../components/PortionLineup';
@@ -241,6 +241,23 @@ export function CafeScene() {
   // line and gap show what went wrong.
   const servingDisplay = state.phase === 'serving' || state.phase === 'success' || state.phase === 'reward';
   const bottlesOn = lineup || servingDisplay;
+  // While serving, the bottles that were poured into the jug stand there empty.
+  const pouredIn = new Set(state.history.filter((a) => a.op === 'add').map((a) => a.cardId));
+  // Try again on a customer's own jug: they drank it, so Willa magics it back to how they brought
+  // it — sparkles in the potion's colour as the level returns (a fresh order just starts empty).
+  const phaseWas = useRef(state.phase);
+  useEffect(() => {
+    const was = phaseWas.current;
+    phaseWas.current = state.phase;
+    if (was !== 'feedback' || state.phase !== 'input' || order.startUnits === 0) return undefined;
+    const id = window.setTimeout(() => {
+      const jug = document.querySelector('[data-testid="jugs"]')?.getBoundingClientRect();
+      if (!jug || jug.width === 0) return;
+      audio.play('sparkle');
+      sparkleBurst(jug.left + jug.width / 2, jug.top + jug.height * 0.6, order.liquidColor, 18);
+    }, 120);
+    return () => window.clearTimeout(id);
+  }, [state.phase, order.startUnits, order.liquidColor]);
   // Big magic moments: a correct potion bursts with stars from the jug; a mishap puffs smoke.
   useEffect(() => {
     if (state.phase !== 'success' && state.phase !== 'feedback') return;
@@ -369,7 +386,7 @@ export function CafeScene() {
           {/* A new customer's jug (and any potion already in it) appears only once they have walked
               in with it — never before (it used to show the next order's potion during the swap). */}
           <div className={`work${twoVessels ? ' work--two' : ''}${!arrived ? ' is-awaiting' : ''}${bottlesOn ? ' is-lineup' : ''}${servingDisplay ? ' is-serving' : ''}`}>
-            <PortionLineup portions={order.cards.map((card) => ({ id: card.id, color: cardColor(order, card.id) }))} on={bottlesOn} jugColor={order.liquidColor} sparkle={arrived} />
+            <PortionLineup portions={order.cards.map((card) => ({ id: card.id, color: cardColor(order, card.id), empty: servingDisplay && pouredIn.has(card.id) }))} on={bottlesOn} jugColor={order.liquidColor} sparkle={arrived} />
             <div className="work__recipe">
               <RecipeStrip equation={selectEquation(state)} tone={tone} emptyText="The jug is empty." />
             </div>
